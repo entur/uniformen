@@ -1,5 +1,12 @@
 /// <reference lib="dom" />
 
+declare global {
+  // Gives `window.addEventListener("uniformen:color-mode", ...)` the right event type.
+  interface WindowEventMap {
+    "uniformen:color-mode": CustomEvent<{ colorMode: "light" | "dark" }>;
+  }
+}
+
 /**
  * Handles the settings dialog. Does nothing if the dialog is not in the page.
  *
@@ -7,6 +14,8 @@
  *   click on the backdrop close it.
  * - A language change dispatches `uniformen:locale`. The app reloads the page, and
  *   the dialog opens again.
+ * - A colour mode change sets `data-color-mode` on `<html>`, saves the
+ *   `entur_color_mode` cookie for one year, and dispatches `uniformen:color-mode`.
  *
  * This function is sent to the browser as source code, so it can only use browser
  * globals.
@@ -15,6 +24,7 @@ export default function settingsDialogHandlers() {
   const dialog = document.getElementById("uniformen-settings-dialog");
   if (!(dialog instanceof HTMLDialogElement)) return;
 
+  const root = document.documentElement;
   const userMenuToggle = document.querySelector("[data-uniformen-user-menu-toggle]");
 
   const REOPEN_KEY = "uniformen:settings-open";
@@ -22,6 +32,11 @@ export default function settingsDialogHandlers() {
   const open = () => {
     // Close the user menu, so it is not open behind the dialog.
     userMenuToggle?.setAttribute("aria-expanded", "false");
+    // The server does not know the colour mode, so check the option that matches
+    // the page.
+    const current = root.getAttribute("data-color-mode") === "dark" ? "dark" : "light";
+    const option = dialog.querySelector(`input[name="uniformen-color-mode"][value="${current}"]`);
+    if (option instanceof HTMLInputElement) option.checked = true;
     dialog.showModal();
   };
 
@@ -71,6 +86,15 @@ export default function settingsDialogHandlers() {
         sessionStorage.setItem(REOPEN_KEY, "true");
       } catch {}
       window.dispatchEvent(new CustomEvent("uniformen:locale", { detail: { locale: value } }));
+    }
+
+    if (input.name === "uniformen-color-mode" && (value === "light" || value === "dark")) {
+      root.setAttribute("data-color-mode", value);
+      const secure = location.protocol === "https:" ? "; secure" : "";
+      document.cookie = `entur_color_mode=${value}; path=/; max-age=31536000; samesite=lax${secure}`;
+      window.dispatchEvent(
+        new CustomEvent("uniformen:color-mode", { detail: { colorMode: value } }),
+      );
     }
   });
 }

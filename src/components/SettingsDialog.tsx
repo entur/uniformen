@@ -2,23 +2,34 @@ import type { FC } from "hono/jsx";
 import type { Locale } from "../types";
 import { CloseIcon } from "./icons/CloseIcon";
 import { NorwayFlagIcon, UkFlagIcon } from "./icons/FlagIcons";
+import { MoonIcon } from "./icons/MoonIcon";
 import { SettingsIcon } from "./icons/SettingsIcon";
+import { SunIcon } from "./icons/SunIcon";
 
 const texts = {
   "nb-NO": {
     innstillinger: "Innstillinger",
     lukk: "Lukk",
     sprak: "Språk",
+    fargemodus: "Fargemodus",
+    lys: "Lys",
+    mork: "Mørk",
   },
   "nn-NO": {
     innstillinger: "Innstillingar",
     lukk: "Lukk",
     sprak: "Språk",
+    fargemodus: "Fargemodus",
+    lys: "Lys",
+    mork: "Mørk",
   },
   "en-GB": {
     innstillinger: "Settings",
     lukk: "Close",
     sprak: "Language",
+    fargemodus: "Colour mode",
+    lys: "Light",
+    mork: "Dark",
   },
 } as const;
 
@@ -69,6 +80,9 @@ function Option({
 
 /**
  * Renders the settings dialog. The settings item in the user menu opens it.
+ *
+ * No colour mode is checked here, because the server does not know the saved one.
+ * `settingsDialogHandlers` checks it when the dialog opens.
  */
 export function SettingsDialog({
   locale,
@@ -126,6 +140,17 @@ export function SettingsDialog({
             ))}
           </div>
         )}
+        <div
+          class="uniformen-settings__card"
+          role="radiogroup"
+          aria-labelledby="uniformen-settings-color-mode"
+        >
+          <span id="uniformen-settings-color-mode" class="uniformen-settings__heading">
+            {txt.fargemodus}
+          </span>
+          <Option name="uniformen-color-mode" value="light" label={txt.lys} Icon={SunIcon} />
+          <Option name="uniformen-color-mode" value="dark" label={txt.mork} Icon={MoonIcon} />
+        </div>
       </div>
     </dialog>
   );

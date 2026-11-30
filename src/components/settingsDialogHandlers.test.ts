@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, expect, test } from "bun:test";
+import colorModeHeadHandler from "./colorModeHeadHandler";
 import settingsDialogHandlers from "./settingsDialogHandlers";
 
 type Listener = (event: { target: unknown }) => void;
@@ -130,6 +131,13 @@ test("the settings item closes the user menu and opens the dialog", () => {
   expect(dialog.open).toBe(true);
 });
 
+test("opening checks the colour mode the page has now", () => {
+  root.setAttribute("data-color-mode", "dark");
+  openButton.fire("click");
+  expect(dialog.dark.checked).toBe(true);
+  expect(dialog.light.checked).toBe(false);
+});
+
 test("the close button closes the dialog and focus goes to the user menu button", () => {
   openButton.fire("click");
   dialog.closeButton.fire("click");
@@ -145,10 +153,29 @@ test("a click on the backdrop closes the dialog, a click inside it does not", ()
   expect(dialog.open).toBe(false);
 });
 
+test("picking a colour mode sets it on the page, saves it and announces it", () => {
+  dialog.fire("change", dialog.dark);
+  expect(root.getAttribute("data-color-mode")).toBe("dark");
+  expect(cookie).toBe("entur_color_mode=dark; path=/; max-age=31536000; samesite=lax; secure");
+  expect(events).toEqual([{ type: "uniformen:color-mode", detail: { colorMode: "dark" } }]);
+});
+
 test("picking a language announces it and saves no cookie", () => {
   dialog.fire("change", dialog.pickedLocale);
   expect(events).toEqual([{ type: "uniformen:locale", detail: { locale: "en-GB" } }]);
   expect(cookie).toBe("");
+});
+
+test("the head script sets the saved colour mode, and leaves the page alone without one", () => {
+  cookie = "other=1; entur_color_mode=dark";
+  colorModeHeadHandler();
+  expect(root.getAttribute("data-color-mode")).toBe("dark");
+
+  root = new FakeElement();
+  Object.assign(globalThis.document, { documentElement: root });
+  cookie = "entur_color_mode=purple";
+  colorModeHeadHandler();
+  expect(root.getAttribute("data-color-mode")).toBeNull();
 });
 
 test("after a change of language and a reload, the dialog opens again on the picked language", () => {
