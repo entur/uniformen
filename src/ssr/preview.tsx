@@ -910,11 +910,9 @@ const PREVIEW_SCRIPT = `(${function previewHandlers() {
 const previewBaseCssHash = await sha256Source(PREVIEW_BASE_CSS);
 const previewScriptHash = await sha256Source(PREVIEW_SCRIPT);
 
-// Returns a CSP that only allows the inline scripts and styles this page renders, by
-// hash. `nonce` allows the cookie banner's inline styles.
-//
-// `default-src 'self'` blocks every other kind of request, so the preview page shows a
-// CSP error when the cookie banner needs a source that `cookieBannerCsp` does not list.
+// Returns a strict CSP for the preview page. Inline scripts and styles need a hash, and
+// `nonce` allows the cookie banner's inline styles. `default-src 'self'` makes the page
+// show a CSP error when `cookieBannerCsp` misses a source.
 const previewCsp = (nonce: string) =>
   [
     "default-src 'self'",

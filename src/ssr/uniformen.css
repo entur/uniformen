@@ -1465,8 +1465,8 @@
   flex: 1;
 }
 
-/* Looks like the radio button in the Entur design system: a 20px ring with a 10px
-   dot when checked. */
+/* Looks like the radio button in the Entur design system. It is a 20px ring with a
+   10px dot when checked. */
 .uniformen-settings__radio {
   appearance: none;
   flex: none;
