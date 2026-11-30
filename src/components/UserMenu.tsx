@@ -4,22 +4,26 @@ import { LocaleMenu } from "./LocaleMenu";
 import { UserIcon } from "./icons/UserIcon";
 import { EyeIcon } from "./icons/EyeIcon";
 import { LogOutIcon } from "./icons/LogOutIcon";
+import { SettingsIcon } from "./icons/SettingsIcon";
 import { portalApplicationUrl } from "./portalApplications";
 
 const texts = {
   "nb-NO": {
     mineTilganger: "Mine tilganger",
     loggUt: "Logg ut",
+    innstillinger: "Innstillinger",
     brukermeny: "Brukermeny",
   },
   "nn-NO": {
     mineTilganger: "Mine tilgangar",
     loggUt: "Logg ut",
+    innstillinger: "Innstillingar",
     brukermeny: "Brukarmeny",
   },
   "en-GB": {
     mineTilganger: "My access",
     loggUt: "Log out",
+    innstillinger: "Settings",
     brukermeny: "User menu",
   },
 } as const;
@@ -36,7 +40,7 @@ const MY_PROFILE_PATH = "/permission-admin/my-profile";
 
 /**
  * Renders the signed-in user's menu. It shows the user's name, a link to their
- * access, and a logout link. It is only rendered for signed-in users.
+ * access, a button that opens the settings, and a logout link. It is only rendered for signed-in users.
  *
  * The access link is an absolute URL in the current environment, so a dev header
  * links to dev Partner. The consuming app gives the logout URL, because the session
@@ -115,6 +119,18 @@ export function UserMenu({
                 <EyeIcon />
                 {txt.mineTilganger}
               </a>
+            </li>
+            <li>
+              {/* Opens `SettingsDialog`. See `settingsDialogHandlers`. */}
+              <button
+                type="button"
+                class="uniformen-user-menu__item uniformen-user-menu__button"
+                aria-haspopup="dialog"
+                data-uniformen-settings-open
+              >
+                <SettingsIcon />
+                {txt.innstillinger}
+              </button>
             </li>
           </ul>
         )}

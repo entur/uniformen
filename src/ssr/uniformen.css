@@ -896,9 +896,20 @@
   user-select: none;
 }
 
-/* The language options are buttons in a list of links. Remove the browser's button
-   styles so they look like the other rows. The border is removed too, so the
-   options look like one group under the heading. */
+/* Remove the browser's button styles, so the settings item and the language options
+   look like the link rows. The language options also have no border, so they look
+   like one group. */
+.uniformen-user-menu__button {
+  width: 100%;
+  border-right: 0;
+  border-bottom: 0;
+  border-left: 0;
+  background: none;
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
 .uniformen-locale-menu__item {
   width: 100%;
   border: 0;
@@ -1344,4 +1355,78 @@
 .uniformen-chat-example:hover {
   background: var(--uniformen-secondary-hover);
   color: var(--uniformen-on-secondary);
+}
+
+/* The dialog has no padding, because a click on the dialog element itself counts as
+   a click on the backdrop.
+
+   Position and margin keep the dialog in the centre. They are set here, so a CSS
+   reset in the app, such as `* { margin: 0 }`, cannot move it. */
+.uniformen-settings {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  box-sizing: border-box;
+  width: min(33rem, calc(100vw - 2 * var(--uniformen-space-medium)));
+  max-width: none;
+  max-height: calc(100vh - 2 * var(--uniformen-space-medium));
+  padding: 0;
+  background: var(--uniformen-modal-body);
+  color: var(--uniformen-on-modal);
+  border: 1px solid var(--uniformen-modal-border);
+  border-radius: var(--uniformen-radius-lg);
+  font-family: Nationale, sans-serif;
+}
+
+.uniformen-settings::backdrop {
+  background: rgba(8, 9, 28, 0.5);
+}
+
+.uniformen-settings__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--uniformen-space-medium);
+  min-height: 3rem;
+  padding: var(--uniformen-space-xs) var(--uniformen-space-large) var(--uniformen-space-xs)
+    var(--uniformen-space-xl);
+  background: var(--uniformen-modal);
+  border-bottom: 1px solid var(--uniformen-modal-border);
+}
+
+.uniformen-settings__title {
+  display: flex;
+  align-items: center;
+  gap: var(--uniformen-space-xs);
+  margin: 0;
+  font-size: var(--uniformen-font-lg);
+  font-weight: var(--uniformen-weight-heading);
+  line-height: var(--uniformen-line-md);
+}
+
+.uniformen-settings__title > svg {
+  flex: none;
+}
+
+.uniformen-settings__close {
+  gap: var(--uniformen-space-xs2);
+  padding: var(--uniformen-space-xs2) var(--uniformen-space-small);
+  font-family: inherit;
+  font-size: var(--uniformen-font-md);
+}
+
+.uniformen-settings__close:hover {
+  background: var(--uniformen-icon-button-hover);
+}
+
+.uniformen-settings__close:active {
+  background: var(--uniformen-icon-button-active);
+  color: var(--uniformen-on-icon-button-active);
+}
+
+.uniformen-settings__body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--uniformen-space-medium);
+  padding: var(--uniformen-space-large);
 }

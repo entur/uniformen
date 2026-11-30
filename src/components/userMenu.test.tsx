@@ -142,3 +142,11 @@ describe("simple user menu", () => {
     expect(html).toContain('id="uniformen-user-menu-panel"');
   });
 });
+
+describe("settings item", () => {
+  test("the full menu has a button that opens the settings dialog", async () => {
+    const html = await render({ name: "Navn Navnesen" });
+    expect(html).toContain("data-uniformen-settings-open");
+    expect(html).toContain(">Innstillinger</button>");
+  });
+});

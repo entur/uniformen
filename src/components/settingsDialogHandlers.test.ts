@@ -1,0 +1,146 @@
+import { afterEach, beforeEach, expect, test } from "bun:test";
+import settingsDialogHandlers from "./settingsDialogHandlers";
+
+type Listener = (event: { target: unknown }) => void;
+
+/** The parts of a DOM element that the handlers use. */
+class FakeElement {
+  readonly attributes = new Map<string, string>();
+  readonly listeners = new Map<string, Listener>();
+  focused = 0;
+  getAttribute(name: string) {
+    return this.attributes.get(name) ?? null;
+  }
+  setAttribute(name: string, value: string) {
+    this.attributes.set(name, value);
+  }
+  addEventListener(type: string, listener: Listener) {
+    this.listeners.set(type, listener);
+  }
+  focus() {
+    this.focused += 1;
+  }
+  fire(type: string, target: unknown = this) {
+    this.listeners.get(type)?.({ target });
+  }
+}
+
+class FakeInput extends FakeElement {
+  checked = false;
+  constructor(
+    readonly name: string,
+    readonly value: string,
+  ) {
+    super();
+  }
+}
+
+class FakeDialog extends FakeElement {
+  open = false;
+  readonly closeButton = new FakeElement();
+  readonly light = new FakeInput("uniformen-color-mode", "light");
+  readonly dark = new FakeInput("uniformen-color-mode", "dark");
+  showModal() {
+    this.open = true;
+  }
+  close() {
+    this.open = false;
+    this.fire("close");
+  }
+  readonly pickedLocale = new FakeInput("uniformen-locale", "en-GB");
+  querySelector(selector: string) {
+    if (selector === "[data-uniformen-settings-close]") return this.closeButton;
+    if (selector.includes("uniformen-locale")) return this.pickedLocale;
+    return selector.includes('"dark"') ? this.dark : this.light;
+  }
+}
+
+let dialog: FakeDialog;
+let toggle: FakeElement;
+let openButton: FakeElement;
+let root: FakeElement;
+let cookie: string;
+let events: { type: string; detail: unknown }[];
+let storage: Map<string, string>;
+const saved = { ...globalThis };
+
+beforeEach(() => {
+  dialog = new FakeDialog();
+  toggle = new FakeElement();
+  openButton = new FakeElement();
+  root = new FakeElement();
+  cookie = "";
+  events = [];
+  storage = new Map();
+  toggle.setAttribute("aria-expanded", "true");
+  Object.assign(globalThis, {
+    HTMLElement: FakeElement,
+    HTMLInputElement: FakeInput,
+    HTMLDialogElement: FakeDialog,
+    location: { protocol: "https:" },
+    sessionStorage: {
+      getItem: (key: string) => storage.get(key) ?? null,
+      setItem: (key: string, value: string) => storage.set(key, value),
+      removeItem: (key: string) => storage.delete(key),
+    },
+    CustomEvent: class {
+      constructor(
+        readonly type: string,
+        readonly init: { detail: unknown },
+      ) {}
+    },
+    window: {
+      dispatchEvent: (event: { type: string; init: { detail: unknown } }) =>
+        events.push({ type: event.type, detail: event.init.detail }),
+    },
+    document: {
+      documentElement: root,
+      get cookie() {
+        return cookie;
+      },
+      set cookie(value: string) {
+        cookie = value;
+      },
+      getElementById: () => dialog,
+      querySelector: (selector: string) =>
+        selector === "[data-uniformen-user-menu-toggle]" ? toggle : openButton,
+    },
+  });
+  settingsDialogHandlers();
+});
+
+afterEach(() => {
+  for (const name of [
+    "HTMLElement",
+    "HTMLInputElement",
+    "HTMLDialogElement",
+    "location",
+    "sessionStorage",
+    "CustomEvent",
+    "window",
+    "document",
+  ] as const) {
+    Object.assign(globalThis, { [name]: saved[name] });
+  }
+});
+
+test("the settings item closes the user menu and opens the dialog", () => {
+  openButton.fire("click");
+  expect(toggle.attributes.get("aria-expanded")).toBe("false");
+  expect(dialog.open).toBe(true);
+});
+
+test("the close button closes the dialog and focus goes to the user menu button", () => {
+  openButton.fire("click");
+  dialog.closeButton.fire("click");
+  expect(dialog.open).toBe(false);
+  expect(toggle.focused).toBe(1);
+});
+
+test("a click on the backdrop closes the dialog, a click inside it does not", () => {
+  openButton.fire("click");
+  dialog.fire("click", new FakeElement());
+  expect(dialog.open).toBe(true);
+  dialog.fire("click", dialog);
+  expect(dialog.open).toBe(false);
+});

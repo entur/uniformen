@@ -6,6 +6,7 @@ import { SidebarToggle } from "../components/SidebarToggle";
 import { LocaleSwitcher } from "../components/LocaleSwitcher";
 import { LogInIcon } from "../components/icons/LogInIcon";
 import { UserMenu, type UserMenuUser } from "../components/UserMenu";
+import { SettingsDialog } from "../components/SettingsDialog";
 import { EnvironmentBadge } from "./EnvironmentBadge";
 import { NavigationLogo } from "./NavigationLogo";
 import { AiButton } from "../components/AiButton";
@@ -124,6 +125,7 @@ export function TopNavigation({
                 availableLocales={availableLocales}
                 logoutUrl={logoutUrl}
               />
+              {!simple && <SettingsDialog locale={locale} />}
             </>
           )}
           {!user && loginUrl && (

@@ -4,6 +4,7 @@ import notificationsHandler from "../components/notificationsHandler.ts";
 import notificationsPanelPlacement from "../components/notificationsPanelPlacement.ts";
 import panelToggle from "../components/panelToggle.ts";
 import retargetEnvironmentLinks from "../components/retargetEnvironmentLinks.ts";
+import settingsDialogHandlers from "../components/settingsDialogHandlers.ts";
 import { sha256Source } from "./sha256.ts";
 
 // `toString()` on a function declaration returns source that declares the function,
@@ -23,6 +24,7 @@ ${localeHandlers.toString().trim()}
 ${aiAgentHandlers.toString().trim()}
 ${notificationsHandler.toString().trim()}
 ${notificationsPanelPlacement.toString().trim()}
+${settingsDialogHandlers.toString().trim()}
 panelToggle("[data-uniformen-app-switcher-toggle]", "uniformen-app-switcher-panel");
 panelToggle("[data-uniformen-env-switcher-toggle]", "uniformen-environment-switcher-panel", retargetEnvironmentLinks);
 panelToggle("[data-uniformen-notifications-menu-toggle]", "uniformen-notifications-menu-panel");
@@ -30,6 +32,7 @@ notificationsPanelPlacement();
 panelToggle("[data-uniformen-user-menu-toggle]", "uniformen-user-menu-panel");
 panelToggle("[data-uniformen-locale-switcher-toggle]", "uniformen-locale-switcher-panel");
 localeHandlers();
+settingsDialogHandlers();
 aiAgentHandlers();
 notificationsHandler();
 })();`;
