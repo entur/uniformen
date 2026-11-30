@@ -103,6 +103,7 @@ function Option({
 export function SettingsDialog({
   locale,
   availableLocales,
+  cookieBanner,
 }: {
   locale: Locale;
   /**
@@ -110,6 +111,8 @@ export function SettingsDialog({
    * section is hidden.
    */
   availableLocales?: Locale[];
+  /** Shows the cookie section. The page must load the cookie banner. */
+  cookieBanner?: boolean;
 }) {
   const txt = texts[locale];
   return (
@@ -167,21 +170,26 @@ export function SettingsDialog({
           <Option name="uniformen-color-mode" value="light" label={txt.lys} Icon={SunIcon} />
           <Option name="uniformen-color-mode" value="dark" label={txt.mork} Icon={MoonIcon} />
         </div>
-        <section class="uniformen-settings__card" aria-labelledby="uniformen-settings-cookies">
-          <h3
-            id="uniformen-settings-cookies"
-            class="uniformen-settings__heading uniformen-settings__heading--subdued"
-          >
-            {txt.informasjonskapsler}
-          </h3>
-          <p class="uniformen-settings__text">{txt.samtykke}</p>
-          <p class="uniformen-settings__text">{txt.endreSamtykke}</p>
-          {/* TODO ETU-79852: Open the cookie consent. The button does nothing yet. */}
-          <button type="button" class="uniformen-settings__button" data-uniformen-settings-cookies>
-            <CookieIcon />
-            {txt.endreInformasjonskapsler}
-          </button>
-        </section>
+        {cookieBanner && (
+          <section class="uniformen-settings__card" aria-labelledby="uniformen-settings-cookies">
+            <h3
+              id="uniformen-settings-cookies"
+              class="uniformen-settings__heading uniformen-settings__heading--subdued"
+            >
+              {txt.informasjonskapsler}
+            </h3>
+            <p class="uniformen-settings__text">{txt.samtykke}</p>
+            <p class="uniformen-settings__text">{txt.endreSamtykke}</p>
+            <button
+              type="button"
+              class="uniformen-settings__button"
+              data-uniformen-settings-cookies
+            >
+              <CookieIcon />
+              {txt.endreInformasjonskapsler}
+            </button>
+          </section>
+        )}
       </div>
     </dialog>
   );

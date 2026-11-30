@@ -39,6 +39,7 @@ class FakeInput extends FakeElement {
 class FakeDialog extends FakeElement {
   open = false;
   readonly closeButton = new FakeElement();
+  readonly cookieButton = new FakeElement();
   readonly light = new FakeInput("uniformen-color-mode", "light");
   readonly dark = new FakeInput("uniformen-color-mode", "dark");
   showModal() {
@@ -51,6 +52,7 @@ class FakeDialog extends FakeElement {
   readonly pickedLocale = new FakeInput("uniformen-locale", "en-GB");
   querySelector(selector: string) {
     if (selector === "[data-uniformen-settings-close]") return this.closeButton;
+    if (selector === "[data-uniformen-settings-cookies]") return this.cookieButton;
     if (selector.includes("uniformen-locale")) return this.pickedLocale;
     return selector.includes('"dark"') ? this.dark : this.light;
   }
@@ -91,6 +93,7 @@ beforeEach(() => {
       ) {}
     },
     window: {
+      __ucCmp: { showSecondLayer: () => events.push({ type: "showSecondLayer", detail: null }) },
       dispatchEvent: (event: { type: string; init: { detail: unknown } }) =>
         events.push({ type: event.type, detail: event.init.detail }),
     },
@@ -198,4 +201,11 @@ test("closing the dialog removes the note, in case the app did not reload", () =
   dialog.fire("change", dialog.pickedLocale);
   dialog.close();
   expect(storage.has("uniformen:settings-open")).toBe(false);
+});
+
+test("the cookie button closes the dialog and opens the banner settings", () => {
+  openButton.fire("click");
+  dialog.cookieButton.fire("click");
+  expect(dialog.open).toBe(false);
+  expect(events).toEqual([{ type: "showSecondLayer", detail: null }]);
 });

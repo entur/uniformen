@@ -201,6 +201,10 @@ There is no parameter for dark mode, so do not add one to `params`. If the app o
 
 A signed-in user can also pick light or dark in Uniformen's settings dialog. Uniformen then sets the attribute itself, saves the choice in the `entur_color_mode` cookie on the app's host, and sets the attribute from the cookie before the first paint on the next page load. If the app keeps its own copy of the colour mode, listen for `uniformen:color-mode` on `window` and read `event.detail.colorMode`. To render the right mode on the server, read the same cookie there. In dark mode, `contrast: true` looks the same as the default, because the design system gives the standard and the contrast colours the same dark colours.
 
+## Cookie banner
+
+Send `params.cookieBanner: true` to let Uniformen load the Usercentrics cookie banner. Merge the returned `csp` as for the other assets, and remove the app's own Usercentrics script so the banner is not loaded twice. The banner adds inline styles. If the page's `style-src` has a hash or nonce, add the page nonce to `style-src` and set `window.ucCmpConfig = { nonce }` in a script that runs before the banner loads. The settings dialog then has an "Endre informasjonskapsler" button that opens the banner settings.
+
 ## Checking the result by hand
 
 The root path of the service shows the header and footer on a page, with a control for every parameter and the URL for the current settings: https://uniformen.entur.no. Use it to see what a set of parameters looks like before you add it to an app.

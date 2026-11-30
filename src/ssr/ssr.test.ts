@@ -1481,3 +1481,28 @@ describe("aiAgentFlag", () => {
     expect(await aiAgentFlag.isOn(user)).toBe(false);
   });
 });
+
+describe("/ssr cookieBanner query param", () => {
+  const authed = async (query = "") => {
+    userInfoMock.respond = () =>
+      Response.json({ sub: "auth0|test", name: "Navn Navnesen", email: "navn@entur.org" });
+    // Use its own sub, because userinfo is cached by `tenant|sub` for the whole test run.
+    const token = await signInternalToken({ sub: "auth0|cookie-banner" });
+    return (await app.request(`/ssr${query}`, { headers: bearer(token) })).json();
+  };
+
+  test("loads the banner, allows it in the CSP and shows the cookie section", async () => {
+    const body = await authed("?cookieBanner=true");
+    expect(body.headAssets).toContain('<script id="usercentrics-cmp"');
+    expect(body.csp["script-src"]).toContain("https://web.cmp.usercentrics.eu");
+    expect(body.csp["connect-src"]).toContain("https://*.usercentrics.eu");
+    expect(body.headerHtml).toContain("data-uniformen-settings-cookies");
+  });
+
+  test("without it, there is no banner and no cookie section", async () => {
+    const body = await authed();
+    expect(body.headAssets).not.toContain("usercentrics");
+    expect(JSON.stringify(body.csp)).not.toContain("usercentrics");
+    expect(body.headerHtml).not.toContain("data-uniformen-settings-cookies");
+  });
+});

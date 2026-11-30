@@ -62,6 +62,7 @@ parameters and parameters set to their default value.
 | `sidebar`            | `true`, `false`                                                                              | `true` renders the button that collapses the app's side navigation. The preview page also shows a demo sidebar for the button to act on. Default `false`. Any other value returns `400`.                                                                                                                                                                                                                                              |
 | `simple`             | `true`, `false`                                                                              | `true` hides the app switcher, notifications, the sidebar button and "Mine tilganger". When `true`, `sidebar` is ignored. The footer does not change. Default `false`. Any other value returns `400`.                                                                                                                                                                                                                                 |
 | `hideNotifications`  | `true`, `false`                                                                              | `true` renders the bar without the notifications button, and the service does not look up the user's notifications. Use it in an app that shows its own notifications, so the page does not have two lists. With `simple=true` the button is hidden anyway. Default `false`. Any other value returns `400`.                                                                                                                           |
+| `cookieBanner`       | `true`, `false`                                                                              | `true` loads the Usercentrics cookie banner in `headAssets`, adds its sources to `csp`, and shows the cookie section in the settings dialog. The banner adds inline styles. If your `style-src` has no `'unsafe-inline'`, allow them with a nonce, see [Cookie banner](#cookie-banner). Default `false`.                                                                                                                              |
 | `contrast`           | `true`, `false`                                                                              | `true` renders the bar, footer and its panels in the design system's contrast colours. Use it when the page behind the header is dark. In dark mode it has no effect, see [Dark mode](#dark-mode). Default `false`. Any other value returns `400`.                                                                                                                                                                                    |
 | `colorMode`          | `light`, `dark`                                                                              | `dark` sets `data-color-mode="dark"` on the preview page's `<html>`, which turns on [dark mode](#dark-mode). In an app, the app sets this attribute, so `/ssr` has no such parameter. Default `light`. Any other value returns `400`. Preview page only.                                                                                                                                                                              |
 | `loginUrl`           | a path on the app's own origin, e.g. `/auth/login`, at most 512 characters                   | The link target for "Logg inn" on the bar for users who are not signed in. If it is not set, there is no login link. An absolute URL, `//host` or `javascript:` returns `400`.                                                                                                                                                                                                                                                        |
@@ -125,6 +126,24 @@ mode on the server, read the `entur_color_mode` cookie and set the attribute the
 In the design system, the standard colours and the contrast colours have the same
 dark colours. So in dark mode, `contrast=true` looks the same as `contrast=false`. You
 can keep sending `contrast=true` for the light mode of a dark page.
+
+## Cookie banner
+
+With `cookieBanner=true`, `headAssets` loads the Usercentrics cookie banner with the
+script id `usercentrics-cmp`, and `csp` allows its script and requests. The settings
+dialog then has an "Endre informasjonskapsler" button that opens the banner settings.
+Remove your app's own Usercentrics script, so the page does not load it twice.
+
+The banner adds inline styles. If your `style-src` allows `'unsafe-inline'` and has
+no hash or nonce, you need nothing more. Otherwise, add a nonce for the page to
+`style-src` and give it to Usercentrics before the banner loads:
+
+```html
+<script nonce="PAGE_NONCE">window.ucCmpConfig = { nonce: "PAGE_NONCE" };</script>
+```
+
+The banner uses one Usercentrics Settings-ID. It is the entur-partner banner until
+there is one shared by all portals.
 
 ## The environment badge
 

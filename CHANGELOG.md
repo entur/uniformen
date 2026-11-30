@@ -13,13 +13,15 @@ API are listed in [its own changelog](./packages/uniformen/CHANGELOG.md).
 ### Added
 
 - The user menu has an "Innstillinger" item. It opens a settings dialog with the
-  language, the colour mode and the cookie consent.
+  language and the colour mode.
 - After a change of language the app reloads the page, and the settings dialog opens
   again with focus on the new language.
 - The colour mode choice is saved in the `entur_color_mode` cookie and set on
   `<html>` as `data-color-mode` before the first paint. Changing it dispatches
   `uniformen:color-mode` on `window`.
-- The cookie section has an "Endre informasjonskapsler" button. It does nothing yet.
+- `cookieBanner=true` loads the Usercentrics cookie banner and adds its sources to
+  `csp`. The settings dialog then has a cookie section, and its "Endre
+  informasjonskapsler" button opens the banner settings.
 
 ### Changed
 

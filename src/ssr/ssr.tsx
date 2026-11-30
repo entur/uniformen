@@ -11,6 +11,7 @@ import { TopNavigation } from "./TopNavigation";
 import { renderComponentToString } from "./renderComponentToString";
 import { Footer } from "./Footer";
 import { renderUniformenScripts, uniformenScriptsHash } from "./uniformenScripts";
+import { cookieBannerCsp, renderCookieBannerScript } from "./cookieBanner";
 import { renderUniformenHeadScript, uniformenHeadScriptHash } from "./uniformenHeadScript";
 import { topNavigationProps, uniformenQuerySchema } from "./uniformenQuery";
 import { clientVersionLabel, ssrRequestMetric } from "../metrics";
@@ -233,7 +234,7 @@ export function uniformenSsrRoutes(server: OpenAPIHono): void {
 
     return ctx.json(
       {
-        headAssets: `${renderUniformenStyleTag()}${renderUniformenHeadScript()}`,
+        headAssets: `${renderUniformenStyleTag()}${renderUniformenHeadScript()}${navProps.cookieBanner ? renderCookieBannerScript() : ""}`,
         // Put `user`, `isEnturUser` and `aiAgent` after `navProps` so the query cannot
         // override them. They depend on the verified token, never only on the URL.
         headerHtml: await renderComponentToString(
@@ -250,11 +251,19 @@ export function uniformenSsrRoutes(server: OpenAPIHono): void {
         scripts: renderUniformenScripts(),
         csp: {
           "style-src": [uniformenCssHash],
-          "script-src": [uniformenHeadScriptHash, uniformenScriptsHash],
+          "script-src": [
+            uniformenHeadScriptHash,
+            uniformenScriptsHash,
+            ...(navProps.cookieBanner ? cookieBannerCsp["script-src"] : []),
+          ],
           // Clicking a notification or sending a chat question both send a request back
           // to uniformen. `'self'` is the embedding page's own origin, which most pages
           // need anyway, and it costs nothing to repeat for a page that already allows it.
-          "connect-src": ["'self'", uniformenOrigin],
+          "connect-src": [
+            "'self'",
+            uniformenOrigin,
+            ...(navProps.cookieBanner ? cookieBannerCsp["connect-src"] : []),
+          ],
         },
       },
       200,

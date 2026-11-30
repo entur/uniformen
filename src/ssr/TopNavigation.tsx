@@ -44,6 +44,7 @@ export function TopNavigation({
   aiAgent,
   chatAccessToken,
   hideNotifications,
+  cookieBanner,
 }: {
   /** The signed-in user. Without it, the bar is rendered for an anonymous user. */
   user?: UserMenuUser;
@@ -84,6 +85,8 @@ export function TopNavigation({
   notifications?: Notifications;
   /** When `true`, the bar has no notifications button at all. */
   hideNotifications?: boolean;
+  /** Shows the cookie section in the settings dialog. */
+  cookieBanner?: boolean;
   /**
    * The languages to offer, in this order. Without it, or when it is empty, there is
    * no language switcher. For a signed-in user it is a section in the user menu. For
@@ -125,7 +128,13 @@ export function TopNavigation({
                 availableLocales={availableLocales}
                 logoutUrl={logoutUrl}
               />
-              {!simple && <SettingsDialog locale={locale} availableLocales={availableLocales} />}
+              {!simple && (
+                <SettingsDialog
+                  locale={locale}
+                  availableLocales={availableLocales}
+                  cookieBanner={cookieBanner}
+                />
+              )}
             </>
           )}
           {!user && loginUrl && (
