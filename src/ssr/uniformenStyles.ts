@@ -264,6 +264,7 @@ ${envBadgeVars(palette.standard)}  --uniformen-env-strip-height: ${envStripHeigh
   --uniformen-modal-body: ${semantic.fill.background.tint.light};
   --uniformen-modal-border: ${modal.standard.border};
   --uniformen-on-modal: ${modal.standard.text};
+  --uniformen-on-modal-subdued: ${componentVariables.light.components.form.baseMenu.text.subdued};
   --uniformen-radio-border: ${radio.standard.border};
   --uniformen-radio-hover: ${radio.standard.fillHover};
   --uniformen-radio-selected: ${radio.standard.fillSelected};
@@ -396,6 +397,7 @@ const DARK_VARS = `[data-color-mode="dark"] :is(.uniformen-top-nav, .uniformen-f
   --uniformen-modal-body: ${semantic.fill.background.overlay.solid};
   --uniformen-modal-border: ${semantic.fill.selected.hover.darktint};
   --uniformen-on-modal: ${darkModal.standard.text};
+  --uniformen-on-modal-subdued: ${componentVariables.dark.components.form.baseMenu.text.subdued};
   --uniformen-radio-border: ${darkRadio.standard.border};
   --uniformen-radio-hover: ${darkRadio.standard.fillHover};
   --uniformen-radio-selected: ${darkRadio.standard.fillSelected};

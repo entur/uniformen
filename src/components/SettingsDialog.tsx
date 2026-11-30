@@ -1,6 +1,7 @@
 import type { FC } from "hono/jsx";
 import type { Locale } from "../types";
 import { CloseIcon } from "./icons/CloseIcon";
+import { CookieIcon } from "./icons/CookieIcon";
 import { NorwayFlagIcon, UkFlagIcon } from "./icons/FlagIcons";
 import { MoonIcon } from "./icons/MoonIcon";
 import { SettingsIcon } from "./icons/SettingsIcon";
@@ -14,6 +15,11 @@ const texts = {
     fargemodus: "Fargemodus",
     lys: "Lys",
     mork: "Mørk",
+    informasjonskapsler: "Informasjonskapsler",
+    samtykke:
+      "Du kan samtykke til valgfrie informasjonskapsler for å gjøre det lettere for oss å oppdage feil og lære hvordan du bruker nettstedet.",
+    endreSamtykke: "Du kan alltid endre samtykket ditt.",
+    endreInformasjonskapsler: "Endre informasjonskapsler",
   },
   "nn-NO": {
     innstillinger: "Innstillingar",
@@ -22,6 +28,11 @@ const texts = {
     fargemodus: "Fargemodus",
     lys: "Lys",
     mork: "Mørk",
+    informasjonskapsler: "Informasjonskapslar",
+    samtykke:
+      "Du kan samtykkje til valfrie informasjonskapslar for å gjere det lettare for oss å oppdage feil og lære korleis du brukar nettstaden.",
+    endreSamtykke: "Du kan alltid endre samtykket ditt.",
+    endreInformasjonskapsler: "Endre informasjonskapslar",
   },
   "en-GB": {
     innstillinger: "Settings",
@@ -30,6 +41,11 @@ const texts = {
     fargemodus: "Colour mode",
     lys: "Light",
     mork: "Dark",
+    informasjonskapsler: "Cookies",
+    samtykke:
+      "You can consent to optional cookies. They make it easier for us to find errors and learn how you use the website.",
+    endreSamtykke: "You can always change your consent.",
+    endreInformasjonskapsler: "Change cookies",
   },
 } as const;
 
@@ -151,6 +167,21 @@ export function SettingsDialog({
           <Option name="uniformen-color-mode" value="light" label={txt.lys} Icon={SunIcon} />
           <Option name="uniformen-color-mode" value="dark" label={txt.mork} Icon={MoonIcon} />
         </div>
+        <section class="uniformen-settings__card" aria-labelledby="uniformen-settings-cookies">
+          <h3
+            id="uniformen-settings-cookies"
+            class="uniformen-settings__heading uniformen-settings__heading--subdued"
+          >
+            {txt.informasjonskapsler}
+          </h3>
+          <p class="uniformen-settings__text">{txt.samtykke}</p>
+          <p class="uniformen-settings__text">{txt.endreSamtykke}</p>
+          {/* TODO ETU-79852: Open the cookie consent. The button does nothing yet. */}
+          <button type="button" class="uniformen-settings__button" data-uniformen-settings-cookies>
+            <CookieIcon />
+            {txt.endreInformasjonskapsler}
+          </button>
+        </section>
       </div>
     </dialog>
   );

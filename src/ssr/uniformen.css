@@ -1448,6 +1448,10 @@
   line-height: var(--uniformen-line-xs);
 }
 
+.uniformen-settings__heading--subdued {
+  color: var(--uniformen-on-modal-subdued);
+}
+
 .uniformen-settings__option {
   display: flex;
   align-items: center;
@@ -1493,6 +1497,50 @@
 }
 
 .uniformen-settings__radio:focus-visible {
+  outline: none;
+  box-shadow: var(--uniformen-shadow-focus);
+}
+
+.uniformen-settings__text {
+  margin: 0;
+  font-size: var(--uniformen-font-lg);
+  line-height: 1.5rem;
+}
+
+/* Together with the gap in the card, this gives 16px between paragraphs. */
+.uniformen-settings__text + .uniformen-settings__text {
+  margin-top: var(--uniformen-space-xs);
+}
+
+/* Looks like the secondary button in the Entur design system, size medium. */
+.uniformen-settings__button {
+  display: inline-flex;
+  align-self: flex-start;
+  align-items: center;
+  gap: var(--uniformen-space-xs);
+  margin-top: var(--uniformen-space-xs);
+  padding: var(--uniformen-space-small) var(--uniformen-space-medium);
+  background: var(--uniformen-secondary);
+  border: 0.125rem solid var(--uniformen-secondary-border);
+  border-radius: var(--uniformen-radius-lg);
+  color: var(--uniformen-on-secondary);
+  font-family: inherit;
+  font-size: var(--uniformen-font-lg);
+  line-height: 1.5rem;
+  cursor: pointer;
+}
+
+.uniformen-settings__button:hover {
+  background: var(--uniformen-secondary-hover);
+}
+
+.uniformen-settings__button:active {
+  background: var(--uniformen-secondary-active);
+  border-color: var(--uniformen-secondary-border-active);
+  color: var(--uniformen-on-secondary-active);
+}
+
+.uniformen-settings__button:focus-visible {
   outline: none;
   box-shadow: var(--uniformen-shadow-focus);
 }
