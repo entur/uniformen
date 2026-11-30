@@ -1495,8 +1495,17 @@ describe("/ssr cookieBanner query param", () => {
     const body = await authed("?cookieBanner=true");
     expect(body.headAssets).toContain('<script id="usercentrics-cmp"');
     expect(body.csp["script-src"]).toContain("https://web.cmp.usercentrics.eu");
-    expect(body.csp["connect-src"]).toContain("https://*.usercentrics.eu");
+    expect(body.csp["connect-src"]).toContain(
+      "https://consent-api.service.consent.usercentrics.eu",
+    );
+    expect(body.csp["img-src"]).toContain("https://app.usercentrics.eu");
+    expect(body.csp["frame-src"]).toEqual(["https://web.cmp.usercentrics.eu"]);
     expect(body.headerHtml).toContain("data-uniformen-settings-cookies");
+  });
+
+  test("every source is an exact origin, because some apps drop wildcard hosts", async () => {
+    const body = await authed("?cookieBanner=true");
+    expect(Object.values(body.csp).flat().join(" ")).not.toContain("*");
   });
 
   test("without it, there is no banner and no cookie section", async () => {

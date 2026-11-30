@@ -264,6 +264,10 @@ export function uniformenSsrRoutes(server: OpenAPIHono): void {
             uniformenOrigin,
             ...(navProps.cookieBanner ? cookieBannerCsp["connect-src"] : []),
           ],
+          ...(navProps.cookieBanner && {
+            "img-src": cookieBannerCsp["img-src"],
+            "frame-src": cookieBannerCsp["frame-src"],
+          }),
         },
       },
       200,

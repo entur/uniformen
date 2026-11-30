@@ -20,7 +20,8 @@ API are listed in [its own changelog](./packages/uniformen/CHANGELOG.md).
   `<html>` as `data-color-mode` before the first paint. Changing it dispatches
   `uniformen:color-mode` on `window`.
 - `cookieBanner=true` loads the Usercentrics cookie banner and adds its sources to
-  `csp`. The settings dialog then has a cookie section, and its "Endre
+  `csp` for `script-src`, `connect-src`, `img-src` and `frame-src`, as exact
+  origins. The settings dialog then has a cookie section, and its "Endre
   informasjonskapsler" button opens the banner settings.
 
 ### Changed

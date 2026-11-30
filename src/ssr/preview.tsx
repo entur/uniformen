@@ -912,11 +912,17 @@ const previewScriptHash = await sha256Source(PREVIEW_SCRIPT);
 
 // Returns a CSP that only allows the inline scripts and styles this page renders, by
 // hash. `nonce` allows the cookie banner's inline styles.
+//
+// `default-src 'self'` blocks every other kind of request, so the preview page shows a
+// CSP error when the cookie banner needs a source that `cookieBannerCsp` does not list.
 const previewCsp = (nonce: string) =>
   [
+    "default-src 'self'",
     `script-src ${uniformenHeadScriptHash} ${uniformenScriptsHash} ${previewScriptHash} ${cookieBannerCsp["script-src"].join(" ")}`,
     `style-src ${previewBaseCssHash} ${uniformenCssHash} 'nonce-${nonce}'`,
     `connect-src 'self' ${uniformenOrigin} ${cookieBannerCsp["connect-src"].join(" ")}`,
+    `img-src 'self' data: ${cookieBannerCsp["img-src"].join(" ")}`,
+    `frame-src ${cookieBannerCsp["frame-src"].join(" ")}`,
   ].join("; ");
 
 /**
