@@ -125,7 +125,7 @@ export function TopNavigation({
                 availableLocales={availableLocales}
                 logoutUrl={logoutUrl}
               />
-              {!simple && <SettingsDialog locale={locale} />}
+              {!simple && <SettingsDialog locale={locale} availableLocales={availableLocales} />}
             </>
           )}
           {!user && loginUrl && (

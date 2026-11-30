@@ -67,8 +67,8 @@ export function UserMenu({
   simple?: boolean;
   locale: Locale;
   /**
-   * The languages to offer, in this order. If it is empty or missing, no language
-   * switcher is shown, because an app without translations must not offer one.
+   * The languages to offer in the `simple` menu, in this order. When it is empty or
+   * missing, no language switcher is shown.
    */
   availableLocales?: Locale[];
   /** The URL of the logout link. If it is missing, no logout link is shown. */
@@ -134,10 +134,9 @@ export function UserMenu({
             </li>
           </ul>
         )}
-        {/* The language options are shown in the `simple` menu too. Otherwise the bar
-            would need a separate language button next to the user menu. See
-            `LocaleSwitcher`. */}
-        {availableLocales && availableLocales.length > 0 && (
+        {/* Only the `simple` menu shows the languages here. The full menu shows them
+            in `SettingsDialog`. */}
+        {simple && availableLocales && availableLocales.length > 0 && (
           <LocaleMenu availableLocales={availableLocales} locale={locale} />
         )}
         {/* Logout is in its own group below a divider, because logging out is a

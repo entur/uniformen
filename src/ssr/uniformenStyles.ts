@@ -41,6 +41,7 @@ const darkFloatingButton = componentVariables.dark.components.button.floating;
 
 // Colours for form fields in the Entur design system.
 const form = componentVariables.light.components.form.baseForm;
+const radio = componentVariables.light.components.form.radio;
 
 // The dark theme's colours for the same components.
 const darkSecondaryButton = componentVariables.dark.components.button.secondary;
@@ -48,6 +49,7 @@ const darkIconButton = componentVariables.dark.components.button.iconButton;
 const darkDrawer = componentVariables.dark.components.modal.drawer;
 const darkModal = componentVariables.dark.components.modal.modal;
 const darkForm = componentVariables.dark.components.form.baseForm;
+const darkRadio = componentVariables.dark.components.form.radio;
 
 // The `rem` fields in @entur/tokens are numbers without a unit (px divided by 16).
 const rem = (n: number) => `${n}rem`;
@@ -262,6 +264,9 @@ ${envBadgeVars(palette.standard)}  --uniformen-env-strip-height: ${envStripHeigh
   --uniformen-modal-body: ${semantic.fill.background.tint.light};
   --uniformen-modal-border: ${modal.standard.border};
   --uniformen-on-modal: ${modal.standard.text};
+  --uniformen-radio-border: ${radio.standard.border};
+  --uniformen-radio-hover: ${radio.standard.fillHover};
+  --uniformen-radio-selected: ${radio.standard.fillSelected};
   --uniformen-form-fill: ${form.standard.fillDefault};
   --uniformen-form-border: ${form.standard.borderDefault};
   --uniformen-form-border-interactive: ${form.standard.borderInteractive};
@@ -391,6 +396,9 @@ const DARK_VARS = `[data-color-mode="dark"] :is(.uniformen-top-nav, .uniformen-f
   --uniformen-modal-body: ${semantic.fill.background.overlay.solid};
   --uniformen-modal-border: ${semantic.fill.selected.hover.darktint};
   --uniformen-on-modal: ${darkModal.standard.text};
+  --uniformen-radio-border: ${darkRadio.standard.border};
+  --uniformen-radio-hover: ${darkRadio.standard.fillHover};
+  --uniformen-radio-selected: ${darkRadio.standard.fillSelected};
   --uniformen-form-fill: ${darkForm.standard.fillDefault};
   --uniformen-form-border: ${darkForm.standard.borderDefault};
   --uniformen-form-border-interactive: ${darkForm.standard.borderInteractive};

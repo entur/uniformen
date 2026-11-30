@@ -144,3 +144,31 @@ test("a click on the backdrop closes the dialog, a click inside it does not", ()
   dialog.fire("click", dialog);
   expect(dialog.open).toBe(false);
 });
+
+test("picking a language announces it and saves no cookie", () => {
+  dialog.fire("change", dialog.pickedLocale);
+  expect(events).toEqual([{ type: "uniformen:locale", detail: { locale: "en-GB" } }]);
+  expect(cookie).toBe("");
+});
+
+test("after a change of language and a reload, the dialog opens again on the picked language", () => {
+  dialog.fire("change", dialog.pickedLocale);
+  expect(storage.get("uniformen:settings-open")).toBe("true");
+
+  // The app reloads the page, and the handlers run again.
+  dialog = new FakeDialog();
+  settingsDialogHandlers();
+  expect(dialog.open).toBe(true);
+  expect(dialog.pickedLocale.focused).toBe(1);
+  expect(storage.has("uniformen:settings-open")).toBe(false);
+});
+
+test("a page load without a change of language leaves the dialog closed", () => {
+  expect(dialog.open).toBe(false);
+});
+
+test("closing the dialog removes the note, in case the app did not reload", () => {
+  dialog.fire("change", dialog.pickedLocale);
+  dialog.close();
+  expect(storage.has("uniformen:settings-open")).toBe(false);
+});

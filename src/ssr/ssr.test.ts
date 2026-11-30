@@ -1313,19 +1313,16 @@ describe("/ssr availableLocales query param", () => {
 
   test("the switcher offers what was asked for, checked at the locale rendered", async () => {
     const body = await authed("?locale=en-GB&availableLocales=nb-NO&availableLocales=en-GB");
-    expect(body.headerHtml).toContain("uniformen-locale-menu");
-    expect(body.headerHtml).toContain(
-      '<button type="button" role="menuitemradio" aria-checked="false" lang="nb-NO"',
-    );
-    expect(body.headerHtml).toContain(
-      '<button type="button" role="menuitemradio" aria-checked="true" lang="en-GB"',
-    );
+    expect(body.headerHtml).toContain('name="uniformen-locale" value="nb-NO"/>');
+    expect(body.headerHtml).toContain('name="uniformen-locale" value="en-GB" checked=""');
     expect(body.headerHtml).not.toContain("Norsk nynorsk");
   });
 
   test("one language is a list, and no param renders no switcher", async () => {
-    expect((await authed("?availableLocales=nb-NO")).headerHtml).toContain("uniformen-locale-menu");
-    expect((await authed()).headerHtml).not.toContain("uniformen-locale-menu");
+    expect((await authed("?availableLocales=nb-NO")).headerHtml).toContain(
+      'name="uniformen-locale"',
+    );
+    expect((await authed()).headerHtml).not.toContain('name="uniformen-locale"');
   });
 
   test("an anonymous bar gets the switcher as a control of its own, before the login link", async () => {
@@ -1352,9 +1349,10 @@ describe("/ssr availableLocales query param", () => {
     expect(signedInBar.headerHtml).not.toContain("Mine tilganger");
   });
 
-  test("only one control at a time: a signed-in bar has the section, not the chip", async () => {
+  test("only one control at a time: a signed-in bar has the settings, not the chip", async () => {
     const body = await authed("?availableLocales=nb-NO&availableLocales=en-GB");
-    expect(body.headerHtml).toContain("uniformen-locale-menu__heading");
+    expect(body.headerHtml).toContain('name="uniformen-locale"');
+    expect(body.headerHtml).not.toContain("uniformen-locale-menu__heading");
     expect(body.headerHtml).not.toContain("data-uniformen-locale-switcher-toggle");
   });
 
