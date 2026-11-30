@@ -1,7 +1,9 @@
 import { environment } from "../config";
 
-// TODO ETU-79852: Replace this with a Usercentrics Settings-ID shared by all portals.
-// This is the entur-partner banner, so it only lists the services entur-partner uses.
+// The Usercentrics configuration that all portals share. It allows every portal
+// domain and shares consent between subdomains of the same root domain.
+// TODO ETU-79852: Add the services of every portal that turns on the banner to this
+// configuration. It started as the entur-partner configuration.
 const SETTINGS_ID = "gx_kaT9FRRj6-2";
 
 /**

@@ -144,8 +144,11 @@ no hash or nonce, you need nothing more. Otherwise, add a nonce for the page to
 <script nonce="PAGE_NONCE">window.ucCmpConfig = { nonce: "PAGE_NONCE" };</script>
 ```
 
-The banner uses one Usercentrics Settings-ID. It is the entur-partner banner until
-there is one shared by all portals.
+All portals share one Usercentrics configuration. It allows every portal domain, and
+consent is shared between apps under the same root domain, such as `*.entur.org`.
+Browsers do not share consent between `entur.org`, `entur.no` and `entur.io`, so a
+user sees the banner once for each of them. Before your app turns on `cookieBanner`,
+make sure the configuration lists the services your app uses, such as PostHog.
 
 ## The environment badge
 
