@@ -67,7 +67,7 @@ parameters and parameters set to their default value.
 | `loginUrl`           | a path on the app's own origin, e.g. `/auth/login`, at most 512 characters                   | The link target for "Logg inn" on the bar for users who are not signed in. If it is not set, there is no login link. An absolute URL, `//host` or `javascript:` returns `400`.                                                                                                                                                                                                                                                        |
 | `logoutUrl`          | a path on the app's own origin, e.g. `/auth/logout`, at most 512 characters                  | The link target for "Logg ut" in the signed-in user's menu. If it is not set, there is no logout link. An absolute URL, `//host` or `javascript:` returns `400`.                                                                                                                                                                                                                                                                      |
 | `locale`             | `nb-NO` (default), `nn-NO`, `en-GB`                                                          | The language of the header. The preview page also sets `<html lang>` to this value. Any other value returns `400`.                                                                                                                                                                                                                                                                                                                    |
-| `availableLocales`   | any of `nb-NO`, `nn-NO`, `en-GB`, repeated: `?availableLocales=nb-NO&availableLocales=en-GB` | The languages the app offers, in the order to list them in the language switcher. For a signed-in user the switcher is a section in the user menu, also with `simple`. For other users it is a separate button next to the login link. The list must include `locale`, which is shown as the selected language. If it is not set, there is no switcher. An unknown value, a repeated value, or a list without `locale` returns `400`. |
+| `availableLocales`   | any of `nb-NO`, `nn-NO`, `en-GB`, repeated: `?availableLocales=nb-NO&availableLocales=en-GB` | The languages the app offers, in the order to list them in the language switcher. For a signed-in user the switcher is in the settings dialog. With `simple` it is a section in the user menu. For other users it is a separate button next to the login link. The list must include `locale`, which is shown as the selected language. If it is not set, there is no switcher. An unknown value, a repeated value, or a list without `locale` returns `400`. |
 | `debugUser`          | any text, 1–120 characters                                                                   | Renders the bar as signed in, with this name. If it is not set, the bar is rendered for a user who is not signed in. Text outside the length limits returns `400`. Preview page only.                                                                                                                                                                                                                                                 |
 | `debugOrganisation`  | any text, 1–120 characters                                                                   | The line under the name in the user menu, usually the name of the user's organisation. Text outside the length limits returns `400`. Preview page only.                                                                                                                                                                                                                                                                               |
 | `debugNotifications` | `none`, `some`, `max`                                                                        | How many notifications the panel shows. `none` is an empty panel, `some` shows the first three and `max` shows the five the panel holds at most. Default `max`. The list is test data, unless `DEV_ACCESS_TOKEN` is set, in which case it comes from the notification service and clicking a notification deletes it. Any other value returns `400`. Preview page only.                                                               |
@@ -100,11 +100,27 @@ app turns it on with the same attribute that the design system's components use:
 <html data-color-mode="dark"></html>
 ```
 
-The attribute can also be on another element around the header and footer. Uniformen
-does not set the attribute and has no query parameter for it. The stylesheet contains
-both the light and the dark colours, so the `/ssr` response is the same in both
-modes. If your app lets the user pick "system", read `prefers-color-scheme` in your
-app and set the attribute to `light` or `dark`.
+The attribute can also be on another element around the header and footer. There is
+no query parameter for it. The stylesheet contains both the light and the dark
+colours, so the `/ssr` response is the same in both modes. If your app lets the user
+pick "system", read `prefers-color-scheme` in your app and set the attribute to
+`light` or `dark`.
+
+A signed-in user can also pick the colour mode in the settings dialog, which opens
+from "Innstillinger" in the user menu. The choice is saved in the `entur_color_mode`
+cookie (`light` or `dark`) for one year, on the app's own host. Uniformen's head
+script reads the cookie before the first paint and sets `data-color-mode` on
+`<html>`. Without the cookie, your app's value stays. When the user changes the
+colour mode, Uniformen sets the attribute and dispatches an event:
+
+```ts
+window.addEventListener("uniformen:color-mode", (event) => {
+  const { colorMode } = event.detail; // "light" or "dark"
+});
+```
+
+Listen for it if your app keeps its own copy of the colour mode. To render the right
+mode on the server, read the `entur_color_mode` cookie and set the attribute there too.
 
 In the design system, the standard colours and the contrast colours have the same
 dark colours. So in dark mode, `contrast=true` looks the same as `contrast=false`. You

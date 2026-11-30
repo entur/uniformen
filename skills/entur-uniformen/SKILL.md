@@ -1,6 +1,6 @@
 ---
 name: entur-uniformen
-description: Uniformen is the shared header and footer of Entur's B2B and partner-facing portals. The service renders them, and apps fetch them on the server with the @entur/uniformen package. Use when adding, upgrading or debugging the shared top bar, nav bar, header, footer or app switcher in an Entur portal application; when wiring the sidebar collapse control, the language switcher or the environment badge; when a page's Content-Security-Policy must allow the shared chrome; when starting a new Entur portal or partner-facing frontend that needs the shared chrome; and whenever fetchUniformenLayout, fetchUniformenComponents, uniformen:sidebar or data-uniformen-sidebar appear in the task.
+description: Uniformen is the shared header and footer of Entur's B2B and partner-facing portals. The service renders them, and apps fetch them on the server with the @entur/uniformen package. Use when adding, upgrading or debugging the shared top bar, nav bar, header, footer or app switcher in an Entur portal application; when wiring the sidebar collapse control, the language switcher or the environment badge; when a page's Content-Security-Policy must allow the shared chrome; when starting a new Entur portal or partner-facing frontend that needs the shared chrome; and whenever fetchUniformenLayout, fetchUniformenComponents, uniformen:sidebar, uniformen:color-mode, entur_color_mode or data-uniformen-sidebar appear in the task.
 ---
 
 > **Audience:** AI coding agents that add Uniformen to an Entur application. If you are working on the service itself, read the repository README at https://github.com/entur/uniformen instead.
@@ -175,7 +175,7 @@ To choose a different default, render the attribute on the server. Uniformen onl
 
 ## Language
 
-`params.locale` is the language the service renders in. `params.availableLocales` adds a language switcher. List only the languages that **your app** is translated into.
+`params.locale` is the language the service renders in. `params.availableLocales` adds a language switcher. List only the languages that **your app** is translated into. For a signed-in user the switcher is in the settings dialog, which opens from "Innstillinger" in the user menu. With `simple` it is in the user menu, and without a user it is a button of its own.
 
 Uniformen renders the switcher, and your app handles the change. When the user picks a language, the switcher dispatches one event and does nothing else:
 
@@ -197,7 +197,9 @@ The header and footer follow the design system's dark mode. Set the same attribu
 <html data-color-mode="dark"></html>
 ```
 
-There is no parameter for dark mode, so do not add one to `params`. If the app offers a "system" choice, resolve it with `prefers-color-scheme` in the app and set the attribute to `light` or `dark`. In dark mode, `contrast: true` looks the same as the default, because the design system gives the standard and the contrast colours the same dark colours.
+There is no parameter for dark mode, so do not add one to `params`. If the app offers a "system" choice, resolve it with `prefers-color-scheme` in the app and set the attribute to `light` or `dark`.
+
+A signed-in user can also pick light or dark in Uniformen's settings dialog. Uniformen then sets the attribute itself, saves the choice in the `entur_color_mode` cookie on the app's host, and sets the attribute from the cookie before the first paint on the next page load. If the app keeps its own copy of the colour mode, listen for `uniformen:color-mode` on `window` and read `event.detail.colorMode`. To render the right mode on the server, read the same cookie there. In dark mode, `contrast: true` looks the same as the default, because the design system gives the standard and the contrast colours the same dark colours.
 
 ## Checking the result by hand
 

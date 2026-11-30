@@ -8,6 +8,24 @@ next request, whatever version of [`@entur/uniformen`](./packages/uniformen) it 
 That is why entries have dates instead of version numbers. Changes to the package's
 API are listed in [its own changelog](./packages/uniformen/CHANGELOG.md).
 
+## 2026-11-30
+
+### Added
+
+- The user menu has an "Innstillinger" item. It opens a settings dialog with the
+  language, the colour mode and the cookie consent.
+- After a change of language the app reloads the page, and the settings dialog opens
+  again with focus on the new language.
+- The colour mode choice is saved in the `entur_color_mode` cookie and set on
+  `<html>` as `data-color-mode` before the first paint. Changing it dispatches
+  `uniformen:color-mode` on `window`.
+- The cookie section has an "Endre informasjonskapsler" button. It does nothing yet.
+
+### Changed
+
+- The language options for a signed-in user are in the settings dialog, not in the
+  user menu. The `simple` user menu still shows them.
+
 ## 2026-11-27
 
 ### Added
