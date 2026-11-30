@@ -125,6 +125,19 @@ export type FetchUniformenParams = {
    * Asks for the AI agent button in the top bar. The default is `false`.
    */
   aiAgent?: boolean;
+
+  /**
+   * Loads the Usercentrics cookie banner. The default is `false`. The settings dialog
+   * then has a button that opens the banner settings.
+   *
+   * `headAssets` gets the banner script, and `csp` gets its sources for
+   * `script-src`, `connect-src`, `img-src` and `frame-src`. Merge all of them into
+   * your Content-Security-Policy. Remove your own Usercentrics script, so the banner
+   * is not loaded twice. The banner adds inline styles. If your `style-src` has a
+   * hash or nonce, add your page nonce to `style-src` and set
+   * `window.ucCmpConfig = { nonce }` before the banner loads.
+   */
+  cookieBanner?: boolean;
 };
 
 export type UniformenLayout = {
