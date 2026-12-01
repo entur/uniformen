@@ -37,8 +37,9 @@ export type FetchUniformenParams = {
    * If you leave it out or pass an empty list, no switcher is shown. Only list the
    * languages your own app is translated into.
    *
-   * The switcher is a group of radio items. If a user is signed in, it is a section
-   * of the user menu, also when `simple` is set. On the anonymous top bar it is a
+   * The switcher is a group of radio items. If a user is signed in, it is in the
+   * settings dialog, which opens from "Innstillinger" in the user menu. With `simple`,
+   * it is a section of the user menu instead. On the anonymous top bar it is a
    * separate control to the left of the login link, with a globe and the current
    * language. `locale` is shown as the selected option and must be in the list. If
    * the list has a repeated tag, an unknown tag or does not contain `locale`, the
@@ -128,7 +129,7 @@ export type FetchUniformenParams = {
 
   /**
    * Loads the Usercentrics cookie banner. The default is `false`. The settings dialog
-   * then has a button that opens the banner settings.
+   * then has a cookie section with a button that opens the banner settings.
    *
    * `headAssets` gets the banner script, and `csp` gets its sources for
    * `script-src`, `connect-src`, `img-src` and `frame-src`. Merge all of them into
@@ -138,6 +139,17 @@ export type FetchUniformenParams = {
    * `window.ucCmpConfig = { nonce }` before the banner loads.
    */
   cookieBanner?: boolean;
+
+  /**
+   * Lets a signed-in user pick light or dark mode in the settings dialog. The default
+   * is `false`. Only set it if your app supports dark mode.
+   *
+   * The choice is set as `data-color-mode` on `<html>` and saved in the
+   * `entur_color_mode` cookie on your host for one year. `headAssets` then also has a
+   * script that sets the saved mode before the first paint. Listen for
+   * `uniformen:color-mode` if your app keeps its own copy of the mode.
+   */
+  themeSwitcher?: boolean;
 };
 
 export type UniformenLayout = {
@@ -150,7 +162,7 @@ export type UniformenLayout = {
 };
 
 /**
- * Adds types for the two events the top bar dispatches on `window`. They are
+ * Adds types for the events the top bar dispatches on `window`. They are
  * available after any import from the package, so `event.detail` is typed in a
  * plain `addEventListener` call without an import or a cast:
  *
@@ -165,5 +177,8 @@ declare global {
 
     /** Fires when `data-uniformen-sidebar` changes, from the top bar button or from your app. See `FetchUniformenParams.sidebar`. */
     "uniformen:sidebar": CustomEvent<{ collapsed: boolean }>;
+
+    /** Fires when the user picks a colour mode in the settings dialog. See `FetchUniformenParams.themeSwitcher`. */
+    "uniformen:color-mode": CustomEvent<{ colorMode: "light" | "dark" }>;
   }
 }
