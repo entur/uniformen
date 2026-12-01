@@ -1,10 +1,9 @@
 {
   "name": "@entur/uniformen",
   "version": "0.23.0",
-  "description": "Header and footer for Entur apps via the Uniformen layout service.",
+  "description": "Header for Entur apps via the Uniformen layout service.",
   "keywords": [
     "entur",
-    "footer",
     "header",
     "layout",
     "uniformen"

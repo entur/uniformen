@@ -16,7 +16,6 @@ function mockFetch(data: object, ok = true) {
 const baseLayout = {
   headAssets: "",
   headerHtml: "",
-  footerHtml: "",
   scripts: "",
   csp: {},
 };
@@ -68,16 +67,14 @@ describe("fetchUniformenComponents", () => {
     expect(html).toContain("<script>init()</script>");
   });
 
-  it("renders header and footer without an extra wrapper element", async () => {
+  it("renders the header without an extra wrapper element", async () => {
     mockFetch({
       ...baseLayout,
       headerHtml: "<header>nav</header>",
-      footerHtml: "<footer>foot</footer>",
     });
-    const { Header, Footer } = await fetchUniformenComponents();
+    const { Header } = await fetchUniformenComponents();
 
     expect(renderToStaticMarkup(createElement(Header))).toBe("<header>nav</header>");
-    expect(renderToStaticMarkup(createElement(Footer))).toBe("<footer>foot</footer>");
   });
 
   it("renders nothing for empty slots", async () => {
@@ -115,9 +112,9 @@ describe("fetchUniformenComponents", () => {
   it("renders nothing for every component when the layout fetch fails", async () => {
     jest.spyOn(console, "error").mockImplementation(() => {});
     mockFetch({}, false);
-    const { HeadAssets, Header, Footer, Scripts, csp } = await fetchUniformenComponents();
+    const { HeadAssets, Header, Scripts, csp } = await fetchUniformenComponents();
 
-    for (const Component of [HeadAssets, Header, Footer, Scripts]) {
+    for (const Component of [HeadAssets, Header, Scripts]) {
       expect(renderToStaticMarkup(createElement(Component))).toBe("");
     }
     expect(csp).toEqual({});

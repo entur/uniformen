@@ -1,19 +1,18 @@
 # @entur/uniformen
 
-Client library for the Uniformen layout service. It fetches the shared header, footer and head assets from Uniformen, and it provides React components that render them in your app.
+Client library for the Uniformen layout service. It fetches the shared header and head assets from Uniformen, and it provides React components that render them in your app.
 
-The service renders the layout, so changes to the header and footer reach your app
+The service renders the layout, so changes to the header reach your app
 without a new release of this package. These changes are listed in
 [the service changelog](https://github.com/entur/uniformen/blob/main/CHANGELOG.md).
 
 ## What it does
 
-Uniformen is the shared header and footer for Entur's portal applications. This package fetches the SSR layout from the Uniformen service and gives you typed data and React components to add it to your application.
+Uniformen is the shared header for Entur's portal applications. This package fetches the SSR layout from the Uniformen service and gives you typed data and React components to add it to your application.
 
 The fetched layout contains:
 
 - **`headerHtml`** — rendered HTML for the top navigation
-- **`footerHtml`** — rendered HTML for the footer
 - **`headAssets`** — raw HTML (`<link>`/`<style>` tags) to add to `<head>`
 - **`scripts`** — raw `<script>` HTML to add before `</body>`
 - **`csp`** — CSP sources per directive (for example `{ "style-src": [...], "script-src": [...] }`) to merge into the Content-Security-Policy header of your page
@@ -57,7 +56,6 @@ export default function app() {
       <body>
         ${layout.headerHtml}
         <main>{/* your app */}</main>
-        ${layout.footerHtml}
         ${layout.scripts}
       </body>
     </html>
@@ -78,7 +76,7 @@ const layout = await fetchUniformenLayout({
 `timeoutMs` (`number`, default `1000`) is how many milliseconds to wait for the
 service, retry included. When the timeout is reached, the call handles it like every
 other failure. See [Caching and failures](#caching-and-failures). Your page can then
-render without the header and footer instead of waiting for them.
+render without the header instead of waiting for it.
 
 `params.app` is the portal application that asks for the layout. The top bar shows the app name next to the Entur logo. The app switcher marks this application as the current one, unless the application is unlisted. An unknown value makes the service answer `400`, and the call returns `null`.
 
@@ -104,8 +102,7 @@ the button, and your app renders the sidebar. See [Sidebar](#sidebar) for detail
 `params.simple` (`boolean`, default `false`) hides the app switcher, notifications,
 the sidebar button and "Mine tilganger". The top bar then shows the logo, the app
 name and the login link from `params.loginUrl`, or the user's name with a menu that
-only has the `params.logoutUrl` row. It overrides `params.sidebar`. The footer does
-not change.
+only has the `params.logoutUrl` row. It overrides `params.sidebar`.
 
 `params.hideNotifications` (`boolean`, default `false`) renders the top bar without
 the notifications button, and the service does not look up the user's notifications.
@@ -123,7 +120,7 @@ a path on your own origin. An absolute URL, `//host` or `javascript:` makes the
 service answer `400`, and the call returns `null`.
 
 `params.locale` (BCP 47: `"nb-NO" | "nn-NO" | "en-GB"`, default `"nb-NO"`) is the
-language of the header and footer. App names and environment labels are not
+language of the header. App names and environment labels are not
 translated. The tag must match exactly. For example, `"nb"` makes the service answer
 `400`. Set `<html lang>` to the same value.
 
@@ -138,7 +135,7 @@ The same options apply to `fetchUniformenComponents` below.
 ```tsx
 import { fetchUniformenComponents } from "@entur/uniformen/react";
 
-const { HeadAssets, Header, Footer, Scripts, csp } = await fetchUniformenComponents({
+const { HeadAssets, Header, Scripts, csp } = await fetchUniformenComponents({
   token,
   environment: "dev",
   params: { app: "partner", sidebar: true, locale: "nb-NO" },
@@ -153,7 +150,6 @@ export default function App() {
       <body>
         <Header />
         <main>{/* your app */}</main>
-        <Footer />
         <Scripts />
       </body>
     </>
@@ -171,8 +167,21 @@ sources into your own directives.
 
 - Place `<HeadAssets />` inside `<head>`.
 - Place `<Header />` inside `<body>` before `<main>`.
-- If needed, place `<Footer />` inside `<body>` after `<main>`.
 - Place `<Scripts />` inside `<body>` as the last element.
+
+### Footer
+
+Uniformen does not render a footer. If your app needs one, use the
+[Footer from the design system](https://linje.entur.no/komponenter/navigasjon/footer/beta)
+and place it inside `<body>` after `<main>`:
+
+```tsx
+import { Footer } from "@entur/menu/beta";
+```
+
+The design system recommends no footer in work tools that people use all day, such as
+case handling, planning or operations. Put links such as the accessibility statement
+and privacy in a help menu or side menu there instead.
 
 ### Using with Next.js
 

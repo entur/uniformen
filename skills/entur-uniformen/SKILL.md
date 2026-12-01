@@ -1,13 +1,13 @@
 ---
 name: entur-uniformen
-description: Uniformen is the shared header and footer of Entur's B2B and partner-facing portals. The service renders them, and apps fetch them on the server with the @entur/uniformen package. Use when adding, upgrading or debugging the shared top bar, nav bar, header, footer or app switcher in an Entur portal application; when wiring the sidebar collapse control, the language switcher or the environment badge; when a page's Content-Security-Policy must allow the shared chrome; when starting a new Entur portal or partner-facing frontend that needs the shared chrome; and whenever fetchUniformenLayout, fetchUniformenComponents, uniformen:sidebar or data-uniformen-sidebar appear in the task.
+description: Uniformen is the shared header of Entur's B2B and partner-facing portals. The service renders it, and apps fetch it on the server with the @entur/uniformen package. Use when adding, upgrading or debugging the shared top bar, nav bar, header or app switcher in an Entur portal application, or adding a footer to one; when wiring the sidebar collapse control, the language switcher or the environment badge; when a page's Content-Security-Policy must allow the shared chrome; when starting a new Entur portal or partner-facing frontend that needs the shared chrome; and whenever fetchUniformenLayout, fetchUniformenComponents, uniformen:sidebar or data-uniformen-sidebar appear in the task.
 ---
 
 > **Audience:** AI coding agents that add Uniformen to an Entur application. If you are working on the service itself, read the repository README at https://github.com/entur/uniformen instead.
 
 # Uniformen
 
-Uniformen is Entur's shared header and footer. One service renders them, and every portal application embeds the same HTML. When the header or footer changes, your app gets the change without a new release of your app.
+Uniformen is Entur's shared header. One service renders it, and every portal application embeds the same HTML. When the header changes, your app gets the change without a new release of your app.
 
 **Who it is for.** Uniformen is for Entur's B2B portals. These are the applications that Entur's partners and Entur's own employees sign in to, for example `partner`, `cleos`, `nplan`, `omsetning`, `ops-center`, `skoleskyss` and `sorvis`. Users often move between several of these applications, and they all get the same header, the same app switcher and the same account menu. Public sites for travellers use a different header and footer, and this service does not render those.
 
@@ -46,10 +46,10 @@ The package needs React 18 or later as a peer dependency. It has two entry point
 
 The two entry points take the same options. Call one of them, not both:
 
-| Entry point                                           | Returns                                                  | Use it when                                                    |
-| ----------------------------------------------------- | -------------------------------------------------------- | -------------------------------------------------------------- |
-| `fetchUniformenComponents` (`@entur/uniformen/react`) | `{ HeadAssets, Header, Footer, Scripts, csp }`           | React app. Use this one; it turns the HTML into React elements |
-| `fetchUniformenLayout` (`@entur/uniformen`)           | `UniformenLayout \| null` — four HTML strings plus `csp` | No React: place the four strings yourself                      |
+| Entry point                                           | Returns                                                   | Use it when                                                    |
+| ----------------------------------------------------- | --------------------------------------------------------- | -------------------------------------------------------------- |
+| `fetchUniformenComponents` (`@entur/uniformen/react`) | `{ HeadAssets, Header, Scripts, csp }`                    | React app. Use this one; it turns the HTML into React elements |
+| `fetchUniformenLayout` (`@entur/uniformen`)           | `UniformenLayout \| null` — three HTML strings plus `csp` | No React: place the three strings yourself                     |
 
 ```ts
 import { fetchUniformenLayout } from "@entur/uniformen";
@@ -101,15 +101,14 @@ Put the entry in the order the switcher shows them. The order is alphabetical by
 
 Then add the same id to the `app` union of `FetchUniformenParams` in `packages/uniformen/src/types.ts`. `consumerApp` uses the same union. Apps can use the id after the next release of the package. If you are not sure where the app belongs in the portal, ask in **#work-micro-frontend**.
 
-### Step 3: Render all four pieces, in their places
+### Step 3: Render all three pieces, in their places
 
-`UniformenLayout` has four HTML fields. Each one must go in a specific place:
+`UniformenLayout` has three HTML fields. Each one must go in a specific place:
 
 | Field        | React component  | Where                                |
 | ------------ | ---------------- | ------------------------------------ |
 | `headAssets` | `<HeadAssets />` | inside `<head>`                      |
 | `headerHtml` | `<Header />`     | inside `<body>`, before `<main>`     |
-| `footerHtml` | `<Footer />`     | inside `<body>`, after `<main>`      |
 | `scripts`    | `<Scripts />`    | inside `<body>`, as the last element |
 
 The React entry point takes the same options as `fetchUniformenLayout`. Pass all of them. Without options, it fetches from the production Uniformen, with no user and no app name:
@@ -117,7 +116,7 @@ The React entry point takes the same options as `fetchUniformenLayout`. Pass all
 ```tsx
 import { fetchUniformenComponents } from "@entur/uniformen/react";
 
-const { HeadAssets, Header, Footer, Scripts } = await fetchUniformenComponents({
+const { HeadAssets, Header, Scripts } = await fetchUniformenComponents({
   token,
   consumerApp: "partner",
   environment: "dev",
@@ -131,11 +130,11 @@ const { HeadAssets, Header, Footer, Scripts } = await fetchUniformenComponents({
 
 `fetchUniformenLayout` returns `UniformenLayout | null`. When the fetch fails, it returns the last layout it got for the same options and, for a signed-in user, the same token, if it has one. The package keeps those layouts in memory. It returns `null` when it has no such layout and the fetch fails: a timeout (1 second by default, retry included), a network error, or a `400` for an invalid parameter. In that case the React components render nothing.
 
-The page waits for the layout before it renders. So when you get `null`, render the page without the shared header and footer. Do not show an error page, throw an exception or retry while the page waits.
+The page waits for the layout before it renders. So when you get `null`, render the page without the shared header. Do not show an error page, throw an exception or retry while the page waits.
 
 ### Step 5: Add the CSP sources to your page's CSP
 
-`layout.csp` is a `Record<string, string[]>`. For each directive (`style-src`, `script-src` and so on) it lists the sources the header and footer need. Add those sources to the same directives in your page's `Content-Security-Policy` header. If you skip this, the browser blocks the styles and scripts of the header and footer.
+`layout.csp` is a `Record<string, string[]>`. For each directive (`style-src`, `script-src` and so on) it lists the sources the header needs. Add those sources to the same directives in your page's `Content-Security-Policy` header. If you skip this, the browser blocks the styles and scripts of the header.
 
 If your policy does not have one of these directives, the browser uses your `default-src` for it. Create the directive with your `default-src` sources first, then add uniformen's. Otherwise the new directive replaces `default-src` for that kind of request, and the browser blocks things that worked before.
 `fetchUniformenComponents` returns `csp` together with the four components, so the React entry point needs no second call:
@@ -189,9 +188,13 @@ window.addEventListener("uniformen:locale", (event) => {
 
 The reload is needed because the server-rendered header and your app's loaded modules both pick their language when the document loads. On the next render, send the saved choice as `params.locale` and set `<html lang>` to the same value.
 
+## Footer
+
+Uniformen does not render a footer. If the app needs one, use `Footer` from `@entur/menu/beta`, the design system's footer: https://linje.entur.no/komponenter/navigasjon/footer/beta. Place it inside `<body>`, after `<main>`. Do not turn on `showSocialMedia` in a B2B portal. Work tools that people use all day, such as case handling, planning or operations, should not have a footer. Put the accessibility statement and privacy links in a help menu or side menu there instead.
+
 ## Dark mode
 
-The header and footer follow the design system's dark mode. Set the same attribute that the design system's components use, on `<html>`:
+The header follows the design system's dark mode. Set the same attribute that the design system's components use, on `<html>`:
 
 ```html
 <html data-color-mode="dark"></html>
@@ -201,4 +204,4 @@ There is no parameter for dark mode, so do not add one to `params`. If the app o
 
 ## Checking the result by hand
 
-The root path of the service shows the header and footer on a page, with a control for every parameter and the URL for the current settings: https://uniformen.entur.no. Use it to see what a set of parameters looks like before you add it to an app.
+The root path of the service shows the header on a page, with a control for every parameter and the URL for the current settings: https://uniformen.entur.no. Use it to see what a set of parameters looks like before you add it to an app.

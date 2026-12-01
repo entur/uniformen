@@ -27,7 +27,7 @@ export type FetchUniformenParams = {
     | "varslingssenter";
 
   /**
-   * The language of the header and footer. The default is `nb-NO`. App names and
+   * The language of the header. The default is `nb-NO`. App names and
    * environment labels are not translated.
    */
   locale?: Locale;
@@ -129,7 +129,6 @@ export type FetchUniformenParams = {
 
 export type UniformenLayout = {
   headerHtml: string;
-  footerHtml: string;
   headAssets: string;
   scripts: string;
   // CSP sources per directive. Merge them into the Content-Security-Policy header of your page.

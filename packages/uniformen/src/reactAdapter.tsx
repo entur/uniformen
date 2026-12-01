@@ -18,7 +18,6 @@ type ScriptSlotProps = { loader?: ScriptLoader };
 type UniformenComponents = {
   HeadAssets: FC<ScriptSlotProps>;
   Header: FC;
-  Footer: FC;
   Scripts: FC<ScriptSlotProps>;
   csp: UniformenLayout["csp"];
 };
@@ -27,7 +26,6 @@ const Empty: FC = () => null;
 const EMPTY_COMPONENTS: UniformenComponents = {
   HeadAssets: Empty,
   Header: Empty,
-  Footer: Empty,
   Scripts: Empty,
   csp: {},
 };
@@ -72,7 +70,6 @@ export async function fetchUniformenComponents(
   return {
     HeadAssets: scriptSlot(layout.headAssets),
     Header: () => parse(layout.headerHtml),
-    Footer: () => parse(layout.footerHtml),
     Scripts: scriptSlot(layout.scripts),
     csp: layout.csp,
   };
