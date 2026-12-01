@@ -538,4 +538,11 @@ feat(uniformen): add loginUrl to the render options
 | `feat!`, or any type with a `BREAKING CHANGE:` footer | Major bump                      |
 | `chore`, `docs`, `refactor`, `test`, `build`, `ci`    | No release                      |
 
+Mark a change as breaking when an app that uses the package must change its code to
+upgrade. Examples are a removed or renamed export, a removed or renamed option, or a
+change to what a function returns. Portals upgrade minor and patch versions
+automatically, so a breaking change that is released as a minor version can break
+them without anyone reviewing the upgrade. A major version gets its own upgrade pull
+request that a person must review.
+
 See [CONTRIBUTING.md](../../CONTRIBUTING.md) for the full commit and release rules.
