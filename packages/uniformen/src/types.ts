@@ -128,15 +128,11 @@ export type FetchUniformenParams = {
   aiAgent?: boolean;
 
   /**
-   * Loads the Usercentrics cookie banner. The default is `false`. The settings dialog
-   * then has a cookie section with a button that opens the banner settings.
+   * Loads the Usercentrics cookie banner. The default is `false`.
    *
-   * `headAssets` gets the banner script, and `csp` gets its sources for
-   * `script-src`, `connect-src`, `img-src` and `frame-src`. Merge all of them into
-   * your Content-Security-Policy. Remove your own Usercentrics script, so the banner
-   * is not loaded twice. The banner adds inline styles. If your `style-src` has a
-   * hash or nonce, add your page nonce to `style-src` and set
-   * `window.ucCmpConfig = { nonce }` before the banner loads.
+   * Merge every directive in `csp` into your Content-Security-Policy, and remove your
+   * own Usercentrics script. If your `style-src` uses a hash or nonce, add your page
+   * nonce to it and set `window.ucCmpConfig = { nonce }`.
    */
   cookieBanner?: boolean;
 
@@ -144,10 +140,8 @@ export type FetchUniformenParams = {
    * Lets a signed-in user pick light or dark mode in the settings dialog. The default
    * is `false`. Only set it if your app supports dark mode.
    *
-   * The choice is set as `data-color-mode` on `<html>` and saved in the
-   * `entur_color_mode` cookie on your host for one year. `headAssets` then also has a
-   * script that sets the saved mode before the first paint. Listen for
-   * `uniformen:color-mode` if your app keeps its own copy of the mode.
+   * The choice is saved in the `entur_color_mode` cookie and set as `data-color-mode`
+   * on `<html>`.
    */
   themeSwitcher?: boolean;
 };
