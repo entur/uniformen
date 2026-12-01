@@ -26,6 +26,9 @@ const iconButton = componentVariables.light.components.button.iconButton;
 // Colours for the drawer in the Entur design system.
 const drawer = componentVariables.light.components.modal.drawer;
 
+// Colours for the modal in the Entur design system.
+const modal = componentVariables.light.components.modal.modal;
+
 // Colours for the side navigation in the Entur design system. Its hover colour is
 // used for hover in the panels.
 const sideNavigation = componentVariables.light.components.menu.sideNavigation;
@@ -38,12 +41,15 @@ const darkFloatingButton = componentVariables.dark.components.button.floating;
 
 // Colours for form fields in the Entur design system.
 const form = componentVariables.light.components.form.baseForm;
+const radio = componentVariables.light.components.form.radio;
 
 // The dark theme's colours for the same components.
 const darkSecondaryButton = componentVariables.dark.components.button.secondary;
 const darkIconButton = componentVariables.dark.components.button.iconButton;
 const darkDrawer = componentVariables.dark.components.modal.drawer;
+const darkModal = componentVariables.dark.components.modal.modal;
 const darkForm = componentVariables.dark.components.form.baseForm;
+const darkRadio = componentVariables.dark.components.form.radio;
 
 // The `rem` fields in @entur/tokens are numbers without a unit (px divided by 16).
 const rem = (n: number) => `${n}rem`;
@@ -226,6 +232,7 @@ ${envBadgeVars(palette.standard)}  --uniformen-env-strip-height: ${envStripHeigh
   --uniformen-space-small: ${rem(space.rem.small)};
   --uniformen-space-medium: ${rem(space.rem.medium)};
   --uniformen-space-large: ${rem(space.rem.large)};
+  --uniformen-space-xl: ${rem(space.rem.extraLarge)};
   --uniformen-font-xs: ${rem(fontSizes.rem.extraSmall)};
   --uniformen-font-sm: ${rem(fontSizes.rem.small)};
   --uniformen-font-md: ${rem(fontSizes.rem.medium)};
@@ -238,6 +245,7 @@ ${envBadgeVars(palette.standard)}  --uniformen-env-strip-height: ${envStripHeigh
   --uniformen-weight-body: ${fontWeights.body};
   --uniformen-weight-heading: ${fontWeights.heading};
   --uniformen-radius-md: ${rem(borderRadiuses.rem.medium)};
+  --uniformen-radius-lg: ${rem(borderRadiuses.rem.large)};
   --uniformen-shadow-focus: ${shadows.focus};
   --uniformen-z-popover: ${zIndexes.popover};
   --uniformen-secondary: ${secondaryButton.standard.default};
@@ -252,6 +260,14 @@ ${envBadgeVars(palette.standard)}  --uniformen-env-strip-height: ${envStripHeigh
   --uniformen-on-icon-button-active: ${iconButton.standard.iconActive};
   --uniformen-drawer: ${drawer.standard.background};
   --uniformen-on-drawer: ${drawer.standard.text};
+  --uniformen-modal: ${modal.standard.fill};
+  --uniformen-modal-body: ${semantic.fill.background.tint.light};
+  --uniformen-modal-border: ${modal.standard.border};
+  --uniformen-on-modal: ${modal.standard.text};
+  --uniformen-on-modal-subdued: ${componentVariables.light.components.form.baseMenu.text.subdued};
+  --uniformen-radio-border: ${radio.standard.border};
+  --uniformen-radio-hover: ${radio.standard.fillHover};
+  --uniformen-radio-selected: ${radio.standard.fillSelected};
   --uniformen-form-fill: ${form.standard.fillDefault};
   --uniformen-form-border: ${form.standard.borderDefault};
   --uniformen-form-border-interactive: ${form.standard.borderInteractive};
@@ -280,6 +296,7 @@ const PANELS = [
   ".uniformen-locale-switcher__panel",
   ".uniformen-notifications-menu__surface",
   ".uniformen-chat-drawer",
+  ".uniformen-settings",
 ].join(", ");
 
 /**
@@ -376,6 +393,14 @@ const DARK_VARS = `[data-color-mode="dark"] :is(.uniformen-top-nav, .uniformen-f
   --uniformen-on-icon-button-active: ${darkIconButton.standard.iconActive};
   --uniformen-drawer: ${darkDrawer.standard.background};
   --uniformen-on-drawer: ${darkDrawer.standard.text};
+  --uniformen-modal: ${darkModal.standard.fill};
+  --uniformen-modal-body: ${semantic.fill.background.overlay.solid};
+  --uniformen-modal-border: ${semantic.fill.selected.hover.darktint};
+  --uniformen-on-modal: ${darkModal.standard.text};
+  --uniformen-on-modal-subdued: ${componentVariables.dark.components.form.baseMenu.text.subdued};
+  --uniformen-radio-border: ${darkRadio.standard.border};
+  --uniformen-radio-hover: ${darkRadio.standard.fillHover};
+  --uniformen-radio-selected: ${darkRadio.standard.fillSelected};
   --uniformen-form-fill: ${darkForm.standard.fillDefault};
   --uniformen-form-border: ${darkForm.standard.borderDefault};
   --uniformen-form-border-interactive: ${darkForm.standard.borderInteractive};

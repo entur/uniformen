@@ -54,9 +54,10 @@ describe("which control the bar renders", () => {
   }) => renderComponentToString(<TopNavigation locale="nb-NO" {...props} />);
 
   const hasChip = (html: string) => html.includes("data-uniformen-locale-switcher-toggle");
-  const hasSection = (html: string) => html.includes("uniformen-locale-menu__heading");
+  const hasSection = (html: string) =>
+    html.includes("uniformen-locale-menu__heading") || html.includes('name="uniformen-locale"');
 
-  test("signed in, barebones or not: the user menu holds it", async () => {
+  test("signed in, barebones or not: the user menu or the settings hold it", async () => {
     for (const props of [
       { user, availableLocales: ["nb-NO", "en-GB"] as Locale[] },
       { user, simple: true, availableLocales: ["nb-NO", "en-GB"] as Locale[] },

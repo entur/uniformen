@@ -1,3 +1,4 @@
+import colorModeHeadHandler from "../components/colorModeHeadHandler.ts";
 import sidebarHandlers from "../components/sidebarHandlers.ts";
 import { sha256Source } from "./sha256.ts";
 
@@ -15,4 +16,15 @@ export const uniformenHeadScriptHash = await sha256Source(UNIFORMEN_HEAD_SCRIPT)
  */
 export const renderUniformenHeadScript = () => {
   return `<script>${UNIFORMEN_HEAD_SCRIPT}</script>` as const;
+};
+
+// Only apps with `themeSwitcher` get this script, so other apps keep their own colour
+// mode.
+const COLOR_MODE_HEAD_SCRIPT = `(${colorModeHeadHandler.toString().trim()})();`;
+
+export const colorModeHeadScriptHash = await sha256Source(COLOR_MODE_HEAD_SCRIPT);
+
+/** Renders the script that sets the saved colour mode. It must go in `<head>`. */
+export const renderColorModeHeadScript = () => {
+  return `<script>${COLOR_MODE_HEAD_SCRIPT}</script>` as const;
 };

@@ -25,6 +25,8 @@ export function previewUrl(
   if (query.loginUrl) params.set("loginUrl", query.loginUrl);
   if (query.logoutUrl) params.set("logoutUrl", query.logoutUrl);
   if (query.hideNotifications === "true") params.set("hideNotifications", "true");
+  if (query.cookieBanner === "true") params.set("cookieBanner", "true");
+  if (query.themeSwitcher === "true") params.set("themeSwitcher", "true");
   params.set("locale", query.locale);
   for (const locale of query.availableLocales ?? []) params.append("availableLocales", locale);
   if (environment !== "production") {
@@ -89,6 +91,8 @@ export function previewCode(
   if (query.simple === "true") params.push("simple: true");
   if (query.aiAgent === "true") params.push("aiAgent: true");
   if (query.hideNotifications === "true") params.push("hideNotifications: true");
+  if (query.cookieBanner === "true") params.push("cookieBanner: true");
+  if (query.themeSwitcher === "true") params.push("themeSwitcher: true");
 
   return [
     `import { ${fetch} } from "${module}";`,
@@ -573,6 +577,24 @@ export function PreviewControls({
             inactive={simple && "Skjult fordi «Enkel side» er på."}
             name="aiAgent"
             checked={query.aiAgent === "true"}
+          />
+
+          <CheckField
+            label="Informasjonskapsler"
+            param="cookieBanner"
+            description="Laster cookie-banneret og viser valget i innstillingene."
+            inactive={simple && "Innstillingene er skjult fordi «Enkel side» er på."}
+            name="cookieBanner"
+            checked={query.cookieBanner === "true"}
+          />
+
+          <CheckField
+            label="Fargemodus"
+            param="themeSwitcher"
+            description="Viser valget mellom lys og mørk i innstillingene."
+            inactive={simple && "Innstillingene er skjult fordi «Enkel side» er på."}
+            name="themeSwitcher"
+            checked={query.themeSwitcher === "true"}
           />
 
           <Field

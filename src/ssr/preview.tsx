@@ -9,7 +9,13 @@ import { renderComponentToString } from "./renderComponentToString";
 import { sha256Source } from "./sha256";
 import { TopNavigation } from "./TopNavigation";
 import { renderUniformenScripts, uniformenScriptsHash } from "./uniformenScripts";
-import { renderUniformenHeadScript, uniformenHeadScriptHash } from "./uniformenHeadScript";
+import { cookieBannerCsp, renderCookieBannerScript } from "./cookieBanner";
+import {
+  colorModeHeadScriptHash,
+  renderColorModeHeadScript,
+  renderUniformenHeadScript,
+  uniformenHeadScriptHash,
+} from "./uniformenHeadScript";
 import { renderUniformenStyleTag, uniformenCssHash } from "./uniformenStyles";
 import { topNavigationProps, uniformenQuerySchema } from "./uniformenQuery";
 import notificationsDummyData from "./notificationsDummyData.json";
@@ -909,12 +915,20 @@ const PREVIEW_SCRIPT = `(${function previewHandlers() {
 const previewBaseCssHash = await sha256Source(PREVIEW_BASE_CSS);
 const previewScriptHash = await sha256Source(PREVIEW_SCRIPT);
 
-// CSP that only allows the inline scripts and styles this page renders, by hash.
-const previewCsp = [
-  `script-src ${uniformenHeadScriptHash} ${uniformenScriptsHash} ${previewScriptHash}`,
-  `style-src ${previewBaseCssHash} ${uniformenCssHash}`,
-  `connect-src 'self' ${uniformenOrigin}`,
-].join("; ");
+// Returns a strict CSP for the preview page. Inline scripts and styles need a hash, and
+// `nonce` allows the cookie banner's inline styles. `default-src 'self'` makes the page
+// show a CSP error when `cookieBannerCsp` misses a source.
+const previewCsp = (nonce: string) =>
+  [
+    "default-src 'self'",
+    `script-src ${uniformenHeadScriptHash} ${colorModeHeadScriptHash} ${uniformenScriptsHash} ${previewScriptHash} ${cookieBannerCsp["script-src"].join(" ")}`,
+    `style-src ${previewBaseCssHash} ${uniformenCssHash} 'nonce-${nonce}'`,
+    // The cookie banner sets `style` attributes. A nonce does not apply to attributes.
+    "style-src-attr 'unsafe-inline'",
+    `connect-src 'self' ${uniformenOrigin} ${cookieBannerCsp["connect-src"].join(" ")}`,
+    `img-src 'self' data: ${cookieBannerCsp["img-src"].join(" ")}`,
+    `frame-src ${cookieBannerCsp["frame-src"].join(" ")}`,
+  ].join("; ");
 
 /**
  * Query parameters for the preview page. These are the `/ssr` parameters plus some
@@ -1053,7 +1067,10 @@ export function previewRoutes(server: OpenAPIHono): void {
 
   server.openapi(
     previewRoute,
-    async (ctx) => htmlResponse(await renderPreviewPage(ctx.req.valid("query")), 200),
+    async (ctx) => {
+      const nonce = crypto.randomUUID();
+      return htmlResponse(await renderPreviewPage(ctx.req.valid("query"), nonce), nonce, 200);
+    },
     // A rejected query shows the page with the default values and the error, instead
     // of a JSON error. The status is still 400.
     (result): Promise<Response> | undefined => {
@@ -1061,19 +1078,20 @@ export function previewRoutes(server: OpenAPIHono): void {
       const error = result.error.issues
         .map((issue) => `${issue.path.join(".")}: ${issue.message}`)
         .join(" ");
-      return renderPreviewPage(previewQuerySchema.parse({}), error).then((html) =>
-        htmlResponse(html, 400),
+      const nonce = crypto.randomUUID();
+      return renderPreviewPage(previewQuerySchema.parse({}), nonce, error).then((html) =>
+        htmlResponse(html, nonce, 400),
       );
     },
   );
 }
 
-function htmlResponse(html: string, status: number): Response {
+function htmlResponse(html: string, nonce: string, status: number): Response {
   return new Response(html, {
     status,
     headers: {
       "Content-Type": "text/html; charset=UTF-8",
-      "Content-Security-Policy": previewCsp,
+      "Content-Security-Policy": previewCsp(nonce),
       // Never cache this developer tool. Its output depends on the instance's
       // environment as well as on the URL.
       "Cache-Control": "no-store",
@@ -1082,7 +1100,11 @@ function htmlResponse(html: string, status: number): Response {
 }
 
 /** Returns the preview page for a validated query. `error` is shown above the controls. */
-async function renderPreviewPage(query: PreviewQuery, error?: string): Promise<string> {
+async function renderPreviewPage(
+  query: PreviewQuery,
+  nonce: string,
+  error?: string,
+): Promise<string> {
   const navProps = topNavigationProps(query);
   const user = previewUser(query);
   // With `?sidebar=true`, also render the example sidebar, so the collapse button
@@ -1104,6 +1126,8 @@ async function renderPreviewPage(query: PreviewQuery, error?: string): Promise<s
                 <style>${PREVIEW_BASE_CSS}</style>
                 ${renderUniformenStyleTag()}
                 ${renderUniformenHeadScript()}
+                ${navProps.themeSwitcher ? renderColorModeHeadScript() : ""}
+                ${navProps.cookieBanner ? renderCookieBannerScript(nonce) : ""}
             </head>
             <body${navProps.contrast ? ' class="preview--contrast"' : ""}>
                 ${await renderComponentToString(

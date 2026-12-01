@@ -59,6 +59,10 @@ export const uniformenQuerySchema = z
     // Notifications are shown by default. An app that already has its own
     // notifications can turn them off here, so the page does not show two lists.
     hideNotifications: z.enum(["true", "false"]).optional(),
+    // Loads the cookie banner and shows the cookie section in the settings dialog.
+    cookieBanner: z.enum(["true", "false"]).optional(),
+    // Shows the colour mode choice in the settings dialog.
+    themeSwitcher: z.enum(["true", "false"]).optional(),
   })
   // These checks use two fields, so they cannot be on the field itself. A repeated
   // language would be listed twice. A list without `locale` would have no option
@@ -94,6 +98,8 @@ export function topNavigationProps({
   logoutUrl,
   aiAgent,
   hideNotifications,
+  cookieBanner,
+  themeSwitcher,
 }: UniformenQuery) {
   const simpleMode = simple === "true";
   return {
@@ -110,5 +116,7 @@ export function topNavigationProps({
     logoutUrl,
     aiAgent: !simpleMode && aiAgent === "true",
     hideNotifications: hideNotifications === "true",
+    cookieBanner: cookieBanner === "true",
+    themeSwitcher: themeSwitcher === "true",
   };
 }
