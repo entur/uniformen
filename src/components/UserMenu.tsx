@@ -74,7 +74,7 @@ export function UserMenu({
   availableLocales?: Locale[];
   /** The URL of the logout link. If it is missing, no logout link is shown. */
   logoutUrl?: string;
-  /** Shows the item that opens `SettingsDialog`. The full menu only. */
+  /** Shows the item that opens the settings dialog. Only in the full menu. */
   settings?: boolean;
 }) {
   const txt = texts[locale];

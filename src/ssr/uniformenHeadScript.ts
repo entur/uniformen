@@ -18,9 +18,8 @@ export const renderUniformenHeadScript = () => {
   return `<script>${UNIFORMEN_HEAD_SCRIPT}</script>` as const;
 };
 
-// The colour mode script is separate, because only apps that ask for the theme
-// switcher get it. Other apps keep their own colour mode, also when the user saved
-// dark mode in another app.
+// Only apps with `themeSwitcher` get this script, so other apps keep their own colour
+// mode.
 const COLOR_MODE_HEAD_SCRIPT = `(${colorModeHeadHandler.toString().trim()})();`;
 
 export const colorModeHeadScriptHash = await sha256Source(COLOR_MODE_HEAD_SCRIPT);

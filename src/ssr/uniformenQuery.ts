@@ -61,8 +61,7 @@ export const uniformenQuerySchema = z
     hideNotifications: z.enum(["true", "false"]).optional(),
     // Loads the cookie banner and shows the cookie section in the settings dialog.
     cookieBanner: z.enum(["true", "false"]).optional(),
-    // Shows the colour mode section in the settings dialog, and sets the saved colour
-    // mode on the page.
+    // Shows the colour mode choice in the settings dialog.
     themeSwitcher: z.enum(["true", "false"]).optional(),
   })
   // These checks use two fields, so they cannot be on the field itself. A repeated
