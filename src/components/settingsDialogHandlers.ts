@@ -7,7 +7,7 @@ declare global {
   }
   // The API of the Usercentrics cookie banner. It is missing until the banner loads.
   interface Window {
-    __ucCmp?: { showFirstLayer?: () => unknown };
+    __ucCmp?: { showSecondLayer?: () => unknown };
   }
 }
 
@@ -20,7 +20,8 @@ declare global {
  *   the dialog opens again.
  * - A colour mode change sets `data-color-mode` on `<html>`, saves the
  *   `entur_color_mode` cookie for one year, and dispatches `uniformen:color-mode`.
- * - The cookie button opens the Usercentrics cookie banner.
+ * - The cookie button opens the settings layer of the Usercentrics cookie banner,
+ *   where the user can change each choice.
  *
  * This function is sent to the browser as source code, so it can only use browser
  * globals.
@@ -78,7 +79,7 @@ export default function settingsDialogHandlers() {
   // page, so it would cover the banner.
   dialog.querySelector("[data-uniformen-settings-cookies]")?.addEventListener("click", () => {
     dialog.close();
-    window.__ucCmp?.showFirstLayer?.();
+    window.__ucCmp?.showSecondLayer?.();
   });
 
   // A click on the dialog element itself is a click on the backdrop, because the

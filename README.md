@@ -135,7 +135,8 @@ With `cookieBanner=true`, `headAssets` loads the Usercentrics cookie banner with
 script id `usercentrics-cmp`. `csp` then also has the banner's sources for
 `script-src`, `connect-src`, `img-src` and `frame-src`. They are exact origins, not
 wildcards. Merge all four directives, also `img-src` and `frame-src`. The settings
-dialog then has an "Endre informasjonskapsler" button that opens the cookie banner.
+dialog then has an "Endre informasjonskapsler" button that opens the settings layer
+of the cookie banner.
 Remove your app's own Usercentrics script, so the page does not load it twice.
 
 The banner adds inline styles. If your `style-src` allows `'unsafe-inline'` and has
@@ -145,6 +146,9 @@ no hash or nonce, you need nothing more. Otherwise, add a nonce for the page to
 ```html
 <script nonce="PAGE_NONCE">window.ucCmpConfig = { nonce: "PAGE_NONCE" };</script>
 ```
+
+The banner also sets `style` attributes. A nonce does not apply to attributes, so a
+page with a strict policy also needs `style-src-attr 'unsafe-inline'`.
 
 All portals share one Usercentrics configuration. It allows every portal domain, and
 consent is shared between apps under the same root domain, such as `*.entur.org`.

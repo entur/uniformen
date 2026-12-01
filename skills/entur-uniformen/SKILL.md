@@ -203,7 +203,7 @@ If the app supports dark mode, send `params.themeSwitcher: true`. A signed-in us
 
 ## Cookie banner
 
-Send `params.cookieBanner: true` to let Uniformen load the Usercentrics cookie banner. Merge the returned `csp` as for the other assets, and remove the app's own Usercentrics script so the banner is not loaded twice. The banner adds inline styles. If the page's `style-src` has a hash or nonce, add the page nonce to `style-src` and set `window.ucCmpConfig = { nonce }` in a script that runs before the banner loads. The settings dialog then has an "Endre informasjonskapsler" button that opens the cookie banner.
+Send `params.cookieBanner: true` to let Uniformen load the Usercentrics cookie banner. Merge the returned `csp` as for the other assets, and remove the app's own Usercentrics script so the banner is not loaded twice. The banner adds inline styles. If the page's `style-src` has a hash or nonce, add the page nonce to `style-src` and set `window.ucCmpConfig = { nonce }` in a script that runs before the banner loads. The settings dialog then has an "Endre informasjonskapsler" button that opens the settings layer of the cookie banner.
 
 ## Checking the result by hand
 

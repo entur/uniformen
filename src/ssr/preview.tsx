@@ -923,6 +923,8 @@ const previewCsp = (nonce: string) =>
     "default-src 'self'",
     `script-src ${uniformenHeadScriptHash} ${colorModeHeadScriptHash} ${uniformenScriptsHash} ${previewScriptHash} ${cookieBannerCsp["script-src"].join(" ")}`,
     `style-src ${previewBaseCssHash} ${uniformenCssHash} 'nonce-${nonce}'`,
+    // The cookie banner sets `style` attributes. A nonce does not apply to attributes.
+    "style-src-attr 'unsafe-inline'",
     `connect-src 'self' ${uniformenOrigin} ${cookieBannerCsp["connect-src"].join(" ")}`,
     `img-src 'self' data: ${cookieBannerCsp["img-src"].join(" ")}`,
     `frame-src ${cookieBannerCsp["frame-src"].join(" ")}`,

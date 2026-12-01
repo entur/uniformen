@@ -93,7 +93,7 @@ beforeEach(() => {
       ) {}
     },
     window: {
-      __ucCmp: { showFirstLayer: () => events.push({ type: "showFirstLayer", detail: null }) },
+      __ucCmp: { showSecondLayer: () => events.push({ type: "showSecondLayer", detail: null }) },
       dispatchEvent: (event: { type: string; init: { detail: unknown } }) =>
         events.push({ type: event.type, detail: event.init.detail }),
     },
@@ -207,5 +207,5 @@ test("the cookie button closes the dialog and opens the banner", () => {
   openButton.fire("click");
   dialog.cookieButton.fire("click");
   expect(dialog.open).toBe(false);
-  expect(events).toEqual([{ type: "showFirstLayer", detail: null }]);
+  expect(events).toEqual([{ type: "showSecondLayer", detail: null }]);
 });
