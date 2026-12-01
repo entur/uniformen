@@ -179,10 +179,6 @@ and place it inside `<body>` after `<main>`:
 import { Footer } from "@entur/menu/beta";
 ```
 
-The design system recommends no footer in work tools that people use all day, such as
-case handling, planning or operations. Put links such as the accessibility statement
-and privacy in a help menu or side menu there instead.
-
 ### Using with Next.js
 
 With Next.js, pass `Script` as the `loader` prop to `<HeadAssets>` and `<Scripts>`.

@@ -190,7 +190,7 @@ The reload is needed because the server-rendered header and your app's loaded mo
 
 ## Footer
 
-Uniformen does not render a footer. If the app needs one, use `Footer` from `@entur/menu/beta`, the design system's footer: https://linje.entur.no/komponenter/navigasjon/footer/beta. Place it inside `<body>`, after `<main>`. Do not turn on `showSocialMedia` in a B2B portal. Work tools that people use all day, such as case handling, planning or operations, should not have a footer. Put the accessibility statement and privacy links in a help menu or side menu there instead.
+Uniformen does not render a footer. If the app needs one, use `Footer` from `@entur/menu/beta`, the design system's footer: https://linje.entur.no/komponenter/navigasjon/footer/beta. Place it inside `<body>`, after `<main>`.
 
 ## Dark mode
 
