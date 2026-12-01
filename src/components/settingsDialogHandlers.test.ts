@@ -93,7 +93,7 @@ beforeEach(() => {
       ) {}
     },
     window: {
-      __ucCmp: { showSecondLayer: () => events.push({ type: "showSecondLayer", detail: null }) },
+      __ucCmp: { showFirstLayer: () => events.push({ type: "showFirstLayer", detail: null }) },
       dispatchEvent: (event: { type: string; init: { detail: unknown } }) =>
         events.push({ type: event.type, detail: event.init.detail }),
     },
@@ -203,9 +203,9 @@ test("closing the dialog removes the note, in case the app did not reload", () =
   expect(storage.has("uniformen:settings-open")).toBe(false);
 });
 
-test("the cookie button closes the dialog and opens the banner settings", () => {
+test("the cookie button closes the dialog and opens the banner", () => {
   openButton.fire("click");
   dialog.cookieButton.fire("click");
   expect(dialog.open).toBe(false);
-  expect(events).toEqual([{ type: "showSecondLayer", detail: null }]);
+  expect(events).toEqual([{ type: "showFirstLayer", detail: null }]);
 });

@@ -24,7 +24,7 @@ API are listed in [its own changelog](./packages/uniformen/CHANGELOG.md).
 - `cookieBanner=true` loads the Usercentrics cookie banner and adds its sources to
   `csp` for `script-src`, `connect-src`, `img-src` and `frame-src`, as exact
   origins. The settings dialog then has a cookie section, and its "Endre
-  informasjonskapsler" button opens the banner settings.
+  informasjonskapsler" button opens the cookie banner.
 
 ### Changed
 
