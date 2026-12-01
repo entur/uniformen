@@ -9,7 +9,6 @@ import { uniformenOrigin } from "../auth/browserTokens";
 import { renderUniformenStyleTag, uniformenCssHash } from "./uniformenStyles";
 import { TopNavigation } from "./TopNavigation";
 import { renderComponentToString } from "./renderComponentToString";
-import { Footer } from "./Footer";
 import { renderUniformenScripts, uniformenScriptsHash } from "./uniformenScripts";
 import { renderUniformenHeadScript, uniformenHeadScriptHash } from "./uniformenHeadScript";
 import { topNavigationProps, uniformenQuerySchema } from "./uniformenQuery";
@@ -114,7 +113,6 @@ const cspContributionSchema = z.record(z.string(), z.array(z.string()));
 const uniformenBodySchema = z.object({
   headAssets: z.string(),
   headerHtml: z.string(),
-  footerHtml: z.string(),
   scripts: z.string(),
   csp: cspContributionSchema,
 });
@@ -150,7 +148,7 @@ export function uniformenSsrRoutes(server: OpenAPIHono): void {
           }),
           Vary: z.string().openapi({ description: "Authorization" }),
         }),
-        description: "HTML for rendering header and footer server-side.",
+        description: "HTML for rendering the header server-side.",
       },
     },
   });
@@ -246,7 +244,6 @@ export function uniformenSsrRoutes(server: OpenAPIHono): void {
             chatAccessToken={chatAccessToken}
           />,
         ),
-        footerHtml: await renderComponentToString(<Footer contrast={navProps.contrast} />),
         scripts: renderUniformenScripts(),
         csp: {
           "style-src": [uniformenCssHash],

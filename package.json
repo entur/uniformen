@@ -1,7 +1,7 @@
 {
   "name": "uniformen",
   "private": true,
-  "description": "Header and footer for Entur",
+  "description": "Header for Entur",
   "homepage": "https://github.com/entur/uniformen",
   "bugs": "https://github.com/entur/uniformen/issues",
   "license": "EUPL-1.2",

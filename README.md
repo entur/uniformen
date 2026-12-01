@@ -1,6 +1,7 @@
 # uniformen
 
-Header og footer for Entur
+Header for Entur. Apps that need a footer use the
+[Footer from the design system](https://linje.entur.no/komponenter/navigasjon/footer/beta).
 
 Changes to what the service renders are listed in [CHANGELOG.md](./CHANGELOG.md).
 Changes to the client library's API are listed in
@@ -40,8 +41,8 @@ Then open http://localhost:4123.
 
 ## Preview
 
-The root path renders the header and footer on a page, so you can look at them in
-the browser. It takes the same query parameters as `/ssr`, plus a few parameters for
+The root path renders the header on a page, so you can look at it in the
+browser. It takes the same query parameters as `/ssr`, plus a few parameters for
 testing. Those have a `debug` prefix.
 
 The page has a form with a control for every parameter below. The controls are
@@ -60,9 +61,9 @@ parameters and parameters set to their default value.
 | `aiAgent`            | `true`, `false`                                                                              | `true` renders the AI agent button and its chat drawer, but only for a signed-in user who has the `ai-agent` feature flag on in PostHog. If PostHog is slow or fails, the bar is rendered without them. The preview page shows them without checking the flag. Default `false`. Any other value returns `400`.                                                                                                                        |
 | `debugEnturUser`     | `true`, `false`                                                                              | `true` renders the bar as for an Entur user, which shows the environment badge. It only works together with `debugUser`. Default `false`. Any other value returns `400`. Preview page only.                                                                                                                                                                                                                                           |
 | `sidebar`            | `true`, `false`                                                                              | `true` renders the button that collapses the app's side navigation. The preview page also shows a demo sidebar for the button to act on. Default `false`. Any other value returns `400`.                                                                                                                                                                                                                                              |
-| `simple`             | `true`, `false`                                                                              | `true` hides the app switcher, notifications, the sidebar button and "Mine tilganger". When `true`, `sidebar` is ignored. The footer does not change. Default `false`. Any other value returns `400`.                                                                                                                                                                                                                                 |
+| `simple`             | `true`, `false`                                                                              | `true` hides the app switcher, notifications, the sidebar button and "Mine tilganger". When `true`, `sidebar` is ignored. Default `false`. Any other value returns `400`.                                                                                                                                                                                                                                                             |
 | `hideNotifications`  | `true`, `false`                                                                              | `true` renders the bar without the notifications button, and the service does not look up the user's notifications. Use it in an app that shows its own notifications, so the page does not have two lists. With `simple=true` the button is hidden anyway. Default `false`. Any other value returns `400`.                                                                                                                           |
-| `contrast`           | `true`, `false`                                                                              | `true` renders the bar, footer and its panels in the design system's contrast colours. Use it when the page behind the header is dark. In dark mode it has no effect, see [Dark mode](#dark-mode). Default `false`. Any other value returns `400`.                                                                                                                                                                                    |
+| `contrast`           | `true`, `false`                                                                              | `true` renders the bar and its panels in the design system's contrast colours. Use it when the page behind the header is dark. In dark mode it has no effect, see [Dark mode](#dark-mode). Default `false`. Any other value returns `400`.                                                                                                                                                                                            |
 | `colorMode`          | `light`, `dark`                                                                              | `dark` sets `data-color-mode="dark"` on the preview page's `<html>`, which turns on [dark mode](#dark-mode). In an app, the app sets this attribute, so `/ssr` has no such parameter. Default `light`. Any other value returns `400`. Preview page only.                                                                                                                                                                              |
 | `loginUrl`           | a path on the app's own origin, e.g. `/auth/login`, at most 512 characters                   | The link target for "Logg inn" on the bar for users who are not signed in. If it is not set, there is no login link. An absolute URL, `//host` or `javascript:` returns `400`.                                                                                                                                                                                                                                                        |
 | `logoutUrl`          | a path on the app's own origin, e.g. `/auth/logout`, at most 512 characters                  | The link target for "Logg ut" in the signed-in user's menu. If it is not set, there is no logout link. An absolute URL, `//host` or `javascript:` returns `400`.                                                                                                                                                                                                                                                                      |
@@ -86,21 +87,21 @@ viewer does not have access to.
 
 `/ssr` reads two headers for statistics. They do not change what is rendered.
 
-| Header                 | Values                                                                           | What it does                                                                                                                                                                                                             |
-| ---------------------- | -------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Header                 | Values                                                                           | What it does                                                                                                                                                                                                                                                                               |
+| ---------------------- | -------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `X-Uniformen-Consumer` | See [src/components/portalApplications.ts](src/components/portalApplications.ts) | The app that calls the service. It sets the `consumer_app` label on `http_server_requests_seconds`. A missing header is counted as `none`, and any other value as `other`. It is separate from the `app` query parameter, which sets the `rendered_app` label on `uniformen_ssr_requests`. |
-| `X-Uniformen-Client`   | `@entur/uniformen@<version>`, sent by the client package                         | The version of the client package. It sets the `client_version` label on `uniformen_ssr_requests`.                                                                                                                       |
+| `X-Uniformen-Client`   | `@entur/uniformen@<version>`, sent by the client package                         | The version of the client package. It sets the `client_version` label on `uniformen_ssr_requests`.                                                                                                                                                                                         |
 
 ## Dark mode
 
-The header, the footer and their panels follow the design system's dark mode. Your
+The header and its panels follow the design system's dark mode. Your
 app turns it on with the same attribute that the design system's components use:
 
 ```html
 <html data-color-mode="dark"></html>
 ```
 
-The attribute can also be on another element around the header and footer. Uniformen
+The attribute can also be on another element around the header. Uniformen
 does not set the attribute and has no query parameter for it. The stylesheet contains
 both the light and the dark colours, so the `/ssr` response is the same in both
 modes. If your app lets the user pick "system", read `prefers-color-scheme` in your
