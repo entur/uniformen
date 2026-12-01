@@ -199,7 +199,7 @@ The header and footer follow the design system's dark mode. Set the same attribu
 
 There is no parameter for dark mode, so do not add one to `params`. If the app offers a "system" choice, resolve it with `prefers-color-scheme` in the app and set the attribute to `light` or `dark`.
 
-A signed-in user can also pick light or dark in Uniformen's settings dialog. Uniformen then sets the attribute itself, saves the choice in the `entur_color_mode` cookie on the app's host, and sets the attribute from the cookie before the first paint on the next page load. If the app keeps its own copy of the colour mode, listen for `uniformen:color-mode` on `window` and read `event.detail.colorMode`. To render the right mode on the server, read the same cookie there. In dark mode, `contrast: true` looks the same as the default, because the design system gives the standard and the contrast colours the same dark colours.
+If the app supports dark mode, send `params.themeSwitcher: true`. A signed-in user can then pick light or dark in Uniformen's settings dialog. Uniformen sets the attribute itself, saves the choice in the `entur_color_mode` cookie on the app's host, and sets the attribute from the cookie before the first paint on the next page load. If the app keeps its own copy of the colour mode, listen for `uniformen:color-mode` on `window` and read `event.detail.colorMode`. To render the right mode on the server, read the same cookie there. In dark mode, `contrast: true` looks the same as the default, because the design system gives the standard and the contrast colours the same dark colours.
 
 ## Cookie banner
 

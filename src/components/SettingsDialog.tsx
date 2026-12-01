@@ -104,6 +104,7 @@ export function SettingsDialog({
   locale,
   availableLocales,
   cookieBanner,
+  themeSwitcher,
 }: {
   locale: Locale;
   /**
@@ -113,6 +114,8 @@ export function SettingsDialog({
   availableLocales?: Locale[];
   /** Shows the cookie section. The page must load the cookie banner. */
   cookieBanner?: boolean;
+  /** Shows the colour mode section. */
+  themeSwitcher?: boolean;
 }) {
   const txt = texts[locale];
   return (
@@ -159,17 +162,19 @@ export function SettingsDialog({
             ))}
           </div>
         )}
-        <div
-          class="uniformen-settings__card"
-          role="radiogroup"
-          aria-labelledby="uniformen-settings-color-mode"
-        >
-          <span id="uniformen-settings-color-mode" class="uniformen-settings__heading">
-            {txt.fargemodus}
-          </span>
-          <Option name="uniformen-color-mode" value="light" label={txt.lys} Icon={SunIcon} />
-          <Option name="uniformen-color-mode" value="dark" label={txt.mork} Icon={MoonIcon} />
-        </div>
+        {themeSwitcher && (
+          <div
+            class="uniformen-settings__card"
+            role="radiogroup"
+            aria-labelledby="uniformen-settings-color-mode"
+          >
+            <span id="uniformen-settings-color-mode" class="uniformen-settings__heading">
+              {txt.fargemodus}
+            </span>
+            <Option name="uniformen-color-mode" value="light" label={txt.lys} Icon={SunIcon} />
+            <Option name="uniformen-color-mode" value="dark" label={txt.mork} Icon={MoonIcon} />
+          </div>
+        )}
         {cookieBanner && (
           <section class="uniformen-settings__card" aria-labelledby="uniformen-settings-cookies">
             <h3

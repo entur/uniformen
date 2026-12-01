@@ -56,6 +56,7 @@ export function UserMenu({
   locale,
   availableLocales,
   logoutUrl,
+  settings,
 }: {
   user: UserMenuUser;
   environment?: Environment;
@@ -73,6 +74,8 @@ export function UserMenu({
   availableLocales?: Locale[];
   /** The URL of the logout link. If it is missing, no logout link is shown. */
   logoutUrl?: string;
+  /** Shows the item that opens `SettingsDialog`. The full menu only. */
+  settings?: boolean;
 }) {
   const txt = texts[locale];
   return (
@@ -120,18 +123,20 @@ export function UserMenu({
                 {txt.mineTilganger}
               </a>
             </li>
-            <li>
-              {/* Opens `SettingsDialog`. See `settingsDialogHandlers`. */}
-              <button
-                type="button"
-                class="uniformen-user-menu__item uniformen-user-menu__button"
-                aria-haspopup="dialog"
-                data-uniformen-settings-open
-              >
-                <SettingsIcon />
-                {txt.innstillinger}
-              </button>
-            </li>
+            {settings && (
+              <li>
+                {/* Opens `SettingsDialog`. See `settingsDialogHandlers`. */}
+                <button
+                  type="button"
+                  class="uniformen-user-menu__item uniformen-user-menu__button"
+                  aria-haspopup="dialog"
+                  data-uniformen-settings-open
+                >
+                  <SettingsIcon />
+                  {txt.innstillinger}
+                </button>
+              </li>
+            )}
           </ul>
         )}
         {/* Only the `simple` menu shows the languages here. The full menu shows them

@@ -12,12 +12,14 @@ API are listed in [its own changelog](./packages/uniformen/CHANGELOG.md).
 
 ### Added
 
-- The user menu has an "Innstillinger" item. It opens a settings dialog with the
-  language and the colour mode.
+- The user menu has an "Innstillinger" item. It opens a settings dialog. The item
+  is only shown when the dialog has a section: languages from `availableLocales`,
+  the colour mode from `themeSwitcher=true`, or cookies from `cookieBanner=true`.
 - After a change of language the app reloads the page, and the settings dialog opens
   again with focus on the new language.
-- The colour mode choice is saved in the `entur_color_mode` cookie and set on
-  `<html>` as `data-color-mode` before the first paint. Changing it dispatches
+- With `themeSwitcher=true`, the colour mode choice is saved in the
+  `entur_color_mode` cookie and set on `<html>` as `data-color-mode` before the first
+  paint. Changing it dispatches
   `uniformen:color-mode` on `window`.
 - `cookieBanner=true` loads the Usercentrics cookie banner and adds its sources to
   `csp` for `script-src`, `connect-src`, `img-src` and `frame-src`, as exact

@@ -10,7 +10,12 @@ import { sha256Source } from "./sha256";
 import { TopNavigation } from "./TopNavigation";
 import { renderUniformenScripts, uniformenScriptsHash } from "./uniformenScripts";
 import { cookieBannerCsp, renderCookieBannerScript } from "./cookieBanner";
-import { renderUniformenHeadScript, uniformenHeadScriptHash } from "./uniformenHeadScript";
+import {
+  colorModeHeadScriptHash,
+  renderColorModeHeadScript,
+  renderUniformenHeadScript,
+  uniformenHeadScriptHash,
+} from "./uniformenHeadScript";
 import { renderUniformenStyleTag, uniformenCssHash } from "./uniformenStyles";
 import { topNavigationProps, uniformenQuerySchema } from "./uniformenQuery";
 import notificationsDummyData from "./notificationsDummyData.json";
@@ -916,7 +921,7 @@ const previewScriptHash = await sha256Source(PREVIEW_SCRIPT);
 const previewCsp = (nonce: string) =>
   [
     "default-src 'self'",
-    `script-src ${uniformenHeadScriptHash} ${uniformenScriptsHash} ${previewScriptHash} ${cookieBannerCsp["script-src"].join(" ")}`,
+    `script-src ${uniformenHeadScriptHash} ${colorModeHeadScriptHash} ${uniformenScriptsHash} ${previewScriptHash} ${cookieBannerCsp["script-src"].join(" ")}`,
     `style-src ${previewBaseCssHash} ${uniformenCssHash} 'nonce-${nonce}'`,
     `connect-src 'self' ${uniformenOrigin} ${cookieBannerCsp["connect-src"].join(" ")}`,
     `img-src 'self' data: ${cookieBannerCsp["img-src"].join(" ")}`,
@@ -1119,6 +1124,7 @@ async function renderPreviewPage(
                 <style>${PREVIEW_BASE_CSS}</style>
                 ${renderUniformenStyleTag()}
                 ${renderUniformenHeadScript()}
+                ${navProps.themeSwitcher ? renderColorModeHeadScript() : ""}
                 ${navProps.cookieBanner ? renderCookieBannerScript(nonce) : ""}
             </head>
             <body${navProps.contrast ? ' class="preview--contrast"' : ""}>

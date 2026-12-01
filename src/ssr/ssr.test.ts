@@ -1515,3 +1515,41 @@ describe("/ssr cookieBanner query param", () => {
     expect(body.headerHtml).not.toContain("data-uniformen-settings-cookies");
   });
 });
+
+describe("/ssr settings dialog", () => {
+  const authed = async (query = "") => {
+    userInfoMock.respond = () =>
+      Response.json({ sub: "auth0|test", name: "Navn Navnesen", email: "navn@entur.org" });
+    // Use its own sub, because userinfo is cached by `tenant|sub` for the whole test run.
+    const token = await signInternalToken({ sub: "auth0|settings-dialog" });
+    return (await app.request(`/ssr${query}`, { headers: bearer(token) })).json();
+  };
+
+  test("without cookieBanner, availableLocales or themeSwitcher, there are no settings", async () => {
+    const body = await authed();
+    expect(body.headerHtml).not.toContain("data-uniformen-settings-open");
+    expect(body.headerHtml).not.toContain("uniformen-settings-dialog");
+  });
+
+  test("each param turns the settings on", async () => {
+    for (const query of ["?cookieBanner=true", "?availableLocales=nb-NO", "?themeSwitcher=true"]) {
+      const body = await authed(query);
+      expect(body.headerHtml).toContain("data-uniformen-settings-open");
+      expect(body.headerHtml).toContain('id="uniformen-settings-dialog"');
+    }
+  });
+
+  test("themeSwitcher shows the colour mode section and sets the saved mode", async () => {
+    const body = await authed("?themeSwitcher=true");
+    expect(body.headerHtml).toContain('name="uniformen-color-mode"');
+    expect(body.headAssets).toContain("entur_color_mode");
+    expect(body.csp["script-src"]).toHaveLength(3);
+  });
+
+  test("without themeSwitcher, the saved colour mode is not used", async () => {
+    const body = await authed("?availableLocales=nb-NO");
+    expect(body.headerHtml).not.toContain('name="uniformen-color-mode"');
+    expect(body.headAssets).not.toContain("entur_color_mode");
+    expect(body.csp["script-src"]).toHaveLength(2);
+  });
+});

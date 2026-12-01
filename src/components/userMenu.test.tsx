@@ -144,9 +144,15 @@ describe("simple user menu", () => {
 });
 
 describe("settings item", () => {
-  test("the full menu has a button that opens the settings dialog", async () => {
-    const html = await render({ name: "Navn Navnesen" });
+  test("with settings, the full menu has a button that opens the settings dialog", async () => {
+    const html = await renderComponentToString(
+      <UserMenu user={{ name: "Navn Navnesen" }} locale="nb-NO" settings />,
+    );
     expect(html).toContain("data-uniformen-settings-open");
     expect(html).toContain(">Innstillinger</button>");
+  });
+
+  test("without settings, there is no settings item", async () => {
+    expect(await render({ name: "Navn Navnesen" })).not.toContain("data-uniformen-settings-open");
   });
 });

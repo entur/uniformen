@@ -12,7 +12,12 @@ import { renderComponentToString } from "./renderComponentToString";
 import { Footer } from "./Footer";
 import { renderUniformenScripts, uniformenScriptsHash } from "./uniformenScripts";
 import { cookieBannerCsp, renderCookieBannerScript } from "./cookieBanner";
-import { renderUniformenHeadScript, uniformenHeadScriptHash } from "./uniformenHeadScript";
+import {
+  colorModeHeadScriptHash,
+  renderColorModeHeadScript,
+  renderUniformenHeadScript,
+  uniformenHeadScriptHash,
+} from "./uniformenHeadScript";
 import { topNavigationProps, uniformenQuerySchema } from "./uniformenQuery";
 import { clientVersionLabel, ssrRequestMetric } from "../metrics";
 import { PostHog } from "posthog-node";
@@ -234,7 +239,12 @@ export function uniformenSsrRoutes(server: OpenAPIHono): void {
 
     return ctx.json(
       {
-        headAssets: `${renderUniformenStyleTag()}${renderUniformenHeadScript()}${navProps.cookieBanner ? renderCookieBannerScript() : ""}`,
+        headAssets: [
+          renderUniformenStyleTag(),
+          renderUniformenHeadScript(),
+          navProps.themeSwitcher ? renderColorModeHeadScript() : "",
+          navProps.cookieBanner ? renderCookieBannerScript() : "",
+        ].join(""),
         // Put `user`, `isEnturUser` and `aiAgent` after `navProps` so the query cannot
         // override them. They depend on the verified token, never only on the URL.
         headerHtml: await renderComponentToString(
@@ -254,6 +264,7 @@ export function uniformenSsrRoutes(server: OpenAPIHono): void {
           "script-src": [
             uniformenHeadScriptHash,
             uniformenScriptsHash,
+            ...(navProps.themeSwitcher ? [colorModeHeadScriptHash] : []),
             ...(navProps.cookieBanner ? cookieBannerCsp["script-src"] : []),
           ],
           // Clicking a notification or sending a chat question both send a request back
