@@ -138,11 +138,12 @@ cookie on your host, and dispatched as `uniformen:color-mode` on `window`.
 `headAssets` then also sets the saved mode before the first paint.
 
 `params.cookieBanner` (`boolean`, default `false`) loads the Usercentrics cookie
-banner, and the settings dialog gets a button that opens the banner. Merge every
+banner, and the settings dialog gets a button that opens the banner's settings layer. Merge every
 directive in `csp`, also `img-src` and `frame-src`, and remove your own Usercentrics
 script. The banner adds inline styles. If your `style-src` has a hash or nonce, add
 your page nonce to `style-src` and set `window.ucCmpConfig = { nonce }` before the
-banner loads.
+banner loads. The banner also sets `style` attributes, so a strict policy also needs
+`style-src-attr 'unsafe-inline'`.
 
 The "Innstillinger" item in the user menu, which opens the settings dialog, is only
 shown when the dialog has a section: languages, the colour mode or the cookie banner.
