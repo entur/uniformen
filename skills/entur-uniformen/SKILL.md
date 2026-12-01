@@ -15,7 +15,7 @@ The service has an endpoint, `/ssr`, that returns the layout as JSON. `@entur/un
 
 **Server-side rendering only.** Always fetch the layout on the server while the document is rendered, for example in a loader, a server component or a request handler. There are two reasons. `/ssr` sends no CORS headers, so the browser blocks a fetch from your app's origin. And the request carries the user's Auth0 access token, which must not be sent to the browser. An app that renders only in the browser must add a server render for the page shell, even a small one, and fetch the layout there.
 
-**Languages other than JavaScript.** `@entur/uniformen` is the client for JavaScript and TypeScript, and it is the only client today. The service works with any language: `/ssr` is a plain HTTP endpoint that returns JSON. A server in any language can call it with a bearer token and place the four HTML fields itself, as described below. Also send an `X-Uniformen-Consumer` header with your app's id, the same id as the `app` param. Uniformen uses it only for statistics about which apps call the service. If your app uses another stack and needs its own client, ask in **#work-micro-frontend** in Entur's Slack.
+**Languages other than JavaScript.** `@entur/uniformen` is the client for JavaScript and TypeScript, and it is the only client today. The service works with any language: `/ssr` is a plain HTTP endpoint that returns JSON. A server in any language can call it with a bearer token and place the three HTML fields itself, as described below. Also send an `X-Uniformen-Consumer` header with your app's id, the same id as the `app` param. Uniformen uses it only for statistics about which apps call the service. If your app uses another stack and needs its own client, ask in **#work-micro-frontend** in Entur's Slack.
 
 **Package README** (the full client API; trust it where this skill has less detail): https://raw.githubusercontent.com/entur/uniformen/main/packages/uniformen/README.md
 **Service README** (`/ssr` parameters, environment badge, preview page): https://raw.githubusercontent.com/entur/uniformen/main/README.md
@@ -97,7 +97,7 @@ The pull request adds one entry to `APPLICATIONS` in `src/components/portalAppli
 },
 ```
 
-Put the entry in the order the switcher shows them. The order is alphabetical by `appName` in Norwegian collation, with Ø last. Add `unlisted: true` for an app that uses the header and footer but should not appear in the app switcher. Add `path` for an app that is served below the root of its host, such as `path: "/my-app"`. Do not put the path in `hosts`. The logo, the app switcher and the environment switcher then link to that path.
+Put the entry in the order the switcher shows them. The order is alphabetical by `appName` in Norwegian collation, with Ø last. Add `unlisted: true` for an app that uses the header but should not appear in the app switcher. Add `path` for an app that is served below the root of its host, such as `path: "/my-app"`. Do not put the path in `hosts`. The logo, the app switcher and the environment switcher then link to that path.
 
 Then add the same id to the `app` union of `FetchUniformenParams` in `packages/uniformen/src/types.ts`. `consumerApp` uses the same union. Apps can use the id after the next release of the package. If you are not sure where the app belongs in the portal, ask in **#work-micro-frontend**.
 
@@ -137,7 +137,7 @@ The page waits for the layout before it renders. So when you get `null`, render 
 `layout.csp` is a `Record<string, string[]>`. For each directive (`style-src`, `script-src` and so on) it lists the sources the header needs. Add those sources to the same directives in your page's `Content-Security-Policy` header. If you skip this, the browser blocks the styles and scripts of the header.
 
 If your policy does not have one of these directives, the browser uses your `default-src` for it. Create the directive with your `default-src` sources first, then add uniformen's. Otherwise the new directive replaces `default-src` for that kind of request, and the browser blocks things that worked before.
-`fetchUniformenComponents` returns `csp` together with the four components, so the React entry point needs no second call:
+`fetchUniformenComponents` returns `csp` together with the three components, so the React entry point needs no second call:
 
 ```ts
 const { Header, csp } = await fetchUniformenComponents({ token, environment, params });
@@ -190,7 +190,7 @@ The reload is needed because the server-rendered header and your app's loaded mo
 
 ## Footer
 
-Uniformen does not render a footer. If the app needs one, use `Footer` from `@entur/menu/beta`, the design system's footer: https://linje.entur.no/komponenter/navigasjon/footer/beta. Place it inside `<body>`, after `<main>`.
+Uniformen does not render a footer. If the app needs one, use the design system's footer: https://linje.entur.no/komponenter/navigasjon/footer/beta.
 
 ## Dark mode
 
