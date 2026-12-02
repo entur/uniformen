@@ -50,6 +50,7 @@ export type NotificationService = {
     tenantName: AuthTenant["name"],
     token: string,
     sub: string,
+    options?: { browserTokens?: boolean },
   ): Promise<Notifications | undefined>;
 };
 
@@ -96,6 +97,7 @@ export class NotificationServiceImpl implements NotificationService {
     tenantName: AuthTenant["name"],
     token: string,
     sub: string,
+    { browserTokens = true }: { browserTokens?: boolean } = {},
   ): Promise<Notifications | undefined> {
     if (!token) return undefined;
 
@@ -103,7 +105,7 @@ export class NotificationServiceImpl implements NotificationService {
       this.fetchNotifications(token),
     );
 
-    return transformNotificationResponse(response, sub);
+    return transformNotificationResponse(response, sub, browserTokens);
   }
 
   private async fetchNotifications(token: string): Promise<NotificationResponse | undefined> {
@@ -147,10 +149,13 @@ export const notificationService: NotificationService = new NotificationServiceI
  * Transform raw Notification response to Notifications type.
  * Temporary till Notification Service has been rewritten
  *
+ * Without `browserTokens`, the items get no `markAsReadToken`. The browser then
+ * deletes a notification through the app's `actionsUrl`.
  */
 async function transformNotificationResponse(
   response: NotificationResponse | undefined,
   sub: string,
+  browserTokens: boolean,
 ): Promise<Notifications | undefined> {
   if (!response) return undefined;
   const filteredItems = response.filter((r) => Array.isArray(r?.messages) && r.messages[0]);
@@ -158,13 +163,16 @@ async function transformNotificationResponse(
   const notifications = await Promise.all(
     filteredItems.slice(0, 5).map(async (item) => {
       let markAsReadToken: string | undefined;
-      try {
-        markAsReadToken = await createReadNotificationToken(sub, item.id);
-      } catch (error) {
-        logger.warn({ err: error }, "failed to create markAsReadToken");
+      if (browserTokens) {
+        try {
+          markAsReadToken = await createReadNotificationToken(sub, item.id);
+        } catch (error) {
+          logger.warn({ err: error }, "failed to create markAsReadToken");
+        }
       }
 
       return {
+        id: String(item.id),
         referenceId: item.referenceId,
         date: item.created,
         message: item.messages[0]!.body,

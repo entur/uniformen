@@ -228,27 +228,56 @@ export default function aiAgentHandlers() {
   }
 
   /**
-   * Sends the question to the chat proxy URL on the drawer, and returns the reply.
-   * Returns `null` when sporai does not know the session that the request sent.
-   * Returns the drawer's error
-   * text when the request fails or the drawer has no chat proxy URL. Only updates the
-   * session when `count` is still the newest question.
+   * Returns where to send a question, and how. With `actionsUrl` on the header, the
+   * question goes through the app with the app's cookies. Otherwise it goes to the
+   * chat proxy URL on the drawer with the chat token. Returns `undefined` when the
+   * markup has neither.
    */
-  async function fetchReply(query: string, count: number): Promise<string | null> {
+  function chatRequest():
+    | { url: string; credentials: RequestCredentials; headers: Record<string, string> }
+    | undefined {
+    const actionsUrl = drawer
+      ?.closest("[data-uniformen-actions-url]")
+      ?.getAttribute("data-uniformen-actions-url");
+    if (actionsUrl) {
+      return {
+        url: `${actionsUrl.replace(/\/+$/, "")}/chat`,
+        // The app's session cookie is the credential. The app's server adds the token.
+        credentials: "same-origin",
+        // The app's server rejects actions without this header.
+        headers: { "X-Uniformen-Action": "1", "Content-Type": "application/json" },
+      };
+    }
     const url = drawer?.getAttribute("data-uniformen-chat-proxy-url");
     const token = drawer
       ?.querySelector("[data-uniformen-chat-token]")
       ?.getAttribute("data-uniformen-chat-token");
-    if (!url || !token) return errorText;
+    if (!url || !token) return undefined;
+    return {
+      url,
+      // The token is the only credential. Cookies for the page must not be sent.
+      credentials: "omit",
+      headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
+    };
+  }
+
+  /**
+   * Sends the question and returns the reply. Returns `null` when sporai does not
+   * know the session that the request sent. Returns the drawer's error text when the
+   * request fails or the markup says nowhere to send it. Only updates the session
+   * when `count` is still the newest question.
+   */
+  async function fetchReply(query: string, count: number): Promise<string | null> {
+    const request = chatRequest();
+    if (!request) return errorText;
     const sentSessionId = sessionId;
     try {
-      const res = await fetch(url, {
+      const res = await fetch(request.url, {
         method: "POST",
-        // The token is the only credential. Cookies for the page must not be sent.
-        credentials: "omit",
+        credentials: request.credentials,
         // Stop waiting after 45 seconds. The catch below then shows the error text.
         signal: AbortSignal.timeout(45_000),
-        headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
+        headers: request.headers,
         // Send the path, not the name that is shown. The proxy leaves out a location
         // that sporai would reject.
         body: JSON.stringify({

@@ -17,6 +17,10 @@ class FakeElement {
     return this.attributes[name] ?? null;
   }
 
+  setAttribute(name: string, value: string): void {
+    this.attributes[name] = value;
+  }
+
   closest(selector: string): FakeElement | null {
     const attribute = selector.slice(1, -1);
     if (attribute in this.attributes) return this;
@@ -63,6 +67,23 @@ class FakeDocument {
   }
 }
 
+class FakeCustomEvent {
+  defaultPrevented = false;
+
+  constructor(
+    readonly type: string,
+    readonly init: { detail: unknown; cancelable?: boolean },
+  ) {}
+
+  get detail() {
+    return this.init.detail;
+  }
+
+  preventDefault(): void {
+    if (this.init.cancelable) this.defaultPrevented = true;
+  }
+}
+
 /** Lets the test decide when a promise is done. */
 function deferred<T>() {
   let resolve!: (value: T) => void;
@@ -83,6 +104,8 @@ const saved = {
   HTMLAnchorElement: globals["HTMLAnchorElement"],
   MouseEvent: globals["MouseEvent"],
   document: globals["document"],
+  window: globals["window"],
+  CustomEvent: globals["CustomEvent"],
   location: globals["location"],
   fetch: globals["fetch"],
   setTimeout: globals["setTimeout"],
@@ -91,8 +114,17 @@ const saved = {
 const PROXY_URL = "https://uniformen.dev.entur.no/notifications-proxy";
 const DESTINATION = "https://entur-partner.dev.entur.org/permission-admin/requests/request/7";
 
-function install() {
+/**
+ * Installs the fakes and the handler. `header` holds the attributes of the element
+ * around the list, for example `data-uniformen-actions-url`. `onEvent` gets each
+ * `uniformen:notification` event, like an app's listener.
+ */
+function install(
+  header: Record<string, string> = {},
+  onEvent: (event: FakeCustomEvent) => void = () => {},
+) {
   const doc = new FakeDocument();
+  const events: FakeCustomEvent[] = [];
   const assigned: string[] = [];
   const requests: { url: string; init: RequestInit }[] = [];
   const giveUp: (() => void)[] = [];
@@ -102,6 +134,14 @@ function install() {
   globals["HTMLAnchorElement"] = FakeAnchor;
   globals["MouseEvent"] = FakeMouseEvent;
   globals["document"] = doc;
+  globals["CustomEvent"] = FakeCustomEvent;
+  globals["window"] = {
+    dispatchEvent: (event: FakeCustomEvent) => {
+      events.push(event);
+      onEvent(event);
+      return !event.defaultPrevented;
+    },
+  };
   globals["location"] = { assign: (href: string) => assigned.push(href) };
   globals["fetch"] = (url: string, init: RequestInit) => {
     requests.push({ url, init });
@@ -114,25 +154,40 @@ function install() {
 
   notificationsHandler();
 
-  const list = new FakeElement({ "data-uniformen-notifications-url": PROXY_URL });
+  const list = new FakeElement(
+    { "data-uniformen-notifications-url": PROXY_URL },
+    new FakeElement(header),
+  );
   const item = (attributes: Record<string, string>) =>
     new FakeAnchor(DESTINATION, attributes, list);
+
+  let lastItem: FakeAnchor | undefined;
 
   return {
     assigned,
     requests,
+    events,
+    /** The notification that was clicked last. */
+    item: () => lastItem,
     /** Clicks a notification. `event` can change the click, e.g. `{ ctrlKey: true }`. */
     click(
       event: Partial<FakeMouseEvent> = {},
-      attributes: Record<string, string> = { "data-uniformen-notification-token": "a-token" },
+      attributes: Record<string, string> = {
+        "data-uniformen-notification-id": "123",
+        "data-uniformen-notification-reference-id": "7",
+        "data-uniformen-notification-token": "a-token",
+      },
     ) {
-      const click = Object.assign(new FakeMouseEvent(item(attributes)), event);
+      lastItem = item(attributes);
+      const click = Object.assign(new FakeMouseEvent(lastItem), event);
       doc.fire(click);
       return click;
     },
     clickElsewhere: () => doc.fire(new FakeMouseEvent(new FakeElement({ class: "my-app" }))),
     /** Lets uniformen answer the delete. */
     deleted: () => answer.resolve(new Response(null, { status: 204 })),
+    /** Lets the server answer that the delete failed. */
+    failed: () => answer.resolve(new Response(null, { status: 502 })),
     /** Runs the wait the handler set up, as if the answer never came. */
     timeOut: () => giveUp.forEach((callback) => callback()),
   };
@@ -224,7 +279,7 @@ describe("notificationsHandler", () => {
   test("an item with no token is not deleted and not held back", async () => {
     const page = install();
 
-    const click = page.click({}, {});
+    const click = page.click({}, { "data-uniformen-notification-id": "123" });
     await settle();
 
     expect(page.requests).toBeEmpty();
@@ -239,5 +294,83 @@ describe("notificationsHandler", () => {
 
     expect(page.requests).toBeEmpty();
     expect(page.assigned).toBeEmpty();
+  });
+
+  test("with actionsUrl, the dismiss goes to the app with the app's cookies", () => {
+    const page = install({ "data-uniformen-actions-url": "/uniformen/actions/" });
+
+    page.click();
+
+    expect(page.requests).toHaveLength(1);
+    expect(page.requests[0]?.url).toBe("/uniformen/actions/notifications/123/dismiss");
+    expect(page.requests[0]?.init.method).toBe("POST");
+    expect(page.requests[0]?.init.credentials).toBe("same-origin");
+    expect(page.requests[0]?.init.keepalive).toBe(true);
+    expect(page.requests[0]?.init.headers).toEqual({ "X-Uniformen-Action": "1" });
+  });
+
+  test("with actionsUrl, an item without a token is still dismissed", () => {
+    const page = install({ "data-uniformen-actions-url": "/uniformen/actions" });
+
+    page.click({}, { "data-uniformen-notification-id": "123" });
+
+    expect(page.requests[0]?.url).toBe("/uniformen/actions/notifications/123/dismiss");
+  });
+
+  test("the app gets a cancelable event about the click first", () => {
+    const page = install();
+
+    page.click();
+
+    expect(page.events).toHaveLength(1);
+    expect(page.events[0]?.type).toBe("uniformen:notification");
+    expect(page.events[0]?.init.cancelable).toBe(true);
+    expect(page.events[0]?.detail).toEqual({
+      id: "123",
+      referenceId: "7",
+      href: DESTINATION,
+      action: "dismiss",
+    });
+  });
+
+  test("when the app cancels the event, uniformen sends nothing and the link is not followed", async () => {
+    const page = install({ "data-uniformen-actions-url": "/uniformen/actions" }, (event) =>
+      event.preventDefault(),
+    );
+
+    const click = page.click();
+    await settle();
+
+    expect(page.requests).toBeEmpty();
+    expect(click.prevented).toBe(1);
+    expect(page.assigned).toBeEmpty();
+  });
+
+  test("no event is sent when there is nowhere to send the dismiss", () => {
+    const page = install();
+
+    page.click({}, { "data-uniformen-notification-id": "123" });
+
+    expect(page.events).toBeEmpty();
+  });
+
+  test("a dismissed notification is marked, so the stylesheet hides it", async () => {
+    const page = install();
+
+    page.click({ ctrlKey: true });
+    page.deleted();
+    await settle();
+
+    expect(page.item()?.getAttribute("data-uniformen-dismissed")).toBe("");
+  });
+
+  test("a failed dismiss leaves the notification as it is", async () => {
+    const page = install();
+
+    page.click({ ctrlKey: true });
+    page.failed();
+    await settle();
+
+    expect(page.item()?.getAttribute("data-uniformen-dismissed")).toBeNull();
   });
 });

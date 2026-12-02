@@ -245,8 +245,11 @@ function install({
   button: withButton = true,
   drawer: withDrawer = true,
   chat = true,
+  actionsUrl,
   respond = () => Response.json({ reply: "Svar", sessionId: "s-1" }),
 }: {
+  /** The `data-uniformen-actions-url` on the header around the drawer. */
+  actionsUrl?: string;
   pathname?: string;
   button?: boolean;
   drawer?: boolean;
@@ -311,6 +314,8 @@ function install({
     ],
   );
   drawer.hidden = true;
+  // Only the drawer's `closest` looks at the header.
+  if (actionsUrl) new FakeElement({ "data-uniformen-actions-url": actionsUrl }).append(drawer);
 
   const doc = new FakeDocument(withButton ? button : null, withDrawer ? drawer : null);
   for (const element of [button, textarea]) {
@@ -525,6 +530,21 @@ describe("aiAgentHandlers", () => {
     expect(page.bodies()).toEqual([
       { query: "Hei", location: "/price-and-product/fare-structures" },
     ]);
+  });
+
+  test("with actionsUrl, sends the question to the app with the app's cookies and no token", async () => {
+    const page = install({ actionsUrl: "/uniformen/actions", chat: false });
+    page.type("Hei");
+    page.send.click();
+    await replied();
+    const [call] = page.calls;
+    expect(call?.url).toBe("/uniformen/actions/chat");
+    expect(call?.init.credentials).toBe("same-origin");
+    expect(call?.init.headers).toEqual({
+      "X-Uniformen-Action": "1",
+      "Content-Type": "application/json",
+    });
+    expect(page.messages()).toEqual(["Hei!", "Hei", "Svar"]);
   });
 
   test("sends homepage on the root path", async () => {

@@ -8,6 +8,25 @@ next request, whatever version of [`@entur/uniformen`](./packages/uniformen) it 
 That is why entries have dates instead of version numbers. Changes to the package's
 API are listed in [its own changelog](./packages/uniformen/CHANGELOG.md).
 
+## 2026-12-03
+
+### Added
+
+- `actionsUrl` sends the bar's actions through the app's own server. Clicking a
+  notification posts to `<actionsUrl>/notifications/<id>/dismiss`, and the chat
+  posts to `<actionsUrl>/chat`, with the app's cookies and the header
+  `X-Uniformen-Action: 1`. The markup then has no notification or chat tokens, and
+  `connect-src` only contains `'self'`.
+- New routes `POST /actions/notifications/{id}/dismiss` and `POST /actions/chat`.
+  They need the user's access token. A notification is deleted with the user's
+  token, not uniformen's machine user.
+- Clicking a notification dispatches a `uniformen:notification` event on `window`
+  with `{ id, referenceId, href, action }`. When the app calls `preventDefault()`,
+  the link is not followed and uniformen sends nothing.
+- A dismissed notification gets the `data-uniformen-dismissed` attribute and is
+  hidden. When no notification is left, the red dot on the bell is hidden and the
+  panel says there are no new notifications.
+
 ## 2026-12-01
 
 ### Removed

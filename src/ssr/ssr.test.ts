@@ -489,6 +489,11 @@ describe("/ssr", () => {
     expect(body.csp["connect-src"]).toEqual(["'self'", "https://uniformen.dev.entur.no"]);
   });
 
+  test("with actionsUrl, connect-src only lists the page's own origin", async () => {
+    const body = await (await app.request("/ssr?actionsUrl=/uniformen/actions")).json();
+    expect(body.csp["connect-src"]).toEqual(["'self'"]);
+  });
+
   test("published hashes match the exact rendered inline bytes", async () => {
     const res = await app.request("/ssr");
     const body = await res.json();
@@ -1073,7 +1078,10 @@ describe("/ssr top bar chrome", () => {
     // notification's own id.
     expect(headerHtml).toContain("permission-admin/requests/request/110");
     expect(headerHtml).not.toContain("permission-admin/requests/request/1010");
-    expect(headerHtml).not.toContain("Ingen nye varsler");
+    // The empty text is only shown when every notification is dismissed.
+    expect(headerHtml).toContain(
+      '<p class="uniformen-notifications-menu__empty" hidden="" data-uniformen-notifications-empty="">Ingen nye varsler',
+    );
   });
 
   test("the chip panels hang leftwards, so none of them can run off the page", async () => {
@@ -1463,5 +1471,63 @@ describe("aiAgentFlag", () => {
   test("is off when PostHog fails", async () => {
     fakePostHog(() => Promise.reject(new Error("network")));
     expect(await aiAgentFlag.isOn(user)).toBe(false);
+  });
+});
+
+describe("/ssr actionsUrl query param", () => {
+  test("is put on the header for the browser scripts", async () => {
+    const body = await (await app.request("/ssr?actionsUrl=/uniformen/actions")).json();
+    expect(body.headerHtml).toContain('data-uniformen-actions-url="/uniformen/actions"');
+  });
+
+  test("without it, the header has no actions URL", async () => {
+    const body = await (await app.request("/ssr")).json();
+    expect(body.headerHtml).not.toContain("data-uniformen-actions-url");
+  });
+
+  for (const value of [
+    "https://evil.example/actions",
+    "//evil.example/actions",
+    "/\\evil.example",
+    "javascript:alert(1)",
+    "uniformen/actions",
+  ]) {
+    test(`rejects ${value}`, async () => {
+      const res = await app.request(`/ssr?actionsUrl=${encodeURIComponent(value)}`);
+      expect(res.status).toBe(400);
+    });
+  }
+
+  test("notifications get their id and no token", async () => {
+    notificationMock.respond = () =>
+      Response.json([
+        {
+          id: 123,
+          referenceId: "7",
+          created: "2026-10-01T09:00:00Z",
+          authority: "internal",
+          subject: "auth0|actions-notifications",
+          service: "PERMISSION_ADMIN",
+          type: "ROLE_REQUEST",
+          variant: "INFORMATION",
+          messages: [{ language: "nob", title: "Tittel", body: "Melding" }],
+        },
+      ]);
+    const body = await signedIn("auth0|actions-notifications", "?actionsUrl=/uniformen/actions");
+    expect(body.headerHtml).toContain('data-uniformen-notification-id="123"');
+    expect(body.headerHtml).toContain('data-uniformen-notification-reference-id="7"');
+    expect(body.headerHtml).not.toContain("data-uniformen-notification-token");
+  });
+
+  test("the chat gets no token", async () => {
+    const isOn = spyOn(aiAgentFlag, "isOn").mockResolvedValue(true);
+    const body = await signedIn(
+      "auth0|actions-chat",
+      "?aiAgent=true&actionsUrl=/uniformen/actions",
+    );
+    expect(body.headerHtml).toContain('id="uniformen-chat-drawer"');
+    expect(body.headerHtml).not.toContain("data-uniformen-chat-token=");
+    expect(body.headerHtml).not.toContain("data-uniformen-chat-proxy-url");
+    isOn.mockRestore();
   });
 });

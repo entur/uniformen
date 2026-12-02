@@ -722,6 +722,28 @@ describe("preview page code example", () => {
     expect(code).toContain('environment: "staging"');
   });
 
+  test("actionsUrl reaches the snippet", () => {
+    const code = previewCode(
+      { locale: "nb-NO", actionsUrl: "/uniformen/actions" },
+      "layout",
+      "dev",
+    );
+    expect(code).toContain('actionsUrl: "/uniformen/actions",');
+    expect(previewCode({ locale: "nb-NO" }, "layout", "dev")).not.toContain("actionsUrl");
+  });
+
+  test("actionsUrl has a box for a signed-in viewer, and is kept for an anonymous one", async () => {
+    const signedIn = (await preview("?debugUser=Navn")).html;
+    expect(signedIn).toContain('name="actionsUrlOn" value="true" data-preview-link="actionsUrl"');
+
+    const anonymous = (await preview("?actionsUrl=/uniformen/actions")).html;
+    expect(anonymous).toContain(
+      '<input type="hidden" name="actionsUrl" value="/uniformen/actions"/>',
+    );
+    // The page has no app server to forward to, so the bar keeps the direct routes.
+    expect(anonymous).not.toContain('data-uniformen-actions-url="');
+  });
+
   test("hideNotifications reaches the snippet, so it renders the bar on the page", () => {
     const code = previewCode({ locale: "nb-NO", hideNotifications: "true" }, "layout", "dev");
     expect(code).toContain("hideNotifications: true,");

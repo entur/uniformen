@@ -60,10 +60,17 @@ interface NotificationMenuArgs {
 
 export function NotificationsMenu(props: NotificationMenuArgs) {
   const hasNotifications = !!(props.notifications?.totalCount && props.notifications?.items.length);
+  // Set when the list has every notification, so the red dot can be hidden when all
+  // of them are dismissed. See `uniformen.css`.
+  const allListed =
+    hasNotifications && props.notifications!.totalCount <= props.notifications!.items.length;
   const txt = texts[props.locale];
 
   return (
-    <div class="uniformen-notifications-menu">
+    <div
+      class="uniformen-notifications-menu"
+      data-uniformen-notifications-all-listed={allListed ? "" : undefined}
+    >
       {/* A red dot on the bell shows that there are new notifications, without
           saying how many. The dot is drawn in CSS, so the accessible name says the
           same thing for screen readers. */}
@@ -108,6 +115,8 @@ export function NotificationsMenu(props: NotificationMenuArgs) {
                   {/* Skip PostHog autocapture for potential personal sensitive data inside the following DOM element */}
                   <a
                     class="uniformen-notifications-menu__item ph-no-capture"
+                    data-uniformen-notification-id={notification.id}
+                    data-uniformen-notification-reference-id={notification.referenceId ?? undefined}
                     data-uniformen-notification-token={notification.markAsReadToken}
                     href={
                       notification.referenceId
@@ -125,7 +134,18 @@ export function NotificationsMenu(props: NotificationMenuArgs) {
                 </li>
               ))}
             </ul>
-          ) : (
+          ) : null}
+          {hasNotifications && allListed ? (
+            // Hidden until every notification in the list is dismissed. See `uniformen.css`.
+            <p
+              class="uniformen-notifications-menu__empty"
+              hidden
+              data-uniformen-notifications-empty=""
+            >
+              {txt.noNewNotifications}
+            </p>
+          ) : null}
+          {hasNotifications ? null : (
             <p class="uniformen-notifications-menu__empty">{txt.noNewNotifications}</p>
           )}
           <a class="uniformen-notifications-menu__footer" href={ALL_REQUESTS_PATH}>

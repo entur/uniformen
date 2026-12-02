@@ -38,6 +38,17 @@ export const uniformenQuerySchema = z
       .max(512)
       .regex(/^\/(?![/\\])[^\s"'<>]*$/, "logoutUrl must be a path, e.g. /auth/logout")
       .optional(),
+    // The path on the app's own origin where the app forwards the bar's actions to
+    // uniformen's `/actions/` routes, for example `/uniformen/actions`. The browser
+    // sends actions there with the app's session cookie, and the app's server adds the
+    // user's access token. Without it, the browser calls uniformen directly with
+    // tokens that are put in the markup. It must be a path, for the same reason as
+    // `loginUrl`.
+    actionsUrl: z
+      .string()
+      .max(512)
+      .regex(/^\/(?![/\\])[^\s"'<>]*$/, "actionsUrl must be a path, e.g. /uniformen/actions")
+      .optional(),
     // It has a default, so components can require it and need no fallback of their own.
     locale: z.enum(LOCALES).default("nb-NO"),
     // The languages the consuming app supports, in the order to list them. Repeat the
@@ -92,6 +103,7 @@ export function topNavigationProps({
   availableLocales,
   loginUrl,
   logoutUrl,
+  actionsUrl,
   aiAgent,
   hideNotifications,
 }: UniformenQuery) {
@@ -108,6 +120,7 @@ export function topNavigationProps({
     availableLocales,
     loginUrl,
     logoutUrl,
+    actionsUrl,
     aiAgent: !simpleMode && aiAgent === "true",
     hideNotifications: hideNotifications === "true",
   };
