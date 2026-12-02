@@ -17,13 +17,12 @@ export default function aiAgentHandlers() {
 
   const textarea = () => drawer.querySelector<HTMLTextAreaElement>(".uniformen-chat-textarea");
 
-  /** Moves the drawer so it is below the bar and above the footer. */
+  /** Moves the drawer so it is below the bar. */
   function placeDrawer() {
     if (!drawer || drawer.hidden) return;
-    const placement = resolvePlacement();
-    if (!placement) return;
-    drawer.style.top = `${placement.top}px`;
-    drawer.style.bottom = `${placement.bottom}px`;
+    const top = resolveTop();
+    if (top === null) return;
+    drawer.style.top = `${top}px`;
   }
 
   // `passive` tells the browser that the listener never stops the scroll, so
@@ -376,20 +375,13 @@ export default function aiAgentHandlers() {
   }
 
   /**
-   * Returns how far, in pixels, the drawer's top and bottom must be from the edges of
-   * the window, so the drawer is below the bar and above the footer. When the bar or
-   * the footer is scrolled out of view, the drawer goes to that edge of the window.
-   * Returns `null` when the bar is not in the page.
+   * Returns how far, in pixels, the drawer's top must be from the top of the window,
+   * so the drawer is below the bar. When the bar is scrolled out of view, the drawer
+   * goes to the top of the window. Returns `null` when the bar is not in the page.
    */
-  function resolvePlacement() {
+  function resolveTop() {
     const bar = document.getElementById("top-navigation");
     if (!bar) return null;
-    // The app may not show the footer. Then the drawer goes to the bottom of the window.
-    const footer = document.getElementById("footer");
-    const footerTop = footer ? footer.getBoundingClientRect().top : window.innerHeight;
-    return {
-      top: Math.max(0, bar.getBoundingClientRect().bottom),
-      bottom: Math.max(0, window.innerHeight - footerTop),
-    };
+    return Math.max(0, bar.getBoundingClientRect().bottom);
   }
 }

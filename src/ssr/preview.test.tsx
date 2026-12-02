@@ -718,7 +718,7 @@ describe("preview page code example", () => {
   test("the React example imports the adapter", () => {
     const code = previewCode({ locale: "nb-NO" }, "react", "staging");
     expect(code).toContain('import { fetchUniformenComponents } from "@entur/uniformen/react";');
-    expect(code).toContain("const { HeadAssets, Header, Footer, Scripts, csp } = await");
+    expect(code).toContain("const { HeadAssets, Header, Scripts, csp } = await");
     expect(code).toContain('environment: "staging"');
   });
 

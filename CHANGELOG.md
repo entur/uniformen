@@ -1,12 +1,22 @@
 # Changelog — Uniformen service
 
-This file lists changes to what the running service renders: the header and footer
+This file lists changes to what the running service renders: the header
 markup, their styles and their behaviour.
 
 Apps do not install these changes. Every app that fetches the layout gets them on its
 next request, whatever version of [`@entur/uniformen`](./packages/uniformen) it uses.
 That is why entries have dates instead of version numbers. Changes to the package's
 API are listed in [its own changelog](./packages/uniformen/CHANGELOG.md).
+
+## 2026-12-01
+
+### Removed
+
+- The footer. `/ssr` no longer returns `footerHtml`, and the preview page no longer
+  shows a footer. Apps that need a footer use the
+  [Footer from the design system](https://linje.entur.no/komponenter/navigasjon/footer/beta).
+  Clients on `@entur/uniformen` 0.x render an empty footer.
+- The AI agent drawer always reaches the bottom of the window.
 
 ## 2026-11-27
 

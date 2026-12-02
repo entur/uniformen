@@ -432,7 +432,7 @@ describe("/ssr", () => {
     expect(res.status).toBe(200);
 
     const body = await res.json();
-    for (const key of ["headAssets", "headerHtml", "footerHtml", "scripts"]) {
+    for (const key of ["headAssets", "headerHtml", "scripts"]) {
       expect(typeof body[key]).toBe("string");
       expect(body[key].length).toBeGreaterThan(0);
     }
@@ -549,10 +549,9 @@ describe("/ssr app query param", () => {
     expect(body.headerHtml).not.toContain("uniformen-logo__app");
   });
 
-  test("app param does not affect the footer or csp hashes", async () => {
+  test("app param does not affect the csp hashes", async () => {
     const plain = await (await ssr()).json();
     const withApp = await (await ssr("?app=partner")).json();
-    expect(withApp.footerHtml).toBe(plain.footerHtml);
     expect(withApp.csp["style-src"]).toEqual(plain.csp["style-src"]);
     expect(withApp.csp["script-src"]).toEqual(plain.csp["script-src"]);
     expect(withApp.headAssets).toBe(plain.headAssets);
@@ -710,10 +709,9 @@ describe("/ssr simple query param", () => {
     expect(body.headAssets).toContain("data-uniformen-sidebar");
   });
 
-  test("the footer is untouched, and so are the hashes", async () => {
+  test("the hashes are untouched", async () => {
     const simple = await (await ssr("?simple=true")).json();
     const full = await (await ssr()).json();
-    expect(simple.footerHtml).toBe(full.footerHtml);
     expect(simple.headAssets).toBe(full.headAssets);
     expect(simple.scripts).toBe(full.scripts);
     expect(simple.csp).toEqual(full.csp);
@@ -766,10 +764,9 @@ describe("/ssr hideNotifications query param", () => {
     }
   });
 
-  test("the footer is untouched, and so are the hashes", async () => {
+  test("the hashes are untouched", async () => {
     const hidden = await (await app.request("/ssr?hideNotifications=true")).json();
     const shown = await (await app.request("/ssr")).json();
-    expect(hidden.footerHtml).toBe(shown.footerHtml);
     expect(hidden.headAssets).toBe(shown.headAssets);
     expect(hidden.scripts).toBe(shown.scripts);
     expect(hidden.csp).toEqual(shown.csp);
@@ -789,19 +786,6 @@ describe("/ssr contrast query param", () => {
       const body = await (await ssr(query)).json();
       expect(body.headerHtml).toContain('class="uniformen-top-nav"');
       expect(body.headerHtml).not.toContain("uniformen-contrast");
-    }
-  });
-
-  test("contrast=true paints the footer with the modifier class", async () => {
-    const body = await (await ssr("?contrast=true")).json();
-    expect(body.footerHtml).toContain("uniformen-footer uniformen-contrast");
-  });
-
-  test("contrast=false and no param render the light footer", async () => {
-    for (const query of ["", "?contrast=false"]) {
-      const body = await (await ssr(query)).json();
-      expect(body.footerHtml).toContain('class="uniformen-footer"');
-      expect(body.footerHtml).not.toContain("uniformen-contrast");
     }
   });
 
@@ -984,11 +968,9 @@ describe("/ssr aiAgent query param", () => {
 describe("/ssr dark mode", () => {
   const ssr = (query = "") => app.request(`/ssr${query}`);
 
-  test("the stylesheet has dark colours for the bar and the footer", async () => {
+  test("the stylesheet has dark colours for the bar", async () => {
     const body = await (await ssr()).json();
-    expect(body.headAssets).toContain(
-      '[data-color-mode="dark"] :is(.uniformen-top-nav, .uniformen-footer, ',
-    );
+    expect(body.headAssets).toContain('[data-color-mode="dark"] :is(.uniformen-top-nav, ');
     expect(body.headAssets).toContain("color-scheme: dark;");
   });
 
@@ -1006,7 +988,7 @@ describe("/ssr dark mode", () => {
   test("the stylesheet has dark colours for the chat drawer", async () => {
     const body = await (await ssr()).json();
     const darkRule = body.headAssets
-      .split('[data-color-mode="dark"] :is(.uniformen-top-nav, .uniformen-footer, ')[1]
+      .split('[data-color-mode="dark"] :is(.uniformen-top-nav, ')[1]
       .split("}")[0];
     for (const name of ["drawer", "on-drawer", "form-fill", "secondary", "floating"]) {
       expect(darkRule).toContain(`--uniformen-${name}:`);

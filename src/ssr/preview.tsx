@@ -2,7 +2,6 @@ import { createRoute, type OpenAPIHono, z } from "@hono/zod-openapi";
 import { type ChatAccessToken, chatProxyConfig, issueChatToken } from "../chat/chatProxy";
 import { environment as runningEnvironment, type Environment } from "../config";
 import type { UserMenuUser } from "../components/UserMenu";
-import { Footer } from "./Footer";
 import { PreviewControls, previewViewer } from "./PreviewControls";
 import { PreviewSidebar } from "./PreviewSidebar";
 import { renderComponentToString } from "./renderComponentToString";
@@ -1046,7 +1045,7 @@ export function previewRoutes(server: OpenAPIHono): void {
     },
     responses: {
       200: {
-        description: "Preview HTML for header and footer.",
+        description: "Preview HTML for the header.",
       },
     },
   });
@@ -1119,7 +1118,6 @@ async function renderPreviewPage(query: PreviewQuery, error?: string): Promise<s
                     ${sidebar}
                     <div class="preview-content">${await renderComponentToString(<PreviewControls query={query} error={error} />)}</div>
                 </main>
-                ${await renderComponentToString(<Footer contrast={navProps.contrast} />)}
                 ${renderUniformenScripts()}
                 <script>${PREVIEW_SCRIPT}</script>
             </body>

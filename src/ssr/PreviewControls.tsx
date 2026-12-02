@@ -50,7 +50,7 @@ const CODE_EXAMPLES = {
   react: {
     label: "React",
     module: "@entur/uniformen/react",
-    result: "const { HeadAssets, Header, Footer, Scripts, csp }",
+    result: "const { HeadAssets, Header, Scripts, csp }",
     fetch: "fetchUniformenComponents",
   },
 } as const;
@@ -327,8 +327,7 @@ function Section({
  * `logoutUrl` on and off. These radio buttons and boxes have names the schema does
  * not know, and the page script turns them into the right parameters on submit.
  *
- * The texts are always Norwegian. `locale` only sets the language of the header and
- * footer.
+ * The texts are always Norwegian. `locale` only sets the language of the header.
  */
 export function PreviewControls({
   query,
