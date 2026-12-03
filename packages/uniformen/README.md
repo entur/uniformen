@@ -120,7 +120,7 @@ a path on your own origin. An absolute URL, `//host` or `javascript:` makes the
 service answer `400`, and the call returns `null`.
 
 `params.actionsUrl` (`string`) is the path in your app where the top bar sends its
-actions, such as dismissing a notification or asking the chat a question. Mount the
+actions, such as marking a notification as read or asking the chat a question. Mount the
 action handler on the same path. See [Actions](#actions). If you leave it out, the
 browser calls Uniformen directly. It must be a path on your own origin. An absolute
 URL, `//host` or `javascript:` makes the service answer `400`, and the call returns
@@ -246,7 +246,7 @@ does not show your app's name in the bar, so set it also on pages that leave out
 ## Actions
 
 Some things in the top bar make a request when the user uses them: a click on a
-notification dismisses it, and the chat sends the user's question. Send these
+notification marks it as read, and the chat sends the user's question. Send these
 requests through your own server. The browser then calls your app's origin with your
 session cookie, and your server adds the user's access token. The token never
 reaches the browser, and your `connect-src` does not need Uniformen.
@@ -317,16 +317,21 @@ Check these when you add the handler:
   sets `Cache-Control: no-store`.
 
 When the user clicks a notification, the top bar dispatches `uniformen:notification`
-on `window` before it sends anything. Call `preventDefault()` to handle the click
-yourself. The link is then not followed and nothing is sent. Call it before your
-first `await`:
+on `window` before it sends anything. On a plain left click, call `preventDefault()`
+to navigate yourself, for example with your router. The link is then not followed,
+but the top bar still marks the notification as read. Call it before your first
+`await`:
 
 ```ts
 window.addEventListener("uniformen:notification", (event) => {
+  if (!event.cancelable) return;
   event.preventDefault();
-  void dismissInMyApp(event.detail.id).then(() => router.navigate(event.detail.href));
+  router.navigate(event.detail.href);
 });
 ```
+
+The event cannot be cancelled when the click opens a new tab, for example a
+ctrl-click or a middle click.
 
 ## Sidebar
 

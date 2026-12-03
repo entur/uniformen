@@ -98,8 +98,8 @@ export type FetchUniformenParams = {
   logoutUrl?: string;
 
   /**
-   * The path in your app where the top bar sends its actions, such as dismissing a
-   * notification or asking the chat a question. Mount `handleUniformenAction` from
+   * The path in your app where the top bar sends its actions, such as marking a
+   * notification as read or asking the chat a question. Mount `handleUniformenAction` from
    * `@entur/uniformen/server` (or `uniformenExpress` from `@entur/uniformen/express`)
    * on the same path. The browser then calls your own origin with your session
    * cookie, and your server adds the user's access token.
@@ -167,15 +167,16 @@ declare global {
     "uniformen:sidebar": CustomEvent<{ collapsed: boolean }>;
 
     /**
-     * Fires when the user clicks a notification, before the top bar dismisses it.
-     * Call `preventDefault()` to handle the click yourself: the link is then not
-     * followed and nothing is dismissed. Call it before your first `await`.
+     * Fires when the user clicks a notification, before the top bar marks it as
+     * read. On a plain left click, call `preventDefault()` to navigate yourself. The
+     * link is then not followed, but the notification is still marked as read. Call
+     * it before your first `await`.
      */
     "uniformen:notification": CustomEvent<{
       id: string;
       referenceId: string | null;
       href: string;
-      action: "dismiss";
+      action: "read";
     }>;
   }
 }

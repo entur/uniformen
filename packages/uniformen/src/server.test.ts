@@ -17,7 +17,7 @@ function fakeUniformen(
 
 /** Returns a request like the one the top bar sends from the app's own page. */
 function action(
-  path = "/uniformen/actions/notifications/123/dismiss",
+  path = "/uniformen/actions/notifications/123/read",
   init: { method?: string; headers?: Record<string, string>; body?: string } = {},
 ) {
   return new Request(`https://app.entur.no${path}`, {
@@ -45,7 +45,7 @@ describe("handleUniformenAction", () => {
 
     expect(res.status).toBe(204);
     expect(sent).toHaveLength(1);
-    expect(sent[0]?.url).toBe("https://uniformen.dev.entur.no/actions/notifications/123/dismiss");
+    expect(sent[0]?.url).toBe("https://uniformen.dev.entur.no/actions/notifications/123/read");
     expect(sent[0]?.init.method).toBe("POST");
     expect(sent[0]?.init.redirect).toBe("manual");
     const headers = sent[0]?.init.headers as Record<string, string>;
@@ -55,7 +55,7 @@ describe("handleUniformenAction", () => {
   it("sends production by default", async () => {
     const sent = fakeUniformen();
     await handleUniformenAction(action(), { accessToken: "t" });
-    expect(sent[0]?.url).toBe("https://uniformen.entur.no/actions/notifications/123/dismiss");
+    expect(sent[0]?.url).toBe("https://uniformen.entur.no/actions/notifications/123/read");
   });
 
   it("does not send the app's cookies or other headers", async () => {

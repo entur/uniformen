@@ -22,13 +22,13 @@ describe("window event types", () => {
       id: "123",
       referenceId: null,
       href: "https://example.entur.org/",
-      action: "dismiss",
+      action: "read",
     };
 
     expect([locale.locale, sidebar.collapsed, notification.action]).toEqual([
       "nn-NO",
       true,
-      "dismiss",
+      "read",
     ]);
   });
 

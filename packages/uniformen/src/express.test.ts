@@ -96,7 +96,7 @@ describe("uniformenExpress", () => {
       }),
     );
 
-    await realFetch(`${url}/uniformen/actions/notifications/1/dismiss`, {
+    await realFetch(`${url}/uniformen/actions/notifications/1/read`, {
       method: "POST",
       headers: { "X-Uniformen-Action": "1", "X-Test-User": "ola" },
     });
