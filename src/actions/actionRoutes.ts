@@ -3,9 +3,11 @@ import type { MiddlewareHandler } from "hono";
 import { createMiddleware } from "hono/factory";
 import { HTTPException } from "hono/http-exception";
 import { JwksUnavailableError, validateJwt } from "../auth/validateJwt";
+import { notificationService } from "../auth/notifications";
 import { deleteNotificationWithToken } from "../auth/notificationsProxy";
 import { userInfoService } from "../auth/userInfo";
-import { addChatRoute, problem, type ChatProxyConfig } from "../chat/chatProxy";
+import { addChatRoute, type ChatProxyConfig } from "../chat/chatProxy";
+import { problem, problemResponse } from "../http/problem";
 import { aiAgentFlag } from "../ssr/ssr";
 
 /**
@@ -28,9 +30,9 @@ export function createRequireUser(validate: MiddlewareHandler) {
   });
 }
 
-const dismissNotificationRoute = createRoute({
+const readNotificationRoute = createRoute({
   method: "post",
-  path: "/actions/notifications/{id}/dismiss",
+  path: "/actions/notifications/{id}/read",
   security: [{ Bearer: [] }],
   request: {
     params: z.object({
@@ -43,36 +45,16 @@ const dismissNotificationRoute = createRoute({
   responses: {
     204: {
       description:
-        "The notification is deleted, or it was already gone. The notification center also answers like this for an id that belongs to another user, but then it deletes nothing.",
+        "The notification is marked as read. Until the notification center can mark notifications as read, uniformen deletes it instead. A notification that is already gone counts as read.",
     },
-    400: {
-      content: {
-        "application/problem+json": {
-          schema: z.object({ title: z.string(), status: z.number() }),
-        },
-      },
-      description: "The id is not a number.",
-    },
+    400: problemResponse("The id is not a number."),
     401: {
       content: { "text/plain": { schema: z.string() } },
-      description: "The access token is missing, invalid or expired.",
+      description:
+        "The access token is missing, invalid or expired, or the notification center did not accept it.",
     },
-    502: {
-      content: {
-        "application/problem+json": {
-          schema: z.object({ title: z.string(), status: z.number() }),
-        },
-      },
-      description: "The notification center did not delete the notification.",
-    },
-    503: {
-      content: {
-        "application/problem+json": {
-          schema: z.object({ title: z.string(), status: z.number() }),
-        },
-      },
-      description: "The keys to check the access token could not be fetched.",
-    },
+    502: problemResponse("The notification center did not mark the notification as read."),
+    503: problemResponse("The keys to check the access token could not be fetched."),
   },
 });
 
@@ -97,13 +79,18 @@ export function actionRoutes(
   );
 
   server.openapi(
-    dismissNotificationRoute,
+    readNotificationRoute,
     async (c) => {
       const { id } = c.req.valid("param");
       // `requireUser` has set the token.
       const result = await deleteNotificationWithToken(c.get("authToken")!, id);
+      // The token can expire between our check and the notification center's check.
+      if (result === 401) return c.text("Unauthorized", 401);
       // Do not pass the notification center's response on to the browser.
       if (result !== "ok") return problem(c, 502, "Bad Gateway");
+      const tenant = c.get("authTenant");
+      const sub = c.get("jwtPayload")?.sub;
+      if (tenant && sub) notificationService.forget(tenant, sub);
       return c.body(null, 204);
     },
     (result, c) => {

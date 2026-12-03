@@ -139,9 +139,10 @@ async function deleteNotification(
  * `"ok"` when it worked or the notification was already gone, the HTTP status when
  * the notification center said no, or `"error"` when the request failed.
  *
- * With a user's token, the notification center only deletes the user's own
- * notifications. It answers with success also for an id that belongs to someone
- * else, and deletes nothing.
+ * With a user's token, the notification center deletes the user's own
+ * notifications. A user with the global delete permission can delete any
+ * notification. For an id that belongs to someone else, a user without that
+ * permission gets success, and nothing is deleted.
  */
 export async function deleteNotificationWithToken(
   accessToken: string,

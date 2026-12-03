@@ -52,6 +52,12 @@ export type NotificationService = {
     sub: string,
     options?: { browserTokens?: boolean },
   ): Promise<Notifications | undefined>;
+
+  /**
+   * Removes the user's cached notifications on this instance, so the next
+   * `getNotifications` fetches them again.
+   */
+  forget(tenantName: AuthTenant["name"], sub: string): void;
 };
 
 export type NotificationServiceOptions = {
@@ -73,9 +79,9 @@ export type NotificationServiceOptions = {
  * tenant and `sub` are only used for the key. The times to live are much shorter
  * than for userinfo, because a notification list goes out of date quickly.
  *
- * Deleting a notification does not clear this cache. Each instance of uniformen has
- * its own cache, so the instance that handles the delete cannot clear the others.
- * The bar can show a deleted notification for up to 5 seconds.
+ * Each instance of uniformen has its own cache. `forget` only clears the cache on the
+ * instance that marks the notification as read, so another instance can show the
+ * notification as unread for up to 5 seconds.
  */
 export class NotificationServiceImpl implements NotificationService {
   private readonly notificationMessagesUri: string;
@@ -106,6 +112,10 @@ export class NotificationServiceImpl implements NotificationService {
     );
 
     return transformNotificationResponse(response, sub, browserTokens);
+  }
+
+  forget(tenantName: AuthTenant["name"], sub: string): void {
+    this.cache.delete(`${tenantName}|${sub}`);
   }
 
   private async fetchNotifications(token: string): Promise<NotificationResponse | undefined> {
@@ -150,7 +160,7 @@ export const notificationService: NotificationService = new NotificationServiceI
  * Temporary till Notification Service has been rewritten
  *
  * Without `browserTokens`, the items get no `markAsReadToken`. The browser then
- * deletes a notification through the app's `actionsUrl`.
+ * marks a notification as read through the app's `actionsUrl`.
  */
 async function transformNotificationResponse(
   response: NotificationResponse | undefined,

@@ -93,7 +93,7 @@ function deferred<T>() {
   return { promise, resolve };
 }
 
-/** Runs the microtasks the handler queues after the delete settles. */
+/** Runs the microtasks the handler queues after the request settles. */
 const settle = async () => {
   for (let i = 0; i < 10; i++) await Promise.resolve();
 };
@@ -184,10 +184,12 @@ function install(
       return click;
     },
     clickElsewhere: () => doc.fire(new FakeMouseEvent(new FakeElement({ class: "my-app" }))),
-    /** Lets uniformen answer the delete. */
-    deleted: () => answer.resolve(new Response(null, { status: 204 })),
-    /** Lets the server answer that the delete failed. */
+    /** Lets uniformen answer that the notification is read. */
+    read: () => answer.resolve(new Response(null, { status: 204 })),
+    /** Lets the server answer that the request failed. */
     failed: () => answer.resolve(new Response(null, { status: 502 })),
+    /** Lets the server answer with `response`, for example a login page. */
+    answer: (response: Response) => answer.resolve(response),
     /** Runs the wait the handler set up, as if the answer never came. */
     timeOut: () => giveUp.forEach((callback) => callback()),
   };
@@ -198,7 +200,7 @@ afterEach(() => {
 });
 
 describe("notificationsHandler", () => {
-  test("a click asks uniformen to delete the notification", async () => {
+  test("a click asks uniformen to mark the notification as read", async () => {
     const page = install();
 
     page.click();
@@ -216,9 +218,10 @@ describe("notificationsHandler", () => {
 
     expect(page.requests[0]?.init.credentials).toBe("omit");
     expect(page.requests[0]?.init.keepalive).toBe(true);
+    expect(page.requests[0]?.init.redirect).toBe("manual");
   });
 
-  test("the link waits for the answer, so the next page sees the notification gone", async () => {
+  test("the link waits for the answer, so the next page sees the notification as read", async () => {
     const page = install();
 
     const click = page.click();
@@ -226,7 +229,7 @@ describe("notificationsHandler", () => {
     expect(click.prevented).toBe(1);
     expect(page.assigned).toBeEmpty();
 
-    page.deleted();
+    page.read();
     await settle();
 
     expect(page.assigned).toEqual([DESTINATION]);
@@ -249,13 +252,13 @@ describe("notificationsHandler", () => {
     await settle();
 
     page.timeOut();
-    page.deleted();
+    page.read();
     await settle();
 
     expect(page.assigned).toEqual([DESTINATION]);
   });
 
-  test("a ctrl-click opens a new tab as usual, and still deletes", async () => {
+  test("a ctrl-click opens a new tab as usual, and still marks the notification as read", async () => {
     const page = install();
 
     const click = page.click({ ctrlKey: true });
@@ -276,7 +279,7 @@ describe("notificationsHandler", () => {
     expect(page.assigned).toBeEmpty();
   });
 
-  test("an item with no token is not deleted and not held back", async () => {
+  test("an item with no token is not marked and not held back", async () => {
     const page = install();
 
     const click = page.click({}, { "data-uniformen-notification-id": "123" });
@@ -296,28 +299,28 @@ describe("notificationsHandler", () => {
     expect(page.assigned).toBeEmpty();
   });
 
-  test("with actionsUrl, the dismiss goes to the app with the app's cookies", () => {
+  test("with actionsUrl, the request goes to the app with the app's cookies", () => {
     const page = install({ "data-uniformen-actions-url": "/uniformen/actions/" });
 
     page.click();
 
     expect(page.requests).toHaveLength(1);
-    expect(page.requests[0]?.url).toBe("/uniformen/actions/notifications/123/dismiss");
+    expect(page.requests[0]?.url).toBe("/uniformen/actions/notifications/123/read");
     expect(page.requests[0]?.init.method).toBe("POST");
     expect(page.requests[0]?.init.credentials).toBe("same-origin");
     expect(page.requests[0]?.init.keepalive).toBe(true);
     expect(page.requests[0]?.init.headers).toEqual({ "X-Uniformen-Action": "1" });
   });
 
-  test("with actionsUrl, an item without a token is still dismissed", () => {
+  test("with actionsUrl, an item without a token is still marked as read", () => {
     const page = install({ "data-uniformen-actions-url": "/uniformen/actions" });
 
     page.click({}, { "data-uniformen-notification-id": "123" });
 
-    expect(page.requests[0]?.url).toBe("/uniformen/actions/notifications/123/dismiss");
+    expect(page.requests[0]?.url).toBe("/uniformen/actions/notifications/123/read");
   });
 
-  test("the app gets a cancelable event about the click first", () => {
+  test("the app gets an event about the click first, which it can cancel on a plain click", () => {
     const page = install();
 
     page.click();
@@ -329,24 +332,37 @@ describe("notificationsHandler", () => {
       id: "123",
       referenceId: "7",
       href: DESTINATION,
-      action: "dismiss",
+      action: "read",
     });
   });
 
-  test("when the app cancels the event, uniformen sends nothing and the link is not followed", async () => {
+  test("when the app cancels the event, the link is not followed, but the notification is still read", async () => {
     const page = install({ "data-uniformen-actions-url": "/uniformen/actions" }, (event) =>
       event.preventDefault(),
     );
 
     const click = page.click();
+    page.read();
     await settle();
 
-    expect(page.requests).toBeEmpty();
+    expect(page.requests).toHaveLength(1);
     expect(click.prevented).toBe(1);
     expect(page.assigned).toBeEmpty();
+    expect(page.item()?.getAttribute("data-uniformen-read")).toBe("");
   });
 
-  test("no event is sent when there is nowhere to send the dismiss", () => {
+  test("the app cannot cancel a ctrl-click, so the new tab still opens", async () => {
+    const page = install({}, (event) => event.preventDefault());
+
+    const click = page.click({ ctrlKey: true });
+    await settle();
+
+    expect(page.events[0]?.init.cancelable).toBe(false);
+    expect(click.prevented).toBe(0);
+    expect(page.requests).toHaveLength(1);
+  });
+
+  test("no event is sent when there is nowhere to send the request", () => {
     const page = install();
 
     page.click({}, { "data-uniformen-notification-id": "123" });
@@ -354,23 +370,33 @@ describe("notificationsHandler", () => {
     expect(page.events).toBeEmpty();
   });
 
-  test("a dismissed notification is marked, so the stylesheet hides it", async () => {
+  test("a read notification is marked, so the stylesheet shows it as read", async () => {
     const page = install();
 
     page.click({ ctrlKey: true });
-    page.deleted();
+    page.read();
     await settle();
 
-    expect(page.item()?.getAttribute("data-uniformen-dismissed")).toBe("");
+    expect(page.item()?.getAttribute("data-uniformen-read")).toBe("");
   });
 
-  test("a failed dismiss leaves the notification as it is", async () => {
+  test("a failed request leaves the notification as it is", async () => {
     const page = install();
 
     page.click({ ctrlKey: true });
     page.failed();
     await settle();
 
-    expect(page.item()?.getAttribute("data-uniformen-dismissed")).toBeNull();
+    expect(page.item()?.getAttribute("data-uniformen-read")).toBeNull();
+  });
+
+  test("a login page after an expired session does not count as read", async () => {
+    const page = install({ "data-uniformen-actions-url": "/uniformen/actions" });
+
+    page.click({ ctrlKey: true });
+    page.answer(new Response("<html>Logg inn</html>", { status: 200 }));
+    await settle();
+
+    expect(page.item()?.getAttribute("data-uniformen-read")).toBeNull();
   });
 });

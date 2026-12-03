@@ -752,22 +752,16 @@
   z-index: 1;
 }
 
-/* Hide a dismissed notification. When the list has every notification and all of
-   them are dismissed, hide the red dot and show the empty text. */
-.uniformen-notifications-menu__list > li:has(> [data-uniformen-dismissed]) {
-  display: none;
+/* A read notification has no red dot. When the list has every notification and all
+   of them are read, the bell has no red dot either. */
+.uniformen-notifications-menu__item[data-uniformen-read] .uniformen-notifications-menu__item-badge {
+  visibility: hidden;
 }
 [data-uniformen-notifications-all-listed]:not(
-    :has([data-uniformen-notification-id]:not([data-uniformen-dismissed]))
+    :has(.uniformen-notifications-menu__item:not([data-uniformen-read]))
   )
   .uniformen-notifications-button__badge::before {
   display: none;
-}
-[data-uniformen-notifications-all-listed]:not(
-    :has([data-uniformen-notification-id]:not([data-uniformen-dismissed]))
-  )
-  [data-uniformen-notifications-empty] {
-  display: block;
 }
 
 .uniformen-notifications-menu__item-badge {

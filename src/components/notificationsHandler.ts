@@ -8,8 +8,8 @@ export type UniformenNotificationDetail = {
   referenceId: string | null;
   /** Where the notification links to. */
   href: string;
-  /** What uniformen does next. The notification center can only delete notifications. */
-  action: "dismiss";
+  /** What uniformen does with the notification. */
+  action: "read";
 };
 
 declare global {
@@ -20,21 +20,22 @@ declare global {
 }
 
 /**
- * Dismisses a notification when the user clicks it.
+ * Marks a notification as read when the user clicks it.
  *
- * It sends the dismiss to the app's `actionsUrl`, with the app's cookies. Without
+ * It sends the request to the app's `actionsUrl`, with the app's cookies. Without
  * `actionsUrl`, it sends the notification's token to uniformen's
  * `/notifications-proxy`. When the markup has neither, the click is left alone.
  *
  * Before it sends anything, it dispatches a `uniformen:notification` event on
- * `window`. The event can be cancelled. When the app calls `preventDefault()`, the
- * click does not follow the link and uniformen sends nothing, so the app can handle
- * the click itself. The event is dispatched synchronously, so the app must call
+ * `window`. On a plain left click, the event can be cancelled. When the app calls
+ * `preventDefault()`, the page does not follow the link, so the app can navigate
+ * itself, for example with its router. Uniformen still marks the notification as
+ * read. The event is dispatched synchronously, so the app must call
  * `preventDefault()` before its first `await`.
  *
- * When the request works, the notification gets the `data-uniformen-dismissed`
- * attribute. The script does not remove the element, because the app may render the
- * header with React.
+ * When the request works, the notification gets the `data-uniformen-read`
+ * attribute, and the stylesheet shows it as read. The script only sets an
+ * attribute, because the app may render the header with React.
  *
  * The click normally follows the link straight away, so the next page could load
  * before the request is done. The handler waits for the answer before it follows the
@@ -43,7 +44,7 @@ declare global {
  */
 export default function notificationsHandler() {
   /** How long to wait for the answer before following the link anyway. */
-  const WAIT_FOR_DELETE_MS = 1000;
+  const WAIT_FOR_READ_MS = 1000;
 
   document.addEventListener("click", (event) => {
     const target = event.target;
@@ -54,34 +55,12 @@ export default function notificationsHandler() {
     const id = item.getAttribute("data-uniformen-notification-id");
     if (!id) return;
 
-    const request = dismissRequest(item, id);
+    const request = readRequest(item, id);
     if (!request) return;
 
-    const detail: UniformenNotificationDetail = {
-      id,
-      referenceId: item.getAttribute("data-uniformen-notification-reference-id"),
-      href: item instanceof HTMLAnchorElement ? item.href : "",
-      action: "dismiss",
-    };
-    const notCancelled = window.dispatchEvent(
-      new CustomEvent("uniformen:notification", { detail, cancelable: true }),
-    );
-    if (!notCancelled) {
-      event.preventDefault();
-      return;
-    }
-
-    // `keepalive` lets the request finish even when we do follow the link first.
-    const dismissing = fetch(request.url, { ...request.init, method: "POST", keepalive: true })
-      .then((response) => {
-        if (response.ok) item.setAttribute("data-uniformen-dismissed", "");
-        return undefined;
-      })
-      .catch(() => undefined);
-
-    // Leave the click alone when it is not a plain left click on a link, for example
-    // a middle click or ctrl-click, which opens a new tab and leaves this page as it
-    // is. Another handler may also have stopped the navigation. The request is already sent either way.
+    // A middle click or ctrl-click opens a new tab and leaves this page as it is.
+    // Another handler may also have stopped the navigation. Then the page does not
+    // navigate, and the app cannot stop a navigation.
     const isPlainClick =
       event instanceof MouseEvent &&
       event.button === 0 &&
@@ -89,29 +68,52 @@ export default function notificationsHandler() {
       !event.ctrlKey &&
       !event.shiftKey &&
       !event.altKey;
-    if (!(item instanceof HTMLAnchorElement) || !isPlainClick || event.defaultPrevented) return;
+    const navigates = item instanceof HTMLAnchorElement && isPlainClick && !event.defaultPrevented;
 
-    const href = item.href;
+    const detail: UniformenNotificationDetail = {
+      id,
+      referenceId: item.getAttribute("data-uniformen-notification-reference-id"),
+      href: item instanceof HTMLAnchorElement ? item.href : "",
+      action: "read",
+    };
+    const appNavigates = !window.dispatchEvent(
+      new CustomEvent("uniformen:notification", { detail, cancelable: navigates }),
+    );
+
+    // `keepalive` lets the request finish even when we do follow the link first.
+    // `redirect: "manual"` stops a redirect to a login page from looking like success.
+    const reading = fetch(request.url, {
+      ...request.init,
+      method: "POST",
+      keepalive: true,
+      redirect: "manual",
+    })
+      .then((response) => {
+        if (response.status === 204) item.setAttribute("data-uniformen-read", "");
+        return undefined;
+      })
+      .catch(() => undefined);
+
+    if (!navigates) return;
     event.preventDefault();
+    if (appNavigates) return;
 
-    const wait = new Promise((resolve) => setTimeout(resolve, WAIT_FOR_DELETE_MS));
-    void Promise.race([dismissing, wait]).then(() => location.assign(href));
+    const wait = new Promise((resolve) => setTimeout(resolve, WAIT_FOR_READ_MS));
+    void Promise.race([reading, wait]).then(() => location.assign(detail.href));
   });
 
   /**
-   * Returns where to send the dismiss for the notification `item`, and how. Returns
-   * `undefined` when the markup has neither an `actionsUrl` nor a token.
+   * Returns where to send the request that marks the notification `item` as read,
+   * and how. Returns `undefined` when the markup has neither an `actionsUrl` nor a
+   * token.
    */
-  function dismissRequest(
-    item: Element,
-    id: string,
-  ): { url: string; init: RequestInit } | undefined {
+  function readRequest(item: Element, id: string): { url: string; init: RequestInit } | undefined {
     const actionsUrl = item
       .closest("[data-uniformen-actions-url]")
       ?.getAttribute("data-uniformen-actions-url");
     if (actionsUrl) {
       return {
-        url: `${actionsUrl.replace(/\/+$/, "")}/notifications/${encodeURIComponent(id)}/dismiss`,
+        url: `${actionsUrl.replace(/\/+$/, "")}/notifications/${encodeURIComponent(id)}/read`,
         init: {
           // The app's session cookie is the credential. The app's server adds the token.
           credentials: "same-origin",

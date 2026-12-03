@@ -3,10 +3,11 @@ import { createRoute, type OpenAPIHono, z } from "@hono/zod-openapi";
 import { bodyLimit } from "hono/body-limit";
 import { cors } from "hono/cors";
 import { createMiddleware } from "hono/factory";
-import type { Context, MiddlewareHandler } from "hono";
+import type { MiddlewareHandler } from "hono";
 import { HTTPException } from "hono/http-exception";
 import { jwtVerify, SignJWT } from "jose";
 import { machineToken } from "../auth/machineToken";
+import { problem, problemResponse } from "../http/problem";
 import { environment, type Environment } from "../config";
 import { SporaiClient } from "./sporaiClient";
 import { logger, logTokenRejected } from "../logging/logger";
@@ -136,15 +137,6 @@ export function allowedOrigin(origin: string, env: Environment): string | undefi
   return url.protocol === "https:" && entur ? origin : undefined;
 }
 
-const problemResponse = (description: string) => ({
-  content: {
-    "application/problem+json": {
-      schema: z.object({ title: z.string(), status: z.number() }),
-    },
-  },
-  description,
-});
-
 /**
  * Returns the session id that the browser gets: the sporai session id and a
  * signature, separated by a dot. Only `user` can use it.
@@ -170,15 +162,6 @@ function verifySessionId(sessionKey: Uint8Array, user: string, signed: string): 
   return given.length === expected.length && timingSafeEqual(given, expected)
     ? sessionId
     : undefined;
-}
-
-/** Returns an RFC 9457 problem response with only `title` and `status`. */
-export function problem<S extends 400 | 403 | 404 | 413 | 415 | 429 | 500 | 502 | 503>(
-  c: Context,
-  status: S,
-  title: string,
-) {
-  return c.json({ title, status }, status, { "Content-Type": "application/problem+json" });
 }
 
 /** Returns the OpenAPI definition of a chat route at `path`. */
@@ -222,7 +205,9 @@ function chatRouteDefinition(path: string, security: string, unauthorized: strin
         content: { "text/plain": { schema: z.string() } },
         description: unauthorized,
       },
-      403: problemResponse("The user may not use the chat."),
+      403: problemResponse(
+        "The user may not use the chat. Uniformen also answers 403 when it cannot look up the user's profile or feature flag.",
+      ),
       404: problemResponse(
         "The session belongs to another user, or sporai does not know it, for example because it expired.",
       ),

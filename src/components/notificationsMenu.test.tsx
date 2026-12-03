@@ -138,17 +138,14 @@ describe("notifications menu", () => {
     expect(html).toContain("&lt;script&gt;");
   });
 
-  test("a full list has a hidden empty text, shown when every notification is dismissed", async () => {
+  test("a full list is marked, so the red dot can go when every notification is read", async () => {
     const html = await render([notification()]);
     expect(html).toContain("data-uniformen-notifications-all-listed");
-    expect(html).toContain(
-      '<p class="uniformen-notifications-menu__empty" hidden="" data-uniformen-notifications-empty="">',
-    );
+    expect(html).not.toContain("Ingen nye varsler");
   });
 
-  test("a list that holds only some notifications has no empty text to show", async () => {
+  test("a list that holds only some notifications keeps the red dot", async () => {
     const html = await render([notification()], "nb-NO", 8);
     expect(html).not.toContain("data-uniformen-notifications-all-listed");
-    expect(html).not.toContain("data-uniformen-notifications-empty");
   });
 });

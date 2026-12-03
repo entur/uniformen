@@ -1078,10 +1078,7 @@ describe("/ssr top bar chrome", () => {
     // notification's own id.
     expect(headerHtml).toContain("permission-admin/requests/request/110");
     expect(headerHtml).not.toContain("permission-admin/requests/request/1010");
-    // The empty text is only shown when every notification is dismissed.
-    expect(headerHtml).toContain(
-      '<p class="uniformen-notifications-menu__empty" hidden="" data-uniformen-notifications-empty="">Ingen nye varsler',
-    );
+    expect(headerHtml).not.toContain("Ingen nye varsler");
   });
 
   test("the chip panels hang leftwards, so none of them can run off the page", async () => {

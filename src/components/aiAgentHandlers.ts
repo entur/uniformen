@@ -233,19 +233,19 @@ export default function aiAgentHandlers() {
    * chat proxy URL on the drawer with the chat token. Returns `undefined` when the
    * markup has neither.
    */
-  function chatRequest():
-    | { url: string; credentials: RequestCredentials; headers: Record<string, string> }
-    | undefined {
+  function chatRequest(): { url: string; init: RequestInit } | undefined {
     const actionsUrl = drawer
       ?.closest("[data-uniformen-actions-url]")
       ?.getAttribute("data-uniformen-actions-url");
     if (actionsUrl) {
       return {
         url: `${actionsUrl.replace(/\/+$/, "")}/chat`,
-        // The app's session cookie is the credential. The app's server adds the token.
-        credentials: "same-origin",
-        // The app's server rejects actions without this header.
-        headers: { "X-Uniformen-Action": "1", "Content-Type": "application/json" },
+        init: {
+          // The app's session cookie is the credential. The app's server adds the token.
+          credentials: "same-origin",
+          // The app's server rejects actions without this header.
+          headers: { "X-Uniformen-Action": "1", "Content-Type": "application/json" },
+        },
       };
     }
     const url = drawer?.getAttribute("data-uniformen-chat-proxy-url");
@@ -255,9 +255,11 @@ export default function aiAgentHandlers() {
     if (!url || !token) return undefined;
     return {
       url,
-      // The token is the only credential. Cookies for the page must not be sent.
-      credentials: "omit",
-      headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
+      init: {
+        // The token is the only credential. Cookies for the page must not be sent.
+        credentials: "omit",
+        headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
+      },
     };
   }
 
@@ -273,11 +275,13 @@ export default function aiAgentHandlers() {
     const sentSessionId = sessionId;
     try {
       const res = await fetch(request.url, {
+        ...request.init,
         method: "POST",
-        credentials: request.credentials,
+        // The app's server may redirect to a login page when the session has expired.
+        // Do not follow it. The check below then asks the user to reload the page.
+        redirect: "manual",
         // Stop waiting after 45 seconds. The catch below then shows the error text.
         signal: AbortSignal.timeout(45_000),
-        headers: request.headers,
         // Send the path, not the name that is shown. The proxy leaves out a location
         // that sporai would reject.
         body: JSON.stringify({
@@ -292,7 +296,7 @@ export default function aiAgentHandlers() {
         if (count === questionCount) sessionId = undefined;
         return null;
       }
-      if (res.status === 401) return errorTextRefresh;
+      if (res.status === 401 || res.type === "opaqueredirect") return errorTextRefresh;
       if (res.status === 429) return rateLimitText(res.headers.get("Retry-After"));
       if (!res.ok) return errorText;
       const body: { reply: string; sessionId: string } = await res.json();

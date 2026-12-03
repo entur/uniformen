@@ -540,6 +540,7 @@ describe("aiAgentHandlers", () => {
     const [call] = page.calls;
     expect(call?.url).toBe("/uniformen/actions/chat");
     expect(call?.init.credentials).toBe("same-origin");
+    expect(call?.init.redirect).toBe("manual");
     expect(call?.init.headers).toEqual({
       "X-Uniformen-Action": "1",
       "Content-Type": "application/json",
@@ -605,6 +606,17 @@ describe("aiAgentHandlers", () => {
 
   test("shows the refresh text when the token has expired", async () => {
     const page = install({ respond: () => new Response(null, { status: 401 }) });
+    page.type("Hei");
+    page.send.click();
+    await replied();
+    expect(page.messages()).toEqual(["Hei!", "Hei", "Last inn på nytt"]);
+  });
+
+  test("shows the refresh text when the app redirects to a login page", async () => {
+    // A redirect that is not followed has status 0 and the type "opaqueredirect".
+    // `new Response` cannot make one, so the test uses an object with those fields.
+    const redirect = { status: 0, ok: false, type: "opaqueredirect" } as Response;
+    const page = install({ respond: () => redirect });
     page.type("Hei");
     page.send.click();
     await replied();
