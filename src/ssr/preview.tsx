@@ -966,6 +966,7 @@ function dummyNotifications(): Notifications {
   const nonNullNotifications = notificationsDummyData.filter((item) => item.messages[0]);
 
   const notifications = nonNullNotifications.slice(0, 5).map((item) => ({
+    id: String(item.id),
     referenceId: item.referenceId,
     date: item.created,
     message: item.messages[0]!.body,
@@ -1108,6 +1109,9 @@ async function renderPreviewPage(query: PreviewQuery, error?: string): Promise<s
                 ${await renderComponentToString(
                   <TopNavigation
                     {...navProps}
+                    // The preview page has no app server to forward actions to, so
+                    // `actionsUrl` only goes into the code example.
+                    actionsUrl={undefined}
                     user={user}
                     notifications={notifications}
                     isEnturUser={previewIsEnturUser(query)}

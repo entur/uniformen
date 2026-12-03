@@ -181,7 +181,11 @@ export function uniformenSsrRoutes(server: OpenAPIHono): void {
           }),
           navProps.simple || navProps.hideNotifications
             ? Promise.resolve(undefined)
-            : notificationService.getNotifications(auth.tenant, auth.token, auth.sub),
+            : notificationService.getNotifications(auth.tenant, auth.token, auth.sub, {
+                // With `actionsUrl`, the browser deletes notifications through the
+                // app, so the markup needs no tokens.
+                browserTokens: !navProps.actionsUrl,
+              }),
         ])
       : [[undefined, undefined], undefined];
 
@@ -204,9 +208,10 @@ export function uniformenSsrRoutes(server: OpenAPIHono): void {
 
     // Only a user with a profile gets a chat token. This keeps machine tokens out,
     // but it also means a signed-in user has no chat while userinfo fails. Without
-    // a token, the drawer shows the error text for every question.
+    // a token, the drawer shows the error text for every question. With
+    // `actionsUrl`, the browser sends questions through the app and needs no token.
     const chatAccessToken =
-      info && tenant && payload?.sub && aiAgent
+      info && tenant && payload?.sub && aiAgent && !navProps.actionsUrl
         ? await issueChatToken(chat.config, `${tenant}|${payload.sub}`)
         : undefined;
 
@@ -248,10 +253,11 @@ export function uniformenSsrRoutes(server: OpenAPIHono): void {
         csp: {
           "style-src": [uniformenCssHash],
           "script-src": [uniformenHeadScriptHash, uniformenScriptsHash],
-          // Clicking a notification or sending a chat question both send a request back
-          // to uniformen. `'self'` is the embedding page's own origin, which most pages
-          // need anyway, and it costs nothing to repeat for a page that already allows it.
-          "connect-src": ["'self'", uniformenOrigin],
+          // Clicking a notification or sending a chat question both send a request,
+          // to the app's `actionsUrl` or else straight to uniformen. `'self'` is the
+          // embedding page's own origin, which most pages need anyway, and it costs
+          // nothing to repeat for a page that already allows it.
+          "connect-src": navProps.actionsUrl ? ["'self'"] : ["'self'", uniformenOrigin],
         },
       },
       200,

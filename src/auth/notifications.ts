@@ -50,7 +50,14 @@ export type NotificationService = {
     tenantName: AuthTenant["name"],
     token: string,
     sub: string,
+    options?: { browserTokens?: boolean },
   ): Promise<Notifications | undefined>;
+
+  /**
+   * Removes the user's cached notifications on this instance, so the next
+   * `getNotifications` fetches them again.
+   */
+  forget(tenantName: AuthTenant["name"], sub: string): void;
 };
 
 export type NotificationServiceOptions = {
@@ -72,9 +79,9 @@ export type NotificationServiceOptions = {
  * tenant and `sub` are only used for the key. The times to live are much shorter
  * than for userinfo, because a notification list goes out of date quickly.
  *
- * Deleting a notification does not clear this cache. Each instance of uniformen has
- * its own cache, so the instance that handles the delete cannot clear the others.
- * The bar can show a deleted notification for up to 5 seconds.
+ * Each instance of uniformen has its own cache. `forget` only clears the cache on the
+ * instance that marks the notification as read, so another instance can show the
+ * notification as unread for up to 5 seconds.
  */
 export class NotificationServiceImpl implements NotificationService {
   private readonly notificationMessagesUri: string;
@@ -96,6 +103,7 @@ export class NotificationServiceImpl implements NotificationService {
     tenantName: AuthTenant["name"],
     token: string,
     sub: string,
+    { browserTokens = true }: { browserTokens?: boolean } = {},
   ): Promise<Notifications | undefined> {
     if (!token) return undefined;
 
@@ -103,7 +111,11 @@ export class NotificationServiceImpl implements NotificationService {
       this.fetchNotifications(token),
     );
 
-    return transformNotificationResponse(response, sub);
+    return transformNotificationResponse(response, sub, browserTokens);
+  }
+
+  forget(tenantName: AuthTenant["name"], sub: string): void {
+    this.cache.delete(`${tenantName}|${sub}`);
   }
 
   private async fetchNotifications(token: string): Promise<NotificationResponse | undefined> {
@@ -147,10 +159,13 @@ export const notificationService: NotificationService = new NotificationServiceI
  * Transform raw Notification response to Notifications type.
  * Temporary till Notification Service has been rewritten
  *
+ * Without `browserTokens`, the items get no `markAsReadToken`. The browser then
+ * marks a notification as read through the app's `actionsUrl`.
  */
 async function transformNotificationResponse(
   response: NotificationResponse | undefined,
   sub: string,
+  browserTokens: boolean,
 ): Promise<Notifications | undefined> {
   if (!response) return undefined;
   const filteredItems = response.filter((r) => Array.isArray(r?.messages) && r.messages[0]);
@@ -158,13 +173,16 @@ async function transformNotificationResponse(
   const notifications = await Promise.all(
     filteredItems.slice(0, 5).map(async (item) => {
       let markAsReadToken: string | undefined;
-      try {
-        markAsReadToken = await createReadNotificationToken(sub, item.id);
-      } catch (error) {
-        logger.warn({ err: error }, "failed to create markAsReadToken");
+      if (browserTokens) {
+        try {
+          markAsReadToken = await createReadNotificationToken(sub, item.id);
+        } catch (error) {
+          logger.warn({ err: error }, "failed to create markAsReadToken");
+        }
       }
 
       return {
+        id: String(item.id),
         referenceId: item.referenceId,
         date: item.created,
         message: item.messages[0]!.body,

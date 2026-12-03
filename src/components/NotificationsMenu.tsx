@@ -59,11 +59,19 @@ interface NotificationMenuArgs {
 }
 
 export function NotificationsMenu(props: NotificationMenuArgs) {
-  const hasNotifications = !!(props.notifications?.totalCount && props.notifications?.items.length);
+  const items = props.notifications?.items ?? [];
+  const totalCount = props.notifications?.totalCount ?? 0;
+  const hasNotifications = totalCount > 0 && items.length > 0;
+  // Set when the list has every notification, so the red dot can be hidden when all
+  // of them are read. See `uniformen.css`.
+  const allListed = hasNotifications && totalCount <= items.length;
   const txt = texts[props.locale];
 
   return (
-    <div class="uniformen-notifications-menu">
+    <div
+      class="uniformen-notifications-menu"
+      data-uniformen-notifications-all-listed={allListed ? "" : undefined}
+    >
       {/* A red dot on the bell shows that there are new notifications, without
           saying how many. The dot is drawn in CSS, so the accessible name says the
           same thing for screen readers. */}
@@ -103,11 +111,13 @@ export function NotificationsMenu(props: NotificationMenuArgs) {
               class="uniformen-notifications-menu__list"
               data-uniformen-notifications-url={getEnvironmentUrl("notifications-proxy")}
             >
-              {props.notifications?.items.map((notification) => (
+              {items.map((notification) => (
                 <li>
                   {/* Skip PostHog autocapture for potential personal sensitive data inside the following DOM element */}
                   <a
                     class="uniformen-notifications-menu__item ph-no-capture"
+                    data-uniformen-notification-id={notification.id}
+                    data-uniformen-notification-reference-id={notification.referenceId ?? undefined}
                     data-uniformen-notification-token={notification.markAsReadToken}
                     href={
                       notification.referenceId
@@ -125,11 +135,12 @@ export function NotificationsMenu(props: NotificationMenuArgs) {
                 </li>
               ))}
             </ul>
-          ) : (
+          ) : null}
+          {hasNotifications ? null : (
             <p class="uniformen-notifications-menu__empty">{txt.noNewNotifications}</p>
           )}
           <a class="uniformen-notifications-menu__footer" href={ALL_REQUESTS_PATH}>
-            {hasNotifications ? txt.seeAllNumbered(props.notifications!.totalCount) : txt.seeAll}
+            {hasNotifications ? txt.seeAllNumbered(totalCount) : txt.seeAll}
             <ForwardIcon />
           </a>
         </div>

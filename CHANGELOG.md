@@ -8,6 +8,27 @@ next request, whatever version of [`@entur/uniformen`](./packages/uniformen) it 
 That is why entries have dates instead of version numbers. Changes to the package's
 API are listed in [its own changelog](./packages/uniformen/CHANGELOG.md).
 
+## 2026-12-03
+
+### Added
+
+- `actionsUrl` sends the bar's actions through the app's own server. Clicking a
+  notification posts to `<actionsUrl>/notifications/<id>/read`, and the chat posts
+  to `<actionsUrl>/chat`, with the app's cookies and the header
+  `X-Uniformen-Action: 1`. The markup then has no notification or chat tokens, and
+  `connect-src` only contains `'self'`. See [Actions](./README.md#actions).
+- New routes `POST /actions/notifications/{id}/read` and `POST /actions/chat`.
+  They need the user's access token. The notification center cannot mark a
+  notification as read yet, so uniformen deletes it with the user's token, not
+  uniformen's machine user.
+- Clicking a notification dispatches a `uniformen:notification` event on `window`
+  with `{ id, referenceId, href, action: "read" }`. On a plain left click, the app
+  can call `preventDefault()` to navigate itself. Uniformen still marks the
+  notification as read.
+- A read notification gets the `data-uniformen-read` attribute and loses its red
+  dot. It stays in the list. When the list has every notification and all of them
+  are read, the red dot on the bell is hidden.
+
 ## 2026-12-01
 
 ### Removed

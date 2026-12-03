@@ -752,6 +752,18 @@
   z-index: 1;
 }
 
+/* A read notification has no red dot. When the list has every notification and all
+   of them are read, the bell has no red dot either. */
+.uniformen-notifications-menu__item[data-uniformen-read] .uniformen-notifications-menu__item-badge {
+  visibility: hidden;
+}
+[data-uniformen-notifications-all-listed]:not(
+    :has(.uniformen-notifications-menu__item:not([data-uniformen-read]))
+  )
+  .uniformen-notifications-button__badge::before {
+  display: none;
+}
+
 .uniformen-notifications-menu__item-badge {
   flex: 0 0 auto;
   align-self: center;

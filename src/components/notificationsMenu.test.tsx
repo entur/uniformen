@@ -11,7 +11,10 @@ const PERMISSION_ADMIN = "https://entur-partner.dev.entur.org/permission-admin";
 const hrefs = (html: string): string[] =>
   [...html.matchAll(/href="([^"]+)"/g)].map((match) => match[1] as string);
 
-const notification = (overrides: Partial<Notifications["items"][number]> = {}) => ({
+const notification = (
+  overrides: Partial<Notifications["items"][number]> = {},
+): Notifications["items"][number] => ({
+  id: "7",
   referenceId: "42",
   date: "2026-10-01T09:00:00Z",
   message: "Navn Navnesen ber om tilgang",
@@ -133,5 +136,16 @@ describe("notifications menu", () => {
     const html = await render([notification({ message: "<script>alert(1)</script>" })]);
     expect(html).not.toContain("<script>");
     expect(html).toContain("&lt;script&gt;");
+  });
+
+  test("a full list is marked, so the red dot can go when every notification is read", async () => {
+    const html = await render([notification()]);
+    expect(html).toContain("data-uniformen-notifications-all-listed");
+    expect(html).not.toContain("Ingen nye varsler");
+  });
+
+  test("a list that holds only some notifications keeps the red dot", async () => {
+    const html = await render([notification()], "nb-NO", 8);
+    expect(html).not.toContain("data-uniformen-notifications-all-listed");
   });
 });

@@ -67,6 +67,7 @@ parameters and parameters set to their default value.
 | `colorMode`          | `light`, `dark`                                                                              | `dark` sets `data-color-mode="dark"` on the preview page's `<html>`, which turns on [dark mode](#dark-mode). In an app, the app sets this attribute, so `/ssr` has no such parameter. Default `light`. Any other value returns `400`. Preview page only.                                                                                                                                                                              |
 | `loginUrl`           | a path on the app's own origin, e.g. `/auth/login`, at most 512 characters                   | The link target for "Logg inn" on the bar for users who are not signed in. If it is not set, there is no login link. An absolute URL, `//host` or `javascript:` returns `400`.                                                                                                                                                                                                                                                        |
 | `logoutUrl`          | a path on the app's own origin, e.g. `/auth/logout`, at most 512 characters                  | The link target for "Logg ut" in the signed-in user's menu. If it is not set, there is no logout link. An absolute URL, `//host` or `javascript:` returns `400`.                                                                                                                                                                                                                                                                      |
+| `actionsUrl`         | a path on the app's own origin, e.g. `/uniformen/actions`, at most 512 characters            | Where the browser sends the bar's actions, such as marking a notification as read or asking the chat a question. The app's server forwards them to uniformen's `/actions/` routes with the user's access token. If it is not set, the browser calls uniformen directly, with tokens that uniformen puts in the markup. When it is set, the `connect-src` in the response no longer lists uniformen. An absolute URL, `//host` or `javascript:` returns `400`. See [Actions](#actions). |
 | `locale`             | `nb-NO` (default), `nn-NO`, `en-GB`                                                          | The language of the header. The preview page also sets `<html lang>` to this value. Any other value returns `400`.                                                                                                                                                                                                                                                                                                                    |
 | `availableLocales`   | any of `nb-NO`, `nn-NO`, `en-GB`, repeated: `?availableLocales=nb-NO&availableLocales=en-GB` | The languages the app offers, in the order to list them in the language switcher. For a signed-in user the switcher is a section in the user menu, also with `simple`. For other users it is a separate button next to the login link. The list must include `locale`, which is shown as the selected language. If it is not set, there is no switcher. An unknown value, a repeated value, or a list without `locale` returns `400`. |
 | `debugUser`          | any text, 1–120 characters                                                                   | Renders the bar as signed in, with this name. If it is not set, the bar is rendered for a user who is not signed in. Text outside the length limits returns `400`. Preview page only.                                                                                                                                                                                                                                                 |
@@ -82,6 +83,36 @@ signed-in user and their organisation must come from the token, not from the URL
 preview page also ignores them in production. Otherwise anyone could share a
 production link that shows a signed-in user without a session, or shows controls the
 viewer does not have access to.
+
+## Actions
+
+With `actionsUrl`, the browser sends the bar's actions to the app's own server, with
+the app's session cookie. The app's server forwards them to uniformen's `/actions/`
+routes with the user's access token. Use `handleUniformenAction` from
+[`@entur/uniformen`](./packages/uniformen) if you can. If you write your own
+forwarding, for example in Kotlin, follow these rules:
+
+- Accept only `POST`.
+- Reject a request without the header `X-Uniformen-Action: 1`, and a request whose
+  `Sec-Fetch-Site` is set to anything other than `same-origin`. The session cookie is
+  the credential, so these checks protect against CSRF.
+- Forward only paths made of `/` and the characters `A-Z`, `a-z`, `0-9`, `_` and `-`.
+- Send only the path, the body, `Content-Type` and the access token to uniformen. Do
+  not send the app's cookies.
+- Answer `401` when the session has expired. Do not redirect to a login page.
+- Do not follow redirects from uniformen, and set `Cache-Control: no-store` on the
+  answer.
+
+| Route                                   | What it does                                                                                                                                                                                                                                                    |
+| --------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `POST /actions/notifications/{id}/read` | Marks the notification as read and answers `204`. The notification center cannot mark notifications as read yet, so uniformen deletes the notification for now. The browser then shows it as read until the next page load. |
+| `POST /actions/chat`                    | Sends the user's question to the chat. Only users who see the chat in the bar may use it.                                                                                                                                                                       |
+
+When the user clicks a notification, the bar dispatches a `uniformen:notification`
+event on `window` with `{ id, referenceId, href, action: "read" }`. On a plain left
+click, the app can call `preventDefault()` to navigate itself, for example with its
+router. The bar still marks the notification as read. Call `preventDefault()` before
+the first `await`.
 
 ## Request headers
 

@@ -3,17 +3,21 @@ import { createRoute, type OpenAPIHono, z } from "@hono/zod-openapi";
 import { bodyLimit } from "hono/body-limit";
 import { cors } from "hono/cors";
 import { createMiddleware } from "hono/factory";
-import type { Context } from "hono";
+import type { MiddlewareHandler } from "hono";
 import { HTTPException } from "hono/http-exception";
 import { jwtVerify, SignJWT } from "jose";
 import { machineToken } from "../auth/machineToken";
+import { problem, problemResponse } from "../http/problem";
 import { environment, type Environment } from "../config";
 import { SporaiClient } from "./sporaiClient";
 import { logger, logTokenRejected } from "../logging/logger";
 
 declare module "hono" {
   interface ContextVariableMap {
-    /** The `sub` of the verified chat token. Only set on `/chat-proxy`. */
+    /**
+     * The user who sends the question, as `tenant|sub`. Set by the chat route's
+     * `authenticate` middleware.
+     */
     chatUser: string;
   }
 }
@@ -133,15 +137,6 @@ export function allowedOrigin(origin: string, env: Environment): string | undefi
   return url.protocol === "https:" && entur ? origin : undefined;
 }
 
-const problemResponse = (description: string) => ({
-  content: {
-    "application/problem+json": {
-      schema: z.object({ title: z.string(), status: z.number() }),
-    },
-  },
-  description,
-});
-
 /**
  * Returns the session id that the browser gets: the sporai session id and a
  * signature, separated by a dot. Only `user` can use it.
@@ -169,98 +164,99 @@ function verifySessionId(sessionKey: Uint8Array, user: string, signed: string): 
     : undefined;
 }
 
-/** Returns an RFC 9457 problem response with only `title` and `status`. */
-function problem(c: Context, status: 400 | 404 | 413 | 415 | 429 | 500 | 503, title: string) {
-  return c.json({ title, status }, status, { "Content-Type": "application/problem+json" });
+/** Returns the OpenAPI definition of a chat route at `path`. */
+function chatRouteDefinition(path: string, security: string, unauthorized: string) {
+  return createRoute({
+    method: "post",
+    path,
+    security: [{ [security]: [] }],
+    request: {
+      body: {
+        required: true,
+        content: {
+          "application/json": {
+            schema: z.object({
+              query: z.string().trim().min(1).max(1000).openapi({
+                description: "The user's question.",
+              }),
+              sessionId: z.string().max(200).optional().openapi({
+                description:
+                  "The session from the previous reply. Leave it out to start a new chat. It only works for the user who started the chat.",
+              }),
+              location: z.string().optional().openapi({
+                description: "The path of the page the user is on.",
+              }),
+            }),
+          },
+        },
+      },
+    },
+    responses: {
+      200: {
+        content: {
+          "application/json": {
+            schema: z.object({ reply: z.string(), sessionId: z.string() }),
+          },
+        },
+        description: "The reply, and the session to send with the next question.",
+      },
+      400: problemResponse("The request body is not valid."),
+      401: {
+        content: { "text/plain": { schema: z.string() } },
+        description: unauthorized,
+      },
+      403: problemResponse(
+        "The user may not use the chat. Uniformen also answers 403 when it cannot look up the user's profile or feature flag.",
+      ),
+      404: problemResponse(
+        "The session belongs to another user, or sporai does not know it, for example because it expired.",
+      ),
+      413: problemResponse("The request body is larger than 8 KiB."),
+      415: problemResponse("The `Content-Type` header is missing or is not `application/json`."),
+      429: {
+        ...problemResponse("Sporai says the user has sent too many questions."),
+        headers: z.object({
+          "Retry-After": z.string().optional().openapi({
+            description:
+              "The number of seconds to wait before the next question, when sporai says.",
+          }),
+        }),
+      },
+      500: problemResponse("An unexpected error happened in the proxy."),
+      503: problemResponse("Sporai, or the keys to check the token, could not be reached."),
+    },
+  });
 }
 
-const chatProxyRoute = createRoute({
-  method: "post",
-  path: "/chat-proxy",
-  security: [{ ChatToken: [] }],
-  request: {
-    body: {
-      required: true,
-      content: {
-        "application/json": {
-          schema: z.object({
-            query: z.string().trim().min(1).max(1000).openapi({
-              description: "The user's question.",
-            }),
-            sessionId: z.string().max(200).optional().openapi({
-              description:
-                "The session from the previous reply. Leave it out to start a new chat. It only works for the user who started the chat.",
-            }),
-            location: z.string().optional().openapi({
-              description: "The path of the page the user is on.",
-            }),
-          }),
-        },
-      },
-    },
-  },
-  responses: {
-    200: {
-      content: {
-        "application/json": {
-          schema: z.object({ reply: z.string(), sessionId: z.string() }),
-        },
-      },
-      description: "The reply, and the session to send with the next question.",
-    },
-    400: problemResponse("The request body is not valid."),
-    401: {
-      content: { "text/plain": { schema: z.string() } },
-      description: "The chat token is missing, invalid or expired.",
-    },
-    404: problemResponse(
-      "The session belongs to another user, or sporai does not know it, for example because it expired.",
-    ),
-    413: problemResponse("The request body is larger than 8 KiB."),
-    415: problemResponse("The `Content-Type` header is missing or is not `application/json`."),
-    429: {
-      ...problemResponse("Sporai says the user has sent too many questions."),
-      headers: z.object({
-        "Retry-After": z.string().optional().openapi({
-          description: "The number of seconds to wait before the next question, when sporai says.",
-        }),
-      }),
-    },
-    500: problemResponse("An unexpected error happened in the proxy."),
-    503: problemResponse("Sporai could not answer."),
-  },
-});
+export type ChatRouteOptions = {
+  path: string;
+  /** The name of the OpenAPI security scheme. The caller registers it. */
+  security: string;
+  /** The OpenAPI description of the 401 response. */
+  unauthorizedDescription: string;
+  /**
+   * Checks who sends the question. It sets `chatUser` and calls `next()`, or it
+   * returns a response that stops the request.
+   */
+  authenticate: MiddlewareHandler;
+  /** Middleware that runs before everything else, for example CORS. */
+  before?: MiddlewareHandler[];
+};
 
 /**
- * Adds `POST /chat-proxy`, which sends a question to sporai and returns the reply.
- * Does nothing when chat is off.
+ * Adds a `POST` route at `options.path` that sends a question to sporai and returns
+ * the reply.
  */
-export function chatProxyRoutes(
+export function addChatRoute(
   server: OpenAPIHono,
-  proxyConfig: ChatProxyConfig | undefined,
-  env: Environment,
+  proxyConfig: ChatProxyConfig,
+  options: ChatRouteOptions,
 ): void {
-  if (!proxyConfig) return;
-  const { client, key, sessionKey, rateLimitSecret } = proxyConfig;
-
-  server.openAPIRegistry.registerComponent("securitySchemes", "ChatToken", {
-    type: "http",
-    scheme: "bearer",
-    bearerFormat: "JWT",
-  });
+  const { client, sessionKey, rateLimitSecret } = proxyConfig;
 
   server.use(
-    "/chat-proxy",
-    // Put CORS first, so every response, also an error, has the CORS headers.
-    // Without them, the browser hides the status from the page.
-    cors({
-      origin: (origin) => allowedOrigin(origin, env),
-      allowMethods: ["POST"],
-      allowHeaders: ["Authorization", "Content-Type"],
-      // The browser only lets the page read these response headers.
-      exposeHeaders: ["Retry-After"],
-      maxAge: 600,
-    }),
+    options.path,
+    ...(options.before ?? []),
     // Hono catches an error where it is thrown, so a try/catch around `next()` would
     // never see it. Read `c.error` after `next()` and replace the response instead.
     // This turns malformed JSON (400), a wrong Content-Type (415) and any unexpected
@@ -281,26 +277,11 @@ export function chatProxyRoutes(
       maxSize: 8 * 1024,
       onError: (c) => problem(c, 413, "Payload Too Large"),
     }),
-    createMiddleware(async (c, next) => {
-      const token = /^Bearer (\S+)$/i.exec(c.req.header("Authorization") ?? "")?.[1];
-      try {
-        if (!token) throw new Error("missing token");
-        const { payload } = await jwtVerify(token, key, {
-          algorithms: ["HS256"],
-          audience: CHAT_TOKEN_AUDIENCE,
-          requiredClaims: ["sub", "exp"],
-        });
-        c.set("chatUser", payload.sub!);
-      } catch (error) {
-        logTokenRejected(error, { route: "chat-proxy" }, "Rejected chat token");
-        return c.text("Unauthorized", 401, { "WWW-Authenticate": 'Bearer error="invalid_token"' });
-      }
-      return next();
-    }),
+    options.authenticate,
   );
 
   server.openapi(
-    chatProxyRoute,
+    chatRouteDefinition(options.path, options.security, options.unauthorizedDescription),
     async (c) => {
       const { query, location, sessionId: signedSessionId } = c.req.valid("json");
       const user = c.get("chatUser");
@@ -351,4 +332,57 @@ export function chatProxyRoutes(
       return undefined;
     },
   );
+}
+
+/**
+ * Adds `POST /chat-proxy`, which sends a question to sporai and returns the reply.
+ * The browser calls it directly with a chat token. Does nothing when chat is off.
+ */
+export function chatProxyRoutes(
+  server: OpenAPIHono,
+  proxyConfig: ChatProxyConfig | undefined,
+  env: Environment,
+): void {
+  if (!proxyConfig) return;
+  const { key } = proxyConfig;
+
+  server.openAPIRegistry.registerComponent("securitySchemes", "ChatToken", {
+    type: "http",
+    scheme: "bearer",
+    bearerFormat: "JWT",
+  });
+
+  addChatRoute(server, proxyConfig, {
+    path: "/chat-proxy",
+    security: "ChatToken",
+    unauthorizedDescription: "The chat token is missing, invalid or expired.",
+    before: [
+      // Put CORS first, so every response, also an error, has the CORS headers.
+      // Without them, the browser hides the status from the page.
+      cors({
+        origin: (origin) => allowedOrigin(origin, env),
+        allowMethods: ["POST"],
+        allowHeaders: ["Authorization", "Content-Type"],
+        // The browser only lets the page read these response headers.
+        exposeHeaders: ["Retry-After"],
+        maxAge: 600,
+      }),
+    ],
+    authenticate: createMiddleware(async (c, next) => {
+      const token = /^Bearer (\S+)$/i.exec(c.req.header("Authorization") ?? "")?.[1];
+      try {
+        if (!token) throw new Error("missing token");
+        const { payload } = await jwtVerify(token, key, {
+          algorithms: ["HS256"],
+          audience: CHAT_TOKEN_AUDIENCE,
+          requiredClaims: ["sub", "exp"],
+        });
+        c.set("chatUser", payload.sub!);
+      } catch (error) {
+        logTokenRejected(error, { route: "chat-proxy" }, "Rejected chat token");
+        return c.text("Unauthorized", 401, { "WWW-Authenticate": 'Bearer error="invalid_token"' });
+      }
+      return next();
+    }),
+  });
 }
