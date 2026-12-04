@@ -119,6 +119,13 @@ to when a `token` is passed. If you leave it out, no logout row is shown. It mus
 a path on your own origin. An absolute URL, `//host` or `javascript:` makes the
 service answer `400`, and the call returns `null`.
 
+`params.actionsUrl` (`string`) is the path in your app where the top bar sends its
+actions, such as marking a notification as read or asking the chat a question. Mount the
+action handler on the same path. See [Actions](#actions). If you leave it out, the
+browser calls Uniformen directly. It must be a path on your own origin. An absolute
+URL, `//host` or `javascript:` makes the service answer `400`, and the call returns
+`null`.
+
 `params.locale` (BCP 47: `"nb-NO" | "nn-NO" | "en-GB"`, default `"nb-NO"`) is the
 language of the header. App names and environment labels are not
 translated. The tag must match exactly. For example, `"nb"` makes the service answer
@@ -235,6 +242,96 @@ package sends it in an `X-Uniformen-Consumer` header. The service uses it only t
 see which apps call it, and it does not change the layout. Unlike `params.app`, it
 does not show your app's name in the bar, so set it also on pages that leave out
 `params.app`.
+
+## Actions
+
+Some things in the top bar make a request when the user uses them: a click on a
+notification marks it as read, and the chat sends the user's question. Send these
+requests through your own server. The browser then calls your app's origin with your
+session cookie, and your server adds the user's access token. The token never
+reaches the browser, and your `connect-src` does not need Uniformen.
+
+1. Mount the handler on `POST /uniformen/actions/*` in your server.
+2. Pass `params.actionsUrl: "/uniformen/actions"` when you fetch the layout.
+
+The handler sends every action under the path to the Uniformen of `environment`,
+with the user's token. It has no list of actions, so a new action in the top bar
+needs no new version of this package. It does not send your app's cookies or other
+headers. It only accepts `POST` with the header `X-Uniformen-Action: 1`, rejects a
+request whose `Sec-Fetch-Site` is not `same-origin`, and never answers a CORS
+preflight. Uniformen answers `401` when the token is missing or not valid.
+
+The handler takes a Fetch `Request` and returns a `Response`. Pass the token
+yourself, from wherever your app keeps the session:
+
+```ts
+import { handleUniformenAction } from "@entur/uniformen/server";
+
+// Hono
+app.post("/uniformen/actions/*", (c) =>
+  handleUniformenAction(c.req.raw, { accessToken, environment: "dev" }),
+);
+
+// Next.js App Router: app/uniformen/actions/[...path]/route.ts
+export const POST = (request: Request) =>
+  handleUniformenAction(request, { accessToken, environment: "dev" });
+
+// TanStack Start: src/routes/uniformen/actions/$.ts
+export const Route = createFileRoute("/uniformen/actions/$")({
+  server: {
+    handlers: {
+      POST: ({ request }) => handleUniformenAction(request, { accessToken, environment: "dev" }),
+    },
+  },
+});
+```
+
+For Express, use the adapter. It needs no extra dependency:
+
+```ts
+import type { Request } from "express";
+import { uniformenExpress } from "@entur/uniformen/express";
+
+// Mount it before express.json() and other body parsers.
+app.post(
+  "/uniformen/actions/*splat",
+  uniformenExpress({
+    getAccessToken: (req: Request) => req.session.accessToken,
+    environment: "dev",
+  }),
+);
+app.use(express.json());
+```
+
+If you mount the handler on another path, pass the same path as `basePath` to the
+handler and as `params.actionsUrl`.
+
+Check these when you add the handler:
+
+- In Express, mount the adapter before `express.json()` and other body parsers. A
+  parser that runs first leaves no body to send, and the adapter passes an error to
+  `next`.
+- In Next.js, make sure the matcher in `middleware.ts` does not send
+  `/uniformen/actions/*` to the login page. The handler answers `401` itself.
+- A proxy in front of your app must not buffer or cache the answers. The handler
+  sets `Cache-Control: no-store`.
+
+When the user clicks a notification, the top bar dispatches `uniformen:notification`
+on `window` before it sends anything. On a plain left click, call `preventDefault()`
+to navigate yourself, for example with your router. The link is then not followed,
+but the top bar still marks the notification as read. Call it before your first
+`await`:
+
+```ts
+window.addEventListener("uniformen:notification", (event) => {
+  if (!event.cancelable) return;
+  event.preventDefault();
+  router.navigate(event.detail.href);
+});
+```
+
+The event cannot be cancelled when the click opens a new tab, for example a
+ctrl-click or a middle click.
 
 ## Sidebar
 
@@ -495,10 +592,13 @@ packages/uniformen/
 │   ├── index.test.ts          # Tests for fetchUniformenLayout
 │   ├── locale.test.ts         # Tests for the locale helpers
 │   ├── reactAdapter.tsx       # React adapter: fetchUniformenComponents
+│   ├── server.ts              # Action handler: handleUniformenAction
+│   ├── express.ts             # Express adapter for the action handler
 │   ├── version.ts             # Package version, updated by release-please
 │   └── lib/
 │       ├── fetchUniformenLayout.ts  # Fetches layout from the Uniformen SSR endpoint
 │       ├── locale.ts                # Locale cookie and resolveLocale
+│       ├── environments.ts          # Uniformen's URL in each environment
 │       └── layoutCache.ts           # In-memory cache of fetched layouts
 ├── dist/                      # Compiled output (generated by bun run build)
 ├── tsconfig.json              # TypeScript config for type checking and local dev

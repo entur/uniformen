@@ -98,6 +98,20 @@ export type FetchUniformenParams = {
   logoutUrl?: string;
 
   /**
+   * The path in your app where the top bar sends its actions, such as marking a
+   * notification as read or asking the chat a question. Mount `handleUniformenAction` from
+   * `@entur/uniformen/server` (or `uniformenExpress` from `@entur/uniformen/express`)
+   * on the same path. The browser then calls your own origin with your session
+   * cookie, and your server adds the user's access token.
+   *
+   * If you leave it out, the browser calls Uniformen directly, and your page's
+   * `connect-src` must allow Uniformen. It must be a path on your own origin. An
+   * absolute URL, `//host` or `javascript:` makes the service answer `400`, and the
+   * call returns `null`.
+   */
+  actionsUrl?: string;
+
+  /**
    * Shows the top bar in a dark blue contrast color scheme. The default is `false`.
    */
   contrast?: boolean;
@@ -136,7 +150,7 @@ export type UniformenLayout = {
 };
 
 /**
- * Adds types for the two events the top bar dispatches on `window`. They are
+ * Adds types for the events the top bar dispatches on `window`. They are
  * available after any import from the package, so `event.detail` is typed in a
  * plain `addEventListener` call without an import or a cast:
  *
@@ -151,5 +165,18 @@ declare global {
 
     /** Fires when `data-uniformen-sidebar` changes, from the top bar button or from your app. See `FetchUniformenParams.sidebar`. */
     "uniformen:sidebar": CustomEvent<{ collapsed: boolean }>;
+
+    /**
+     * Fires when the user clicks a notification, before the top bar marks it as
+     * read. On a plain left click, call `preventDefault()` to navigate yourself. The
+     * link is then not followed, but the notification is still marked as read. Call
+     * it before your first `await`.
+     */
+    "uniformen:notification": CustomEvent<{
+      id: string;
+      referenceId: string | null;
+      href: string;
+      action: "read";
+    }>;
   }
 }
