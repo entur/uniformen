@@ -60,7 +60,7 @@ const APPLICATIONS = [
     },
   },
   {
-    id: "aiportal",
+    id: "kiportal",
     appName: "KI-portalen",
     hosts: {
       production: "ki.entur.no",
