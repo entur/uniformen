@@ -95,7 +95,8 @@ export async function handleUniformenAction(
   request: Request,
   options: HandleUniformenActionOptions,
 ): Promise<Response> {
-  const basePath = (options.basePath ?? DEFAULT_BASE_PATH).replace(/\/+$/, "");
+  let basePath = options.basePath ?? DEFAULT_BASE_PATH;
+  while (basePath.endsWith("/")) basePath = basePath.slice(0, -1);
 
   if (request.method !== "POST") return reply(405, "Method Not Allowed", { Allow: "POST" });
 
