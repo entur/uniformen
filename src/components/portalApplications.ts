@@ -53,10 +53,11 @@ const APPLICATIONS = [
     id: "data",
     appName: "Data",
     unlisted: true,
+    path: "/portal",
     hosts: {
-      dev: "data.dev.entur.no/portal",
-      staging: "data.staging.entur.no/portal",
-      production: "data.entur.no/portal",
+      dev: "data.dev.entur.no",
+      staging: "data.staging.entur.no",
+      production: "data.entur.no",
     },
   },
   {
