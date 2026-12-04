@@ -71,6 +71,13 @@ const APPLICATIONS = [
     },
   },
   {
+    id: "kiportal",
+    appName: "KI-portalen",
+    hosts: {
+      production: "ki.entur.no",
+    },
+  },
+  {
     id: "miljokalkulator",
     appName: "Miljøkalkulator",
     unlisted: true,
