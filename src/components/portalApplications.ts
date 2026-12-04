@@ -50,6 +50,16 @@ const APPLICATIONS = [
     },
   },
   {
+    id: "data",
+    appName: "Data",
+    unlisted: true,
+    hosts: {
+      dev: "data.dev.entur.no/portal",
+      staging: "data.staging.entur.no/portal",
+      production: "data.entur.no/portal",
+    },
+  },
+  {
     id: "backoffice",
     appName: "ID-basert Backoffice",
     unlisted: true,
