@@ -13,7 +13,7 @@ export type FetchUniformenParams = {
    * call returns `null`.
    */
   app?:
-    | "aiportal"
+    | "kiportal"
     | "backoffice"
     | "bedrift"
     | "cleos"
