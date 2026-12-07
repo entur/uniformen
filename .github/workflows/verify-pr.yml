@@ -36,4 +36,4 @@ jobs:
     name: Verify PR title
     needs: [changed-paths]
     if: ${{ needs.changed-paths.outputs.package == 'true' }}
-    uses: entur/gha-meta/.github/workflows/verify-pr.yml@c3ca051ef943942321084a21ec919bc8097dfd92 # v1
+    uses: entur/gha-meta/.github/workflows/verify-pr.yml@6c3e7e5d82293ef2bd28c99513be0c2776b941cf # v1
