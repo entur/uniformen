@@ -16,7 +16,7 @@ on:
 jobs:
   release-please:
     if: ${{ github.event_name == 'push' }}
-    uses: entur/gha-meta/.github/workflows/release.yml@c3ca051ef943942321084a21ec919bc8097dfd92 # v1
+    uses: entur/gha-meta/.github/workflows/release.yml@6c3e7e5d82293ef2bd28c99513be0c2776b941cf # v1
     with:
       release_type: manifest
     permissions:
@@ -42,7 +42,7 @@ jobs:
         with:
           # Empty on a push, so the push commit is checked out.
           ref: ${{ inputs.tag }}
-      - uses: jdx/mise-action@236a21c3b91f5db6d4e174b348674a0f0caac06d # v5.2.9
+      - uses: jdx/mise-action@3277a0f272901982804abc53abd93520db809be4 # v5.4.0
         with:
           # Dependabot does not update this version. Bump it by hand.
           version: 2026.9.18
