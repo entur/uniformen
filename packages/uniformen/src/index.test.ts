@@ -459,7 +459,14 @@ describe("retry", () => {
     suppressConsoleError();
     let cancelled = 0;
     const failedResponse = () =>
-      new Response(new ReadableStream({ cancel: () => void cancelled++ }), { status: 503 });
+      new Response(
+        new ReadableStream({
+          cancel: () => {
+            cancelled++;
+          },
+        }),
+        { status: 503 },
+      );
     jest.spyOn(globalThis, "fetch").mockImplementation(respondWith(failedResponse));
 
     await fetchUniformenLayout();
