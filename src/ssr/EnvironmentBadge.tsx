@@ -29,9 +29,9 @@ const ENV_LABELS: Record<Environment, string> = {
 
 /**
  * Renders the chip next to the logo that shows which environment the app runs in.
- * When `activeAppId` has URLs for this environment, the chip is a button that opens
- * a list of links to the same app in the other environments. Otherwise it is a
- * plain chip.
+ * When `activeAppId` has URLs for this environment and at least one other, the chip
+ * is a button that opens a list of links to the same app in the other environments.
+ * Otherwise it is a plain chip.
  *
  * The pointer is placed inside the chip so it stays centred on it, however wide the
  * app name is. Production has no coloured strip, so it gets no pointer.
@@ -60,8 +60,10 @@ export function EnvironmentBadge({
     if (url !== undefined) rows.push({ env, url });
   }
 
-  // The user can only switch away from an environment the application runs in.
-  const switchable = rows.some((row) => row.env === linkedEnvironment(environment));
+  /* The user can only switch away from an environment the application runs in, and
+     only when there is another environment to switch to. */
+  const switchable =
+    rows.length > 1 && rows.some((row) => row.env === linkedEnvironment(environment));
 
   const pointer = environment !== "production" && (
     <span class="uniformen-env-badge__pointer" aria-hidden="true"></span>
