@@ -39,7 +39,7 @@ export function TopNavigation({
   availableLocales,
   loginUrl,
   logoutUrl,
-  actionsUrl,
+  proxyUrl,
   notifications,
   aiAgent,
   chatAccessToken,
@@ -52,10 +52,10 @@ export function TopNavigation({
   /** The target of the logout row in the user menu. Without it, there is no row. */
   logoutUrl?: string;
   /**
-   * The path on the app's origin that forwards actions to uniformen's `/actions/`
+   * The path on the app's origin that forwards the bar's requests to uniformen's `/api/`
    * routes. The browser scripts read it from the header.
    */
-  actionsUrl?: string;
+  proxyUrl?: string;
   /**
    * Whether the user is in the Entur organisation. Only these users see the
    * environment chip and switcher. Other users should not see or switch between
@@ -107,7 +107,7 @@ export function TopNavigation({
     <header
       id="top-navigation"
       class={`uniformen-top-nav${contrast ? " uniformen-contrast" : ""}`}
-      data-uniformen-actions-url={actionsUrl}
+      data-uniformen-proxy-url={proxyUrl}
     >
       <nav class="uniformen-top-nav__nav" aria-label={txt.toppnavigasjon}>
         <div class="uniformen-top-nav__left">

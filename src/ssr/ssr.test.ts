@@ -489,8 +489,8 @@ describe("/ssr", () => {
     expect(body.csp["connect-src"]).toEqual(["'self'", "https://uniformen.dev.entur.no"]);
   });
 
-  test("with actionsUrl, connect-src only lists the page's own origin", async () => {
-    const body = await (await app.request("/ssr?actionsUrl=/uniformen/actions")).json();
+  test("with proxyUrl, connect-src only lists the page's own origin", async () => {
+    const body = await (await app.request("/ssr?proxyUrl=/uniformen/api")).json();
     expect(body.csp["connect-src"]).toEqual(["'self'"]);
   });
 
@@ -1471,26 +1471,26 @@ describe("aiAgentFlag", () => {
   });
 });
 
-describe("/ssr actionsUrl query param", () => {
+describe("/ssr proxyUrl query param", () => {
   test("is put on the header for the browser scripts", async () => {
-    const body = await (await app.request("/ssr?actionsUrl=/uniformen/actions")).json();
-    expect(body.headerHtml).toContain('data-uniformen-actions-url="/uniformen/actions"');
+    const body = await (await app.request("/ssr?proxyUrl=/uniformen/api")).json();
+    expect(body.headerHtml).toContain('data-uniformen-proxy-url="/uniformen/api"');
   });
 
-  test("without it, the header has no actions URL", async () => {
+  test("without it, the header has no proxy URL", async () => {
     const body = await (await app.request("/ssr")).json();
-    expect(body.headerHtml).not.toContain("data-uniformen-actions-url");
+    expect(body.headerHtml).not.toContain("data-uniformen-proxy-url");
   });
 
   for (const value of [
-    "https://evil.example/actions",
-    "//evil.example/actions",
+    "https://evil.example/api",
+    "//evil.example/api",
     "/\\evil.example",
     "javascript:alert(1)",
-    "uniformen/actions",
+    "uniformen/api",
   ]) {
     test(`rejects ${value}`, async () => {
-      const res = await app.request(`/ssr?actionsUrl=${encodeURIComponent(value)}`);
+      const res = await app.request(`/ssr?proxyUrl=${encodeURIComponent(value)}`);
       expect(res.status).toBe(400);
     });
   }
@@ -1503,14 +1503,14 @@ describe("/ssr actionsUrl query param", () => {
           referenceId: "7",
           created: "2026-10-01T09:00:00Z",
           authority: "internal",
-          subject: "auth0|actions-notifications",
+          subject: "auth0|proxy-notifications",
           service: "PERMISSION_ADMIN",
           type: "ROLE_REQUEST",
           variant: "INFORMATION",
           messages: [{ language: "nob", title: "Tittel", body: "Melding" }],
         },
       ]);
-    const body = await signedIn("auth0|actions-notifications", "?actionsUrl=/uniformen/actions");
+    const body = await signedIn("auth0|proxy-notifications", "?proxyUrl=/uniformen/api");
     expect(body.headerHtml).toContain('data-uniformen-notification-id="123"');
     expect(body.headerHtml).toContain('data-uniformen-notification-reference-id="7"');
     expect(body.headerHtml).not.toContain("data-uniformen-notification-token");
@@ -1518,10 +1518,7 @@ describe("/ssr actionsUrl query param", () => {
 
   test("the chat gets no token", async () => {
     const isOn = spyOn(aiAgentFlag, "isOn").mockResolvedValue(true);
-    const body = await signedIn(
-      "auth0|actions-chat",
-      "?aiAgent=true&actionsUrl=/uniformen/actions",
-    );
+    const body = await signedIn("auth0|proxy-chat", "?aiAgent=true&proxyUrl=/uniformen/api");
     expect(body.headerHtml).toContain('id="uniformen-chat-drawer"');
     expect(body.headerHtml).not.toContain("data-uniformen-chat-token=");
     expect(body.headerHtml).not.toContain("data-uniformen-chat-proxy-url");

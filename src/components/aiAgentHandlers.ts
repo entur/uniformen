@@ -228,23 +228,23 @@ export default function aiAgentHandlers() {
   }
 
   /**
-   * Returns where to send a question, and how. With `actionsUrl` on the header, the
+   * Returns where to send a question, and how. With `proxyUrl` on the header, the
    * question goes through the app with the app's cookies. Otherwise it goes to the
    * chat proxy URL on the drawer with the chat token. Returns `undefined` when the
    * markup has neither.
    */
   function chatRequest(): { url: string; init: RequestInit } | undefined {
-    const actionsUrl = drawer
-      ?.closest("[data-uniformen-actions-url]")
-      ?.getAttribute("data-uniformen-actions-url");
-    if (actionsUrl) {
+    const proxyUrl = drawer
+      ?.closest("[data-uniformen-proxy-url]")
+      ?.getAttribute("data-uniformen-proxy-url");
+    if (proxyUrl) {
       return {
-        url: `${actionsUrl.replace(/\/+$/, "")}/chat`,
+        url: `${proxyUrl.replace(/\/+$/, "")}/chat`,
         init: {
           // The app's session cookie is the credential. The app's server adds the token.
           credentials: "same-origin",
-          // The app's server rejects actions without this header.
-          headers: { "X-Uniformen-Action": "1", "Content-Type": "application/json" },
+          // The app's server rejects requests without this header.
+          headers: { "X-Uniformen": "1", "Content-Type": "application/json" },
         },
       };
     }

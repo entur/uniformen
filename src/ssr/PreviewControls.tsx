@@ -24,7 +24,7 @@ export function previewUrl(
   if (query.colorMode === "dark") params.set("colorMode", "dark");
   if (query.loginUrl) params.set("loginUrl", query.loginUrl);
   if (query.logoutUrl) params.set("logoutUrl", query.logoutUrl);
-  if (query.actionsUrl) params.set("actionsUrl", query.actionsUrl);
+  if (query.proxyUrl) params.set("proxyUrl", query.proxyUrl);
   if (query.hideNotifications === "true") params.set("hideNotifications", "true");
   params.set("locale", query.locale);
   for (const locale of query.availableLocales ?? []) params.append("availableLocales", locale);
@@ -86,7 +86,7 @@ export function previewCode(
   if (query.sidebar === "true") params.push("sidebar: true");
   if (query.loginUrl) params.push(`loginUrl: ${JSON.stringify(query.loginUrl)}`);
   if (query.logoutUrl) params.push(`logoutUrl: ${JSON.stringify(query.logoutUrl)}`);
-  if (query.actionsUrl) params.push(`actionsUrl: ${JSON.stringify(query.actionsUrl)}`);
+  if (query.proxyUrl) params.push(`proxyUrl: ${JSON.stringify(query.proxyUrl)}`);
   if (query.contrast === "true") params.push("contrast: true");
   if (query.simple === "true") params.push("simple: true");
   if (query.aiAgent === "true") params.push("aiAgent: true");
@@ -246,7 +246,7 @@ function LinkField({
   defaultPath,
 }: {
   label: string;
-  name: "loginUrl" | "logoutUrl" | "actionsUrl";
+  name: "loginUrl" | "logoutUrl" | "proxyUrl";
   value?: string;
   defaultPath: string;
 }) {
@@ -325,8 +325,8 @@ function Section({
  * It is a plain GET form that submits to the page itself. The page script submits it
  * on every change. Some controls do not match one parameter. "Hvem ser på?" sets
  * `debugUser` and `debugEnturUser`, and "Varsler" sets `hideNotifications` and
- * `debugNotifications`. The "Logg inn", "Logg ut" and "Handlinger via appen" boxes
- * turn `loginUrl`, `logoutUrl` and `actionsUrl` on and off. These radio buttons and boxes have names the schema does
+ * `debugNotifications`. The "Logg inn", "Logg ut" and "Kall via appen" boxes
+ * turn `loginUrl`, `logoutUrl` and `proxyUrl` on and off. These radio buttons and boxes have names the schema does
  * not know, and the page script turns them into the right parameters on submit.
  *
  * The texts are always Norwegian. `locale` only sets the language of the header.
@@ -374,17 +374,17 @@ export function PreviewControls({
       defaultPath="/auth/logout"
     />
   );
-  // Actions only exist for a signed-in user, like the logout link.
-  const actionsField = !signedIn ? (
-    query.actionsUrl ? (
-      <input type="hidden" name="actionsUrl" value={query.actionsUrl} />
+  // The bar only calls the proxy for a signed-in user, like the logout link.
+  const proxyField = !signedIn ? (
+    query.proxyUrl ? (
+      <input type="hidden" name="proxyUrl" value={query.proxyUrl} />
     ) : null
   ) : (
     <LinkField
-      label="Handlinger via appen"
-      name="actionsUrl"
-      value={query.actionsUrl}
-      defaultPath="/uniformen/actions"
+      label="Kall via appen"
+      name="proxyUrl"
+      value={query.proxyUrl}
+      defaultPath="/uniformen/api"
     />
   );
 
@@ -432,7 +432,7 @@ export function PreviewControls({
               </p>
               {loginField}
               {logoutField}
-              {actionsField}
+              {proxyField}
             </Section>
           ) : (
             <Section id="viewer" title="Hvem ser på?">
@@ -487,7 +487,7 @@ export function PreviewControls({
               </fieldset>
               {loginField}
               {logoutField}
-              {actionsField}
+              {proxyField}
               <input
                 type="hidden"
                 name="debugEnturUser"

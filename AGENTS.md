@@ -41,7 +41,7 @@ directory.
 | `src/ssr/` | Server-side rendering of the bar, and the preview page |
 | `src/components/` | The bar's pieces, their browser-side handlers, and the application registry |
 | `src/auth/` | Auth0 JWT validation and user-info lookup |
-| `src/actions/` | The `/actions/` routes that the app's server forwards the bar's actions to |
+| `src/api/` | The `/api/` routes that the app's proxy forwards the bar's requests to |
 | `packages/uniformen/` | The published client package, versioned separately |
 | `skills/entur-uniformen/` | Agent skill shipped through the Entur plugin marketplace |
 

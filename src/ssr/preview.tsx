@@ -1109,9 +1109,9 @@ async function renderPreviewPage(query: PreviewQuery, error?: string): Promise<s
                 ${await renderComponentToString(
                   <TopNavigation
                     {...navProps}
-                    // The preview page has no app server to forward actions to, so
-                    // `actionsUrl` only goes into the code example.
-                    actionsUrl={undefined}
+                    // The preview page has no app server to forward requests to, so
+                    // `proxyUrl` only goes into the code example.
+                    proxyUrl={undefined}
                     user={user}
                     notifications={notifications}
                     isEnturUser={previewIsEnturUser(query)}

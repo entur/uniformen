@@ -22,8 +22,8 @@ declare global {
 /**
  * Marks a notification as read when the user clicks it.
  *
- * It sends the request to the app's `actionsUrl`, with the app's cookies. Without
- * `actionsUrl`, it sends the notification's token to uniformen's
+ * It sends the request to the app's `proxyUrl`, with the app's cookies. Without
+ * `proxyUrl`, it sends the notification's token to uniformen's
  * `/notifications-proxy`. When the markup has neither, the click is left alone.
  *
  * Before it sends anything, it dispatches a `uniformen:notification` event on
@@ -104,33 +104,33 @@ export default function notificationsHandler() {
 
   /**
    * Returns where to send the request that marks the notification `item` as read,
-   * and how. Returns `undefined` when the markup has neither an `actionsUrl` nor a
+   * and how. Returns `undefined` when the markup has neither a `proxyUrl` nor a
    * token.
    */
   function readRequest(item: Element, id: string): { url: string; init: RequestInit } | undefined {
-    const actionsUrl = item
-      .closest("[data-uniformen-actions-url]")
-      ?.getAttribute("data-uniformen-actions-url");
-    if (actionsUrl) {
+    const proxyUrl = item
+      .closest("[data-uniformen-proxy-url]")
+      ?.getAttribute("data-uniformen-proxy-url");
+    if (proxyUrl) {
       return {
-        url: `${actionsUrl.replace(/\/+$/, "")}/notifications/${encodeURIComponent(id)}/read`,
+        url: `${proxyUrl.replace(/\/+$/, "")}/notifications/${encodeURIComponent(id)}/read`,
         init: {
           // The app's session cookie is the credential. The app's server adds the token.
           credentials: "same-origin",
-          // The app's server rejects actions without this header. A plain form on
+          // The app's server rejects requests without this header. A plain form on
           // another site cannot send it.
-          headers: { "X-Uniformen-Action": "1" },
+          headers: { "X-Uniformen": "1" },
         },
       };
     }
 
     const token = item.getAttribute("data-uniformen-notification-token");
-    const proxyUrl = item
+    const notificationsUrl = item
       .closest("[data-uniformen-notifications-url]")
       ?.getAttribute("data-uniformen-notifications-url");
-    if (!token || !proxyUrl) return undefined;
+    if (!token || !notificationsUrl) return undefined;
     return {
-      url: proxyUrl,
+      url: notificationsUrl,
       // The token is the only credential. Cookies for the page must not be sent.
       init: { credentials: "omit", headers: { Authorization: `Bearer ${token}` } },
     };
