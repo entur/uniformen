@@ -119,6 +119,12 @@ to when a `token` is passed. If you leave it out, no logout row is shown. It mus
 a path on your own origin. An absolute URL, `//host` or `javascript:` makes the
 service answer `400`, and the call returns `null`.
 
+`params.proxyUrl` (`string`) is the path in your app where the top bar sends its
+requests, such as marking a notification as read or asking the chat a question. Mount
+the proxy on the same path. See [Proxy](#proxy). If you leave it out, the browser
+calls Uniformen directly. It must be a path on your own origin. An absolute URL,
+`//host` or `javascript:` makes the service answer `400`, and the call returns `null`.
+
 `params.locale` (BCP 47: `"nb-NO" | "nn-NO" | "en-GB"`, default `"nb-NO"`) is the
 language of the header. App names and environment labels are not
 translated. The tag must match exactly. For example, `"nb"` makes the service answer
@@ -235,6 +241,110 @@ package sends it in an `X-Uniformen-Consumer` header. The service uses it only t
 see which apps call it, and it does not change the layout. Unlike `params.app`, it
 does not show your app's name in the bar, so set it also on pages that leave out
 `params.app`.
+
+## Proxy
+
+Some things in the top bar make a request when the user uses them: a click on a
+notification marks it as read, and the chat sends the user's question. Send these
+requests through a proxy in your own server. The browser then calls your app's origin
+with your session cookie, and the proxy adds the user's access token. The token never
+reaches the browser, and your `connect-src` does not need Uniformen.
+
+1. Mount the proxy on `/uniformen/api/*` in your server, for every method.
+2. Pass `params.proxyUrl: "/uniformen/api"` when you fetch the layout.
+
+The proxy sends every request under the path to the Uniformen of `environment`, with
+the user's token. It forwards `GET`, `POST`, `PUT`, `PATCH` and `DELETE` unchanged,
+and has no list of routes. A new route in the top bar therefore needs no change in
+your app and no new version of this package, as long as you mount the proxy on all
+five methods. The proxy does not send your app's cookies or other headers. It
+requires the header `X-Uniformen: 1`, rejects a request whose `Sec-Fetch-Site` is not
+`same-origin`, and never answers a CORS preflight. It answers `401` itself when
+`getAccessToken` returns no token.
+
+Create the proxy once. It takes a Fetch `Request` and returns a `Response`.
+`getAccessToken` reads the token from wherever your app keeps the session:
+
+```ts
+import { createUniformenProxy } from "@entur/uniformen/proxy";
+
+// Next.js App Router: app/uniformen/api/[...path]/route.ts
+const proxy = createUniformenProxy({
+  environment: "dev",
+  getAccessToken: async () => (await auth())?.accessToken,
+});
+export const { GET, POST, PUT, PATCH, DELETE } = proxy.routes;
+
+// TanStack Start: src/routes/uniformen/api/$.ts
+const proxy = createUniformenProxy({
+  environment: "dev",
+  getAccessToken: async () => (await getSession()).accessToken,
+});
+const handle = ({ request }: { request: Request }) => proxy(request);
+export const Route = createFileRoute("/uniformen/api/$")({
+  server: {
+    handlers: { GET: handle, POST: handle, PUT: handle, PATCH: handle, DELETE: handle },
+  },
+});
+
+// Hono: the second argument to the proxy reaches getAccessToken.
+const proxy = createUniformenProxy<Context>({
+  environment: "dev",
+  getAccessToken: (_request, c) => c.get("session")?.accessToken,
+});
+app.all("/uniformen/api/*", (c) => proxy(c.req.raw, c));
+```
+
+For Express, use the adapter. It needs no extra dependency:
+
+```ts
+import type { Request } from "express";
+import { uniformenProxyExpress } from "@entur/uniformen/express";
+
+// Mount it before express.json() and other body parsers.
+app.all(
+  "/uniformen/api/*splat",
+  uniformenProxyExpress({
+    getAccessToken: (req: Request) => req.session.accessToken,
+    environment: "dev",
+  }),
+);
+app.use(express.json());
+```
+
+If you mount the proxy on another path, pass the same path as `basePath` to the
+proxy and as `params.proxyUrl`.
+
+Check these when you add the proxy:
+
+- Mount it on all five methods, also the ones the top bar does not use today.
+- In Express, mount the adapter before `express.json()` and other body parsers. A
+  parser that runs first leaves no body to send, and the adapter passes an error to
+  `next`.
+- In Next.js, make sure the matcher in `middleware.ts` does not send
+  `/uniformen/api/*` to the login page. The proxy answers `401` itself.
+- A proxy in front of your app must not buffer or cache the answers. The proxy sets
+  `Cache-Control: no-store`.
+
+When the user clicks a notification, the top bar dispatches `uniformen:notification`
+on `window` before it sends anything. On a plain left click, call `preventDefault()`
+to navigate yourself, for example with your router. The link is then not followed,
+but the top bar still marks the notification as read. Call it before your first
+`await`. `event.detail.href` is an absolute URL, often in another app, so only stop
+the click when the link is on your own origin:
+
+```ts
+window.addEventListener("uniformen:notification", (event) => {
+  if (!event.cancelable) return;
+  const url = new URL(event.detail.href);
+  if (url.origin !== location.origin) return;
+  event.preventDefault();
+  router.navigate(url.pathname + url.search + url.hash);
+});
+```
+
+The event cannot be cancelled when the click opens a new tab, for example a
+ctrl-click or a middle click.
 
 ## Sidebar
 
@@ -495,10 +605,13 @@ packages/uniformen/
 │   ├── index.test.ts          # Tests for fetchUniformenLayout
 │   ├── locale.test.ts         # Tests for the locale helpers
 │   ├── reactAdapter.tsx       # React adapter: fetchUniformenComponents
+│   ├── proxy.ts               # Proxy for the top bar: createUniformenProxy
+│   ├── express.ts             # Express adapter for the proxy
 │   ├── version.ts             # Package version, updated by release-please
 │   └── lib/
 │       ├── fetchUniformenLayout.ts  # Fetches layout from the Uniformen SSR endpoint
 │       ├── locale.ts                # Locale cookie and resolveLocale
+│       ├── environments.ts          # Uniformen's URL in each environment
 │       └── layoutCache.ts           # In-memory cache of fetched layouts
 ├── dist/                      # Compiled output (generated by bun run build)
 ├── tsconfig.json              # TypeScript config for type checking and local dev
