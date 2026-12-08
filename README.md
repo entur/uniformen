@@ -100,10 +100,15 @@ proxy, for example in Kotlin, follow these rules:
   `Sec-Fetch-Site` is set to anything other than `same-origin`. The session cookie is
   the credential, so these checks protect against CSRF. Never answer a CORS
   preflight.
-- Forward only paths made of `/` and the characters `A-Z`, `a-z`, `0-9`, `_` and `-`.
+- Forward only paths that match `^(\/[A-Za-z0-9_-]+)+$` after the proxy's own base
+  path. Every segment must have at least one character, so `//` is rejected.
+- Reject a body larger than 8 KiB with `413`, before the access token is sent.
 - Send only the path, the body, `Content-Type`, `If-None-Match` and the access token
   to uniformen. Do not send the app's cookies.
 - Answer `401` when the session has expired. Do not redirect to a login page.
+- Pass on only these headers from uniformen's answer: `Content-Type`, `ETag`,
+  `Last-Modified`, `Retry-After` and `WWW-Authenticate`. Never pass on `Set-Cookie`
+  or CORS headers, because the answer comes from the app's own origin.
 - Do not follow redirects from uniformen, and set `Cache-Control: no-store` on the
   answer.
 
