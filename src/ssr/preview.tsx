@@ -2,7 +2,6 @@ import { createRoute, type OpenAPIHono, z } from "@hono/zod-openapi";
 import { type ChatAccessToken, chatProxyConfig, issueChatToken } from "../chat/chatProxy";
 import { environment as runningEnvironment, type Environment } from "../config";
 import type { UserMenuUser } from "../components/UserMenu";
-import { Footer } from "./Footer";
 import { PreviewControls, previewViewer } from "./PreviewControls";
 import { PreviewSidebar } from "./PreviewSidebar";
 import { renderComponentToString } from "./renderComponentToString";
@@ -981,6 +980,7 @@ function dummyNotifications(): Notifications {
   const nonNullNotifications = notificationsDummyData.filter((item) => item.messages[0]);
 
   const notifications = nonNullNotifications.slice(0, 5).map((item) => ({
+    id: String(item.id),
     referenceId: item.referenceId,
     date: item.created,
     message: item.messages[0]!.body,
@@ -1060,7 +1060,7 @@ export function previewRoutes(server: OpenAPIHono): void {
     },
     responses: {
       200: {
-        description: "Preview HTML for header and footer.",
+        description: "Preview HTML for the header.",
       },
     },
   });
@@ -1133,6 +1133,9 @@ async function renderPreviewPage(
                 ${await renderComponentToString(
                   <TopNavigation
                     {...navProps}
+                    // The preview page has no app server to forward requests to, so
+                    // `proxyUrl` only goes into the code example.
+                    proxyUrl={undefined}
                     user={user}
                     notifications={notifications}
                     isEnturUser={previewIsEnturUser(query)}
@@ -1143,7 +1146,6 @@ async function renderPreviewPage(
                     ${sidebar}
                     <div class="preview-content">${await renderComponentToString(<PreviewControls query={query} error={error} />)}</div>
                 </main>
-                ${await renderComponentToString(<Footer contrast={navProps.contrast} />)}
                 ${renderUniformenScripts()}
                 <script>${PREVIEW_SCRIPT}</script>
             </body>

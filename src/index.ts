@@ -1,6 +1,7 @@
 import { OpenAPIHono } from "@hono/zod-openapi";
 import { serveStatic } from "hono/bun";
 import { HTTPException } from "hono/http-exception";
+import { apiRoutes } from "./api/apiRoutes";
 import { chatProxyConfig, chatProxyRoutes } from "./chat/chatProxy";
 import { environment } from "./config";
 import { beginShutdown, isReady } from "./lifecycle";
@@ -90,6 +91,7 @@ uniformenSsrRoutes(app);
 previewRoutes(app);
 chatProxyRoutes(app, chatProxyConfig, environment);
 notificationsProxyRoute(app);
+apiRoutes(app, chatProxyConfig);
 
 app.doc("/doc", {
   openapi: "3.0.0",

@@ -245,8 +245,11 @@ function install({
   button: withButton = true,
   drawer: withDrawer = true,
   chat = true,
+  proxyUrl,
   respond = () => Response.json({ reply: "Svar", sessionId: "s-1" }),
 }: {
+  /** The `data-uniformen-proxy-url` on the header around the drawer. */
+  proxyUrl?: string;
   pathname?: string;
   button?: boolean;
   drawer?: boolean;
@@ -311,6 +314,8 @@ function install({
     ],
   );
   drawer.hidden = true;
+  // Only the drawer's `closest` looks at the header.
+  if (proxyUrl) new FakeElement({ "data-uniformen-proxy-url": proxyUrl }).append(drawer);
 
   const doc = new FakeDocument(withButton ? button : null, withDrawer ? drawer : null);
   for (const element of [button, textarea]) {
@@ -527,6 +532,22 @@ describe("aiAgentHandlers", () => {
     ]);
   });
 
+  test("with proxyUrl, sends the question to the app with the app's cookies and no token", async () => {
+    const page = install({ proxyUrl: "/uniformen/api", chat: false });
+    page.type("Hei");
+    page.send.click();
+    await replied();
+    const [call] = page.calls;
+    expect(call?.url).toBe("/uniformen/api/chat");
+    expect(call?.init.credentials).toBe("same-origin");
+    expect(call?.init.redirect).toBe("manual");
+    expect(call?.init.headers).toEqual({
+      "X-Uniformen": "1",
+      "Content-Type": "application/json",
+    });
+    expect(page.messages()).toEqual(["Hei!", "Hei", "Svar"]);
+  });
+
   test("sends homepage on the root path", async () => {
     const page = install({ pathname: "/" });
     page.type("Hei");
@@ -585,6 +606,17 @@ describe("aiAgentHandlers", () => {
 
   test("shows the refresh text when the token has expired", async () => {
     const page = install({ respond: () => new Response(null, { status: 401 }) });
+    page.type("Hei");
+    page.send.click();
+    await replied();
+    expect(page.messages()).toEqual(["Hei!", "Hei", "Last inn på nytt"]);
+  });
+
+  test("shows the refresh text when the app redirects to a login page", async () => {
+    // A redirect that is not followed has status 0 and the type "opaqueredirect".
+    // `new Response` cannot make one, so the test uses an object with those fields.
+    const redirect = { status: 0, ok: false, type: "opaqueredirect" } as Response;
+    const page = install({ respond: () => redirect });
     page.type("Hei");
     page.send.click();
     await replied();

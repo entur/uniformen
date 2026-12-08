@@ -15,7 +15,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: jdx/mise-action@236a21c3b91f5db6d4e174b348674a0f0caac06d # v5.2.9
+      - uses: jdx/mise-action@3277a0f272901982804abc53abd93520db809be4 # v5.4.0
         with:
           # Dependabot does not update this version. Bump it by hand.
           version: 2026.9.18
@@ -40,7 +40,7 @@ jobs:
   docker-scan:
     name: Docker Scan
     needs: [docker-build]
-    uses: entur/gha-security/.github/workflows/docker-scan.yml@0962fb4f3f9004eeaea88582db8639e140ec6fda # v2.17.1
+    uses: entur/gha-security/.github/workflows/docker-scan.yml@7394713c33c9be7a83918d04ac95544891301557 # v2.18.0
     with:
       image_artifact: ${{ needs.docker-build.outputs.image_artifact }}
     secrets:
@@ -48,6 +48,7 @@ jobs:
 
   docker-push:
     needs: [docker-build, build]
+    if: ${{ github.ref == 'refs/heads/main' }}
     uses: entur/gha-docker/.github/workflows/push.yml@a1d476b895a271d0fe8557f1b763529b64fb0554 # v1.14.0
 
   post-to-slack:
@@ -69,7 +70,7 @@ jobs:
 
   helm-deploy-dev:
     needs: [docker-push]
-    uses: entur/gha-helm/.github/workflows/deploy.yml@080c3d42794f3be06b42e3a81ff23a3a0e3b0235 # v2.1.0
+    uses: entur/gha-helm/.github/workflows/deploy.yml@e3fd53158f88c53958b6e56eae9bc880e865c973 # v2.1.1
     with:
       environment: dev
       namespace: uniformen
@@ -77,7 +78,7 @@ jobs:
 
   helm-deploy-tst:
     needs: [docker-push]
-    uses: entur/gha-helm/.github/workflows/deploy.yml@080c3d42794f3be06b42e3a81ff23a3a0e3b0235 # v2.1.0
+    uses: entur/gha-helm/.github/workflows/deploy.yml@e3fd53158f88c53958b6e56eae9bc880e865c973 # v2.1.1
     with:
       environment: tst
       namespace: uniformen
@@ -95,7 +96,7 @@ jobs:
 
   helm-deploy-prd:
     needs: [approval-step, docker-push]
-    uses: entur/gha-helm/.github/workflows/deploy.yml@080c3d42794f3be06b42e3a81ff23a3a0e3b0235 # v2.1.0
+    uses: entur/gha-helm/.github/workflows/deploy.yml@e3fd53158f88c53958b6e56eae9bc880e865c973 # v2.1.1
     with:
       environment: prd
       namespace: uniformen

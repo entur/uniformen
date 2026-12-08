@@ -87,7 +87,6 @@ describe("fetchUniformenLayout", () => {
       headAssets:
         '<link rel="stylesheet" href="/app.css"><link rel="preload" href="/font.woff2" as="font">',
       headerHtml: "",
-      footerHtml: "",
       scripts: "",
     });
     const layout = await fetchUniformenLayout();
@@ -100,7 +99,6 @@ describe("fetchUniformenLayout", () => {
     mockFetch({
       headAssets: "",
       headerHtml: "",
-      footerHtml: "",
       scripts: "<script>init()</script><script>setup()</script>",
     });
     const layout = await fetchUniformenLayout();
@@ -111,7 +109,6 @@ describe("fetchUniformenLayout", () => {
     mockFetch({
       headAssets: "",
       headerHtml: "",
-      footerHtml: "",
       scripts: "",
       csp: { "style-src": ["sha256-abc"], "script-src": ["sha256-def"] },
     });
@@ -122,27 +119,25 @@ describe("fetchUniformenLayout", () => {
     });
   });
 
-  it("passes through headerHtml and footerHtml verbatim", async () => {
+  it("passes through headerHtml verbatim", async () => {
     mockFetch({
       headAssets: "",
       headerHtml: "<header>nav</header>",
-      footerHtml: "<footer>foot</footer>",
       scripts: "",
     });
     const layout = await fetchUniformenLayout();
     expect(layout?.headerHtml).toBe("<header>nav</header>");
-    expect(layout?.footerHtml).toBe("<footer>foot</footer>");
   });
 
   it("handles empty headAssets and scripts gracefully", async () => {
-    mockFetch({ headerHtml: "", footerHtml: "", headAssets: "", scripts: "" });
+    mockFetch({ headerHtml: "", headAssets: "", scripts: "" });
     const layout = await fetchUniformenLayout();
     expect(layout?.headAssets).toBe("");
     expect(layout?.scripts).toBe("");
   });
 
   it("forwards a token as a Bearer Authorization header", async () => {
-    mockFetch({ headerHtml: "", footerHtml: "", headAssets: "", scripts: "" });
+    mockFetch({ headerHtml: "", headAssets: "", scripts: "" });
     await fetchUniformenLayout({ token: "abc.def.ghi" });
     expect(globalThis.fetch).toHaveBeenCalledWith(expect.any(String), {
       headers: { ...CLIENT_HEADER, Authorization: "Bearer abc.def.ghi" },
@@ -151,7 +146,7 @@ describe("fetchUniformenLayout", () => {
   });
 
   it("sends no Authorization header when no token is given", async () => {
-    mockFetch({ headerHtml: "", footerHtml: "", headAssets: "", scripts: "" });
+    mockFetch({ headerHtml: "", headAssets: "", scripts: "" });
     await fetchUniformenLayout();
     expect(globalThis.fetch).toHaveBeenCalledWith(expect.any(String), {
       headers: CLIENT_HEADER,
@@ -160,7 +155,7 @@ describe("fetchUniformenLayout", () => {
   });
 
   it("sends consumerApp in the X-Uniformen-Consumer header", async () => {
-    mockFetch({ headerHtml: "", footerHtml: "", headAssets: "", scripts: "" });
+    mockFetch({ headerHtml: "", headAssets: "", scripts: "" });
     await fetchUniformenLayout({ consumerApp: "partner" });
     expect(globalThis.fetch).toHaveBeenCalledWith("https://uniformen.entur.no/ssr", {
       headers: { ...CLIENT_HEADER, "X-Uniformen-Consumer": "partner" },
@@ -169,7 +164,7 @@ describe("fetchUniformenLayout", () => {
   });
 
   it("defaults to production URL", async () => {
-    mockFetch({ headerHtml: "", footerHtml: "", headAssets: "", scripts: "" });
+    mockFetch({ headerHtml: "", headAssets: "", scripts: "" });
     await fetchUniformenLayout();
     expect(globalThis.fetch).toHaveBeenCalledWith(
       "https://uniformen.entur.no/ssr",
@@ -178,13 +173,13 @@ describe("fetchUniformenLayout", () => {
   });
 
   it("uses local URL for local environment", async () => {
-    mockFetch({ headerHtml: "", footerHtml: "", headAssets: "", scripts: "" });
+    mockFetch({ headerHtml: "", headAssets: "", scripts: "" });
     await fetchUniformenLayout({ environment: "local" });
     expect(globalThis.fetch).toHaveBeenCalledWith("http://localhost:4123/ssr", expect.anything());
   });
 
   it("uses dev URL for dev environment", async () => {
-    mockFetch({ headerHtml: "", footerHtml: "", headAssets: "", scripts: "" });
+    mockFetch({ headerHtml: "", headAssets: "", scripts: "" });
     await fetchUniformenLayout({ environment: "dev" });
     expect(globalThis.fetch).toHaveBeenCalledWith(
       "https://uniformen.dev.entur.no/ssr",
@@ -193,7 +188,7 @@ describe("fetchUniformenLayout", () => {
   });
 
   it("uses staging URL for staging environment", async () => {
-    mockFetch({ headerHtml: "", footerHtml: "", headAssets: "", scripts: "" });
+    mockFetch({ headerHtml: "", headAssets: "", scripts: "" });
     await fetchUniformenLayout({ environment: "staging" });
     expect(globalThis.fetch).toHaveBeenCalledWith(
       "https://uniformen.staging.entur.no/ssr",
@@ -202,7 +197,7 @@ describe("fetchUniformenLayout", () => {
   });
 
   describe("params", () => {
-    const emptyLayout = { headerHtml: "", footerHtml: "", headAssets: "", scripts: "" };
+    const emptyLayout = { headerHtml: "", headAssets: "", scripts: "" };
 
     it("appends params as a query string", async () => {
       mockFetch(emptyLayout);
@@ -389,7 +384,7 @@ describe("fetchUniformenLayout", () => {
     });
 
     it("passes a signal that is not yet aborted for a service that answers", async () => {
-      const fetchSpy = mockFetch({ headerHtml: "", footerHtml: "", headAssets: "", scripts: "" });
+      const fetchSpy = mockFetch({ headerHtml: "", headAssets: "", scripts: "" });
 
       expect(await fetchUniformenLayout()).not.toBeNull();
       const init = fetchSpy.mock.calls[0]?.[1] as RequestInit;
@@ -405,7 +400,7 @@ describe("client version", () => {
 });
 
 describe("retry", () => {
-  const layout = { headerHtml: "<header>ok</header>", footerHtml: "", headAssets: "", scripts: "" };
+  const layout = { headerHtml: "<header>ok</header>", headAssets: "", scripts: "" };
 
   it("tries once more after a network error", async () => {
     suppressConsoleError();
@@ -464,7 +459,14 @@ describe("retry", () => {
     suppressConsoleError();
     let cancelled = 0;
     const failedResponse = () =>
-      new Response(new ReadableStream({ cancel: () => void cancelled++ }), { status: 503 });
+      new Response(
+        new ReadableStream({
+          cancel: () => {
+            cancelled++;
+          },
+        }),
+        { status: 503 },
+      );
     jest.spyOn(globalThis, "fetch").mockImplementation(respondWith(failedResponse));
 
     await fetchUniformenLayout();
@@ -510,7 +512,7 @@ describe("retry", () => {
 describe("invalid input", () => {
   it("returns null for a timeoutMs the runtime rejects, without an unhandled rejection", async () => {
     suppressConsoleError();
-    mockFetch({ headerHtml: "", footerHtml: "", headAssets: "", scripts: "" });
+    mockFetch({ headerHtml: "", headAssets: "", scripts: "" });
     const unhandled: unknown[] = [];
     const onUnhandled = (reason: unknown) => unhandled.push(reason);
     process.on("unhandledRejection", onUnhandled);
@@ -532,11 +534,10 @@ describe("invalid input", () => {
   });
 
   it("uses an empty value for a field with the wrong type", async () => {
-    mockFetch({ headerHtml: 42, footerHtml: null, headAssets: "<style></style>", csp: null });
+    mockFetch({ headerHtml: 42, scripts: null, headAssets: "<style></style>", csp: null });
 
     expect(await fetchUniformenLayout()).toEqual({
       headerHtml: "",
-      footerHtml: "",
       headAssets: "<style></style>",
       scripts: "",
       csp: {},
@@ -553,7 +554,6 @@ describe("invalid input", () => {
 describe("cache", () => {
   const layout = {
     headerHtml: "<header>first</header>",
-    footerHtml: "",
     headAssets: "",
     scripts: "",
   };

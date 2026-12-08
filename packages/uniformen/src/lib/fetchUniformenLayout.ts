@@ -116,7 +116,6 @@ function parseLayout(body: unknown): UniformenLayout | null {
   }
   return {
     headerHtml: text(fields["headerHtml"]),
-    footerHtml: text(fields["footerHtml"]),
     headAssets: text(fields["headAssets"]),
     scripts: text(fields["scripts"]),
     csp,
@@ -187,7 +186,7 @@ export type FetchUniformenLayoutProps = {
 };
 
 /**
- * Fetches the header, footer, head assets, scripts and CSP sources from Uniformen.
+ * Fetches the header, head assets, scripts and CSP sources from Uniformen.
  *
  * An anonymous layout is cached in memory for as long as the service's
  * `Cache-Control` header allows. A signed-in layout is always fetched. If the fetch

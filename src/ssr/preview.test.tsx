@@ -717,8 +717,24 @@ describe("preview page code example", () => {
   test("the React example imports the adapter", () => {
     const code = previewCode({ locale: "nb-NO" }, "react", "staging");
     expect(code).toContain('import { fetchUniformenComponents } from "@entur/uniformen/react";');
-    expect(code).toContain("const { HeadAssets, Header, Footer, Scripts, csp } = await");
+    expect(code).toContain("const { HeadAssets, Header, Scripts, csp } = await");
     expect(code).toContain('environment: "staging"');
+  });
+
+  test("proxyUrl reaches the snippet", () => {
+    const code = previewCode({ locale: "nb-NO", proxyUrl: "/uniformen/api" }, "layout", "dev");
+    expect(code).toContain('proxyUrl: "/uniformen/api",');
+    expect(previewCode({ locale: "nb-NO" }, "layout", "dev")).not.toContain("proxyUrl");
+  });
+
+  test("proxyUrl has a box for a signed-in viewer, and is kept for an anonymous one", async () => {
+    const signedIn = (await preview("?debugUser=Navn")).html;
+    expect(signedIn).toContain('name="proxyUrlOn" value="true" data-preview-link="proxyUrl"');
+
+    const anonymous = (await preview("?proxyUrl=/uniformen/api")).html;
+    expect(anonymous).toContain('<input type="hidden" name="proxyUrl" value="/uniformen/api"/>');
+    // The page has no app server to forward to, so the bar keeps the direct routes.
+    expect(anonymous).not.toContain('data-uniformen-proxy-url="');
   });
 
   test("hideNotifications reaches the snippet, so it renders the bar on the page", () => {

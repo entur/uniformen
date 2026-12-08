@@ -5,10 +5,15 @@ export type Locale = (typeof LOCALES)[number];
 
 export type Notifications = {
   items: {
+    /** The notification center's id. The browser sends it to `/api/`. */
+    id: string;
     referenceId: string | null;
     date: string;
     message: string;
-    /** Lets the browser delete this notification. The preview page leaves it out. */
+    /**
+     * Lets the browser delete this notification through `/notifications-proxy`. It is
+     * left out when the app sends `proxyUrl`, and on the preview page.
+     */
     markAsReadToken?: string;
   }[];
   totalCount: number;

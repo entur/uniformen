@@ -24,6 +24,7 @@ export function previewUrl(
   if (query.colorMode === "dark") params.set("colorMode", "dark");
   if (query.loginUrl) params.set("loginUrl", query.loginUrl);
   if (query.logoutUrl) params.set("logoutUrl", query.logoutUrl);
+  if (query.proxyUrl) params.set("proxyUrl", query.proxyUrl);
   if (query.hideNotifications === "true") params.set("hideNotifications", "true");
   if (query.cookieBanner === "true") params.set("cookieBanner", "true");
   if (query.themeSwitcher === "true") params.set("themeSwitcher", "true");
@@ -52,7 +53,7 @@ const CODE_EXAMPLES = {
   react: {
     label: "React",
     module: "@entur/uniformen/react",
-    result: "const { HeadAssets, Header, Footer, Scripts, csp }",
+    result: "const { HeadAssets, Header, Scripts, csp }",
     fetch: "fetchUniformenComponents",
   },
 } as const;
@@ -87,6 +88,7 @@ export function previewCode(
   if (query.sidebar === "true") params.push("sidebar: true");
   if (query.loginUrl) params.push(`loginUrl: ${JSON.stringify(query.loginUrl)}`);
   if (query.logoutUrl) params.push(`logoutUrl: ${JSON.stringify(query.logoutUrl)}`);
+  if (query.proxyUrl) params.push(`proxyUrl: ${JSON.stringify(query.proxyUrl)}`);
   if (query.contrast === "true") params.push("contrast: true");
   if (query.simple === "true") params.push("simple: true");
   if (query.aiAgent === "true") params.push("aiAgent: true");
@@ -248,7 +250,7 @@ function LinkField({
   defaultPath,
 }: {
   label: string;
-  name: "loginUrl" | "logoutUrl";
+  name: "loginUrl" | "logoutUrl" | "proxyUrl";
   value?: string;
   defaultPath: string;
 }) {
@@ -327,12 +329,11 @@ function Section({
  * It is a plain GET form that submits to the page itself. The page script submits it
  * on every change. Some controls do not match one parameter. "Hvem ser på?" sets
  * `debugUser` and `debugEnturUser`, and "Varsler" sets `hideNotifications` and
- * `debugNotifications`. The "Logg inn" and "Logg ut" boxes turn `loginUrl` and
- * `logoutUrl` on and off. These radio buttons and boxes have names the schema does
+ * `debugNotifications`. The "Logg inn", "Logg ut" and "Kall via appen" boxes
+ * turn `loginUrl`, `logoutUrl` and `proxyUrl` on and off. These radio buttons and boxes have names the schema does
  * not know, and the page script turns them into the right parameters on submit.
  *
- * The texts are always Norwegian. `locale` only sets the language of the header and
- * footer.
+ * The texts are always Norwegian. `locale` only sets the language of the header.
  */
 export function PreviewControls({
   query,
@@ -375,6 +376,19 @@ export function PreviewControls({
       name="logoutUrl"
       value={query.logoutUrl}
       defaultPath="/auth/logout"
+    />
+  );
+  // The bar only calls the proxy for a signed-in user, like the logout link.
+  const proxyField = !signedIn ? (
+    query.proxyUrl ? (
+      <input type="hidden" name="proxyUrl" value={query.proxyUrl} />
+    ) : null
+  ) : (
+    <LinkField
+      label="Kall via appen"
+      name="proxyUrl"
+      value={query.proxyUrl}
+      defaultPath="/uniformen/api"
     />
   );
 
@@ -422,6 +436,7 @@ export function PreviewControls({
               </p>
               {loginField}
               {logoutField}
+              {proxyField}
             </Section>
           ) : (
             <Section id="viewer" title="Hvem ser på?">
@@ -476,6 +491,7 @@ export function PreviewControls({
               </fieldset>
               {loginField}
               {logoutField}
+              {proxyField}
               <input
                 type="hidden"
                 name="debugEnturUser"

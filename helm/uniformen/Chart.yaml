@@ -2,12 +2,11 @@ apiVersion: v2
 name: uniformen
 version: "1.0.0"
 appVersion: "1"
-description: Frontend for header and footer
+description: Frontend for the header
 keywords:
   - entur
   - uniformen
   - header
-  - footer
 home: http://{{ .Release.Name }}{{ .Values.domain }}/
 sources:
   - https://github.com/entur/uniformen

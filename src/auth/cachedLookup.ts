@@ -58,6 +58,11 @@ export class CachedLookup<T> {
     return lookup;
   }
 
+  /** Removes the cached value for `key`, so the next `get` calls the loader again. */
+  delete(key: string): void {
+    this.cache.delete(key);
+  }
+
   private store(key: string, value: T | null): void {
     // `Map` iterates in insertion order, so dropping the first key is FIFO.
     if (this.cache.size >= this.maxEntries && !this.cache.has(key)) {

@@ -1,6 +1,7 @@
 # uniformen
 
-Header og footer for Entur
+Header for Entur. Apps that need a footer use the
+[Footer from the design system](https://linje.entur.no/komponenter/navigasjon/footer/beta).
 
 Changes to what the service renders are listed in [CHANGELOG.md](./CHANGELOG.md).
 Changes to the client library's API are listed in
@@ -40,8 +41,8 @@ Then open http://localhost:4123.
 
 ## Preview
 
-The root path renders the header and footer on a page, so you can look at them in
-the browser. It takes the same query parameters as `/ssr`, plus a few parameters for
+The root path renders the header on a page, so you can look at it in the
+browser. It takes the same query parameters as `/ssr`, plus a few parameters for
 testing. Those have a `debug` prefix.
 
 The page has a form with a control for every parameter below. The controls are
@@ -60,14 +61,15 @@ parameters and parameters set to their default value.
 | `aiAgent`            | `true`, `false`                                                                              | `true` renders the AI agent button and its chat drawer, but only for a signed-in user who has the `ai-agent` feature flag on in PostHog. If PostHog is slow or fails, the bar is rendered without them. The preview page shows them without checking the flag. Default `false`. Any other value returns `400`.                                                                                                                        |
 | `debugEnturUser`     | `true`, `false`                                                                              | `true` renders the bar as for an Entur user, which shows the environment badge. It only works together with `debugUser`. Default `false`. Any other value returns `400`. Preview page only.                                                                                                                                                                                                                                           |
 | `sidebar`            | `true`, `false`                                                                              | `true` renders the button that collapses the app's side navigation. The preview page also shows a demo sidebar for the button to act on. Default `false`. Any other value returns `400`.                                                                                                                                                                                                                                              |
-| `simple`             | `true`, `false`                                                                              | `true` hides the app switcher, notifications, the sidebar button and "Mine tilganger". When `true`, `sidebar` is ignored. The footer does not change. Default `false`. Any other value returns `400`.                                                                                                                                                                                                                                 |
+| `simple`             | `true`, `false`                                                                              | `true` hides the app switcher, notifications, the sidebar button and "Mine tilganger". When `true`, `sidebar` is ignored. Default `false`. Any other value returns `400`.                                                                                                                                                                                                                                                             |
 | `hideNotifications`  | `true`, `false`                                                                              | `true` renders the bar without the notifications button, and the service does not look up the user's notifications. Use it in an app that shows its own notifications, so the page does not have two lists. With `simple=true` the button is hidden anyway. Default `false`. Any other value returns `400`.                                                                                                                           |
 | `cookieBanner`       | `true`, `false`                                                                              | `true` loads the Usercentrics cookie banner in `headAssets`, adds its sources to `csp` (`script-src`, `connect-src`, `img-src` and `frame-src`), and shows the cookie section in the settings dialog. The banner adds inline styles. If your `style-src` has no `'unsafe-inline'`, allow them with a nonce, see [Cookie banner](#cookie-banner). Default `false`.                                                                                                                              |
 | `themeSwitcher`      | `true`, `false`                                                                              | `true` shows the colour mode section in the settings dialog, and adds a script to `headAssets` that sets the saved colour mode before the first paint. Only send it if your app supports [dark mode](#dark-mode). Default `false`.                                                                                                                                                                                                                                                             |
-| `contrast`           | `true`, `false`                                                                              | `true` renders the bar, footer and its panels in the design system's contrast colours. Use it when the page behind the header is dark. In dark mode it has no effect, see [Dark mode](#dark-mode). Default `false`. Any other value returns `400`.                                                                                                                                                                                    |
+| `contrast`           | `true`, `false`                                                                              | `true` renders the bar and its panels in the design system's contrast colours. Use it when the page behind the header is dark. In dark mode it has no effect, see [Dark mode](#dark-mode). Default `false`. Any other value returns `400`.                                                                                                                                                                                            |
 | `colorMode`          | `light`, `dark`                                                                              | `dark` sets `data-color-mode="dark"` on the preview page's `<html>`, which turns on [dark mode](#dark-mode). In an app, the app sets this attribute, so `/ssr` has no such parameter. Default `light`. Any other value returns `400`. Preview page only.                                                                                                                                                                              |
 | `loginUrl`           | a path on the app's own origin, e.g. `/auth/login`, at most 512 characters                   | The link target for "Logg inn" on the bar for users who are not signed in. If it is not set, there is no login link. An absolute URL, `//host` or `javascript:` returns `400`.                                                                                                                                                                                                                                                        |
 | `logoutUrl`          | a path on the app's own origin, e.g. `/auth/logout`, at most 512 characters                  | The link target for "Logg ut" in the signed-in user's menu. If it is not set, there is no logout link. An absolute URL, `//host` or `javascript:` returns `400`.                                                                                                                                                                                                                                                                      |
+| `proxyUrl`         | a path on the app's own origin, e.g. `/uniformen/api`, at most 512 characters            | Where the browser sends the bar's requests, such as marking a notification as read or asking the chat a question. The app's server forwards them to uniformen's `/api/` routes with the user's access token. If it is not set, the browser calls uniformen directly, with tokens that uniformen puts in the markup. When it is set, the `connect-src` in the response no longer lists uniformen. An absolute URL, `//host` or `javascript:` returns `400`. See [Proxy](#proxy). |
 | `locale`             | `nb-NO` (default), `nn-NO`, `en-GB`                                                          | The language of the header. The preview page also sets `<html lang>` to this value. Any other value returns `400`.                                                                                                                                                                                                                                                                                                                    |
 | `availableLocales`   | any of `nb-NO`, `nn-NO`, `en-GB`, repeated: `?availableLocales=nb-NO&availableLocales=en-GB` | The languages the app offers, in the order to list them in the language switcher. For a signed-in user the switcher is in the settings dialog. With `simple` it is a section in the user menu. For other users it is a separate button next to the login link. The list must include `locale`, which is shown as the selected language. If it is not set, there is no switcher. An unknown value, a repeated value, or a list without `locale` returns `400`. |
 | `debugUser`          | any text, 1–120 characters                                                                   | Renders the bar as signed in, with this name. If it is not set, the bar is rendered for a user who is not signed in. Text outside the length limits returns `400`. Preview page only.                                                                                                                                                                                                                                                 |
@@ -84,25 +86,66 @@ preview page also ignores them in production. Otherwise anyone could share a
 production link that shows a signed-in user without a session, or shows controls the
 viewer does not have access to.
 
+## Proxy
+
+With `proxyUrl`, the browser sends the bar's requests to the app's own server, with
+the app's session cookie. The app's server forwards them to uniformen's `/api/`
+routes with the user's access token. Use `createUniformenProxy` from
+[`@entur/uniformen/proxy`](./packages/uniformen) if you can. If you write your own
+proxy, for example in Kotlin, follow these rules:
+
+- Mount it on every method in the list below, also the ones no route uses today. A
+  new route in uniformen then works without a change in the app.
+- Accept only `GET`, `POST`, `PUT`, `PATCH` and `DELETE`, and forward the method
+  unchanged. Send a body only when the method is not `GET`.
+- Reject a request without the header `X-Uniformen: 1`, and a request whose
+  `Sec-Fetch-Site` is set to anything other than `same-origin`. The session cookie is
+  the credential, so these checks protect against CSRF. Never answer a CORS
+  preflight.
+- Forward only paths that match `^(\/[A-Za-z0-9_-]+)+$` after the proxy's own base
+  path. Every segment must have at least one character, so `//` is rejected.
+- Reject a body larger than 8 KiB with `413`, before the access token is sent. Every
+  route under `/api/` has the same limit, so your proxy does not need to know the
+  routes.
+- Send only the path, the body, `Content-Type`, `If-None-Match` and the access token
+  to uniformen. Do not send the app's cookies.
+- Answer `401` when the session has expired. Do not redirect to a login page.
+- Pass on only these headers from uniformen's answer: `Content-Type`, `ETag`,
+  `Last-Modified`, `Retry-After` and `WWW-Authenticate`. Never pass on `Set-Cookie`
+  or CORS headers, because the answer comes from the app's own origin.
+- Do not follow redirects from uniformen, and set `Cache-Control: no-store` on the
+  answer.
+
+| Route                                   | What it does                                                                                                                                                                                                                                                    |
+| --------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `POST /api/notifications/{id}/read` | Marks the notification as read and answers `204`. The notification center cannot mark notifications as read yet, so uniformen deletes the notification for now. The browser then shows it as read until the next page load. |
+| `POST /api/chat`                    | Sends the user's question to the chat. Only users who see the chat in the bar may use it.                                                                                                                                                                       |
+
+When the user clicks a notification, the bar dispatches a `uniformen:notification`
+event on `window` with `{ id, referenceId, href, action: "read" }`. On a plain left
+click, the app can call `preventDefault()` to navigate itself, for example with its
+router. The bar still marks the notification as read. Call `preventDefault()` before
+the first `await`.
+
 ## Request headers
 
 `/ssr` reads two headers for statistics. They do not change what is rendered.
 
-| Header                 | Values                                                                           | What it does                                                                                                                                                                                                             |
-| ---------------------- | -------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Header                 | Values                                                                           | What it does                                                                                                                                                                                                                                                                               |
+| ---------------------- | -------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `X-Uniformen-Consumer` | See [src/components/portalApplications.ts](src/components/portalApplications.ts) | The app that calls the service. It sets the `consumer_app` label on `http_server_requests_seconds`. A missing header is counted as `none`, and any other value as `other`. It is separate from the `app` query parameter, which sets the `rendered_app` label on `uniformen_ssr_requests`. |
-| `X-Uniformen-Client`   | `@entur/uniformen@<version>`, sent by the client package                         | The version of the client package. It sets the `client_version` label on `uniformen_ssr_requests`.                                                                                                                       |
+| `X-Uniformen-Client`   | `@entur/uniformen@<version>`, sent by the client package                         | The version of the client package. It sets the `client_version` label on `uniformen_ssr_requests`.                                                                                                                                                                                         |
 
 ## Dark mode
 
-The header, the footer and their panels follow the design system's dark mode. Your
+The header and its panels follow the design system's dark mode. Your
 app turns it on with the same attribute that the design system's components use:
 
 ```html
 <html data-color-mode="dark"></html>
 ```
 
-The attribute can also be on another element around the header and footer. There is
+The attribute can also be on another element around the header. There is
 no query parameter for it. The stylesheet contains both the light and the dark
 colours, so the `/ssr` response is the same in both modes. If your app lets the user
 pick "system", read `prefers-color-scheme` in your app and set the attribute to

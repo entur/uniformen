@@ -1,8 +1,8 @@
 # Uniformen
 
-A TypeScript service on Bun and Hono. It server-renders the header and footer that
+A TypeScript service on Bun and Hono. It server-renders the header that
 every Entur B2B application embeds. The repository also holds the `@entur/uniformen`
-client package, which fetches the header and footer and adds them to a page.
+client package, which fetches the header and adds it to a page.
 
 ## Entur Standards
 
@@ -38,9 +38,10 @@ directory.
 
 | Path | What it holds |
 |------|---------------|
-| `src/ssr/` | Server-side rendering of the bar and footer, and the preview page |
+| `src/ssr/` | Server-side rendering of the bar, and the preview page |
 | `src/components/` | The bar's pieces, their browser-side handlers, and the application registry |
 | `src/auth/` | Auth0 JWT validation and user-info lookup |
+| `src/api/` | The `/api/` routes that the app's proxy forwards the bar's requests to |
 | `packages/uniformen/` | The published client package, versioned separately |
 | `skills/entur-uniformen/` | Agent skill shipped through the Entur plugin marketplace |
 

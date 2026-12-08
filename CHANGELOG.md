@@ -1,12 +1,53 @@
 # Changelog — Uniformen service
 
-This file lists changes to what the running service renders: the header and footer
+This file lists changes to what the running service renders: the header
 markup, their styles and their behaviour.
 
 Apps do not install these changes. Every app that fetches the layout gets them on its
 next request, whatever version of [`@entur/uniformen`](./packages/uniformen) it uses.
 That is why entries have dates instead of version numbers. Changes to the package's
 API are listed in [its own changelog](./packages/uniformen/CHANGELOG.md).
+
+## 2026-12-08
+
+### Changed
+
+- `actionsUrl` is now `proxyUrl`, and the routes moved from `/actions/` to `/api/`:
+  `POST /api/notifications/{id}/read` and `POST /api/chat`. The markup has
+  `data-uniformen-proxy-url`, and the browser sends the header `X-Uniformen: 1`
+  instead of `X-Uniformen-Action: 1`. The old names are gone. See
+  [Proxy](./README.md#proxy).
+
+## 2026-12-03
+
+### Added
+
+- `actionsUrl` sends the bar's actions through the app's own server. Clicking a
+  notification posts to `<actionsUrl>/notifications/<id>/read`, and the chat posts
+  to `<actionsUrl>/chat`, with the app's cookies and the header
+  `X-Uniformen-Action: 1`. The markup then has no notification or chat tokens, and
+  `connect-src` only contains `'self'`. See [Actions](./README.md#actions).
+- New routes `POST /actions/notifications/{id}/read` and `POST /actions/chat`.
+  They need the user's access token. The notification center cannot mark a
+  notification as read yet, so uniformen deletes it with the user's token, not
+  uniformen's machine user.
+- Clicking a notification dispatches a `uniformen:notification` event on `window`
+  with `{ id, referenceId, href, action: "read" }`. On a plain left click, the app
+  can call `preventDefault()` to navigate itself. Uniformen still marks the
+  notification as read.
+- A read notification gets the `data-uniformen-read` attribute and loses its red
+  dot. It stays in the list. When the list has every notification and all of them
+  are read, the red dot on the bell is hidden.
+
+## 2026-12-01
+
+### Removed
+
+- The footer. `/ssr` no longer returns `footerHtml`, and the preview page no longer
+  shows a footer. Apps that need a footer use the
+  [Footer from the design system](https://linje.entur.no/komponenter/navigasjon/footer/beta).
+  Clients on `@entur/uniformen` 0.x render an empty footer.
+- The AI agent drawer always reaches the bottom of the window.
 
 ## 2026-11-30
 

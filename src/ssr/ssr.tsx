@@ -9,7 +9,6 @@ import { uniformenOrigin } from "../auth/browserTokens";
 import { renderUniformenStyleTag, uniformenCssHash } from "./uniformenStyles";
 import { TopNavigation } from "./TopNavigation";
 import { renderComponentToString } from "./renderComponentToString";
-import { Footer } from "./Footer";
 import { renderUniformenScripts, uniformenScriptsHash } from "./uniformenScripts";
 import { cookieBannerCsp, renderCookieBannerScript } from "./cookieBanner";
 import {
@@ -120,7 +119,6 @@ const cspContributionSchema = z.record(z.string(), z.array(z.string()));
 const uniformenBodySchema = z.object({
   headAssets: z.string(),
   headerHtml: z.string(),
-  footerHtml: z.string(),
   scripts: z.string(),
   csp: cspContributionSchema,
 });
@@ -156,7 +154,7 @@ export function uniformenSsrRoutes(server: OpenAPIHono): void {
           }),
           Vary: z.string().openapi({ description: "Authorization" }),
         }),
-        description: "HTML for rendering header and footer server-side.",
+        description: "HTML for rendering the header server-side.",
       },
     },
   });
@@ -189,7 +187,11 @@ export function uniformenSsrRoutes(server: OpenAPIHono): void {
           }),
           navProps.simple || navProps.hideNotifications
             ? Promise.resolve(undefined)
-            : notificationService.getNotifications(auth.tenant, auth.token, auth.sub),
+            : notificationService.getNotifications(auth.tenant, auth.token, auth.sub, {
+                // With `proxyUrl`, the browser deletes notifications through the
+                // app, so the markup needs no tokens.
+                browserTokens: !navProps.proxyUrl,
+              }),
         ])
       : [[undefined, undefined], undefined];
 
@@ -212,9 +214,10 @@ export function uniformenSsrRoutes(server: OpenAPIHono): void {
 
     // Only a user with a profile gets a chat token. This keeps machine tokens out,
     // but it also means a signed-in user has no chat while userinfo fails. Without
-    // a token, the drawer shows the error text for every question.
+    // a token, the drawer shows the error text for every question. With
+    // `proxyUrl`, the browser sends questions through the app and needs no token.
     const chatAccessToken =
-      info && tenant && payload?.sub && aiAgent
+      info && tenant && payload?.sub && aiAgent && !navProps.proxyUrl
         ? await issueChatToken(chat.config, `${tenant}|${payload.sub}`)
         : undefined;
 
@@ -257,7 +260,6 @@ export function uniformenSsrRoutes(server: OpenAPIHono): void {
             chatAccessToken={chatAccessToken}
           />,
         ),
-        footerHtml: await renderComponentToString(<Footer contrast={navProps.contrast} />),
         scripts: renderUniformenScripts(),
         csp: {
           "style-src": [uniformenCssHash],
@@ -267,12 +269,13 @@ export function uniformenSsrRoutes(server: OpenAPIHono): void {
             ...(navProps.themeSwitcher ? [colorModeHeadScriptHash] : []),
             ...(navProps.cookieBanner ? cookieBannerCsp["script-src"] : []),
           ],
-          // Clicking a notification or sending a chat question both send a request back
-          // to uniformen. `'self'` is the embedding page's own origin, which most pages
-          // need anyway, and it costs nothing to repeat for a page that already allows it.
+          // Clicking a notification or sending a chat question both send a request,
+          // to the app's `proxyUrl` or else straight to uniformen. `'self'` is the
+          // embedding page's own origin, which most pages need anyway, and it costs
+          // nothing to repeat for a page that already allows it.
           "connect-src": [
             "'self'",
-            uniformenOrigin,
+            ...(navProps.proxyUrl ? [] : [uniformenOrigin]),
             ...(navProps.cookieBanner ? cookieBannerCsp["connect-src"] : []),
           ],
           ...(navProps.cookieBanner && {

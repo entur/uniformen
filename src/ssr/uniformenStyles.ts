@@ -301,7 +301,7 @@ const PANELS = [
 
 /**
  * Colours for contrast mode, for a navy bar. They are set on the modifier class, not
- * on `:root`, so they only apply inside a contrast header and footer. All values are
+ * on `:root`, so they only apply inside a contrast header. All values are
  * the design system's `contrast` variants.
  *
  * The panels and the chat drawer look the same as in light mode. The variables that
@@ -355,14 +355,14 @@ const topbarDark = componentColors.dark.components.menu.topbar.contrast;
  * overlay colours.
  *
  * In the design system, the standard and the contrast colours have the same dark
- * colours. So the first rule also applies to a contrast header and footer. The selector
+ * colours. So the first rule also applies to a contrast header. The selector
  * has two parts, so it is more specific than `.uniformen-contrast` and wins over it.
  * The rule also sets the colours on the panels. Contrast mode sets light colours on
  * them with a selector of the same specificity, and this rule comes later, so it wins.
  *
  * The last two rules are exceptions for the chat-drawer.
  */
-const DARK_VARS = `[data-color-mode="dark"] :is(.uniformen-top-nav, .uniformen-footer, ${PANELS}) {
+const DARK_VARS = `[data-color-mode="dark"] :is(.uniformen-top-nav, ${PANELS}) {
   color-scheme: dark;
   --uniformen-surface: ${semantic.fill.background.subdued.dark};
   --uniformen-surface-hover: ${topbarDark.fillHover};
