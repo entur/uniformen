@@ -722,26 +722,20 @@ describe("preview page code example", () => {
     expect(code).toContain('environment: "staging"');
   });
 
-  test("actionsUrl reaches the snippet", () => {
-    const code = previewCode(
-      { locale: "nb-NO", actionsUrl: "/uniformen/actions" },
-      "layout",
-      "dev",
-    );
-    expect(code).toContain('actionsUrl: "/uniformen/actions",');
-    expect(previewCode({ locale: "nb-NO" }, "layout", "dev")).not.toContain("actionsUrl");
+  test("proxyUrl reaches the snippet", () => {
+    const code = previewCode({ locale: "nb-NO", proxyUrl: "/uniformen/api" }, "layout", "dev");
+    expect(code).toContain('proxyUrl: "/uniformen/api",');
+    expect(previewCode({ locale: "nb-NO" }, "layout", "dev")).not.toContain("proxyUrl");
   });
 
-  test("actionsUrl has a box for a signed-in viewer, and is kept for an anonymous one", async () => {
+  test("proxyUrl has a box for a signed-in viewer, and is kept for an anonymous one", async () => {
     const signedIn = (await preview("?debugUser=Navn")).html;
-    expect(signedIn).toContain('name="actionsUrlOn" value="true" data-preview-link="actionsUrl"');
+    expect(signedIn).toContain('name="proxyUrlOn" value="true" data-preview-link="proxyUrl"');
 
-    const anonymous = (await preview("?actionsUrl=/uniformen/actions")).html;
-    expect(anonymous).toContain(
-      '<input type="hidden" name="actionsUrl" value="/uniformen/actions"/>',
-    );
+    const anonymous = (await preview("?proxyUrl=/uniformen/api")).html;
+    expect(anonymous).toContain('<input type="hidden" name="proxyUrl" value="/uniformen/api"/>');
     // The page has no app server to forward to, so the bar keeps the direct routes.
-    expect(anonymous).not.toContain('data-uniformen-actions-url="');
+    expect(anonymous).not.toContain('data-uniformen-proxy-url="');
   });
 
   test("hideNotifications reaches the snippet, so it renders the bar on the page", () => {

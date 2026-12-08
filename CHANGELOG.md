@@ -8,6 +8,16 @@ next request, whatever version of [`@entur/uniformen`](./packages/uniformen) it 
 That is why entries have dates instead of version numbers. Changes to the package's
 API are listed in [its own changelog](./packages/uniformen/CHANGELOG.md).
 
+## 2026-12-08
+
+### Changed
+
+- `actionsUrl` is now `proxyUrl`, and the routes moved from `/actions/` to `/api/`:
+  `POST /api/notifications/{id}/read` and `POST /api/chat`. The markup has
+  `data-uniformen-proxy-url`, and the browser sends the header `X-Uniformen: 1`
+  instead of `X-Uniformen-Action: 1`. The old names are gone. See
+  [Proxy](./README.md#proxy).
+
 ## 2026-12-03
 
 ### Added

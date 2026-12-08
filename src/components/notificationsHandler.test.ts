@@ -111,12 +111,12 @@ const saved = {
   setTimeout: globals["setTimeout"],
 };
 
-const PROXY_URL = "https://uniformen.dev.entur.no/notifications-proxy";
+const NOTIFICATIONS_PROXY_URL = "https://uniformen.dev.entur.no/notifications-proxy";
 const DESTINATION = "https://entur-partner.dev.entur.org/permission-admin/requests/request/7";
 
 /**
  * Installs the fakes and the handler. `header` holds the attributes of the element
- * around the list, for example `data-uniformen-actions-url`. `onEvent` gets each
+ * around the list, for example `data-uniformen-proxy-url`. `onEvent` gets each
  * `uniformen:notification` event, like an app's listener.
  */
 function install(
@@ -155,7 +155,7 @@ function install(
   notificationsHandler();
 
   const list = new FakeElement(
-    { "data-uniformen-notifications-url": PROXY_URL },
+    { "data-uniformen-notifications-url": NOTIFICATIONS_PROXY_URL },
     new FakeElement(header),
   );
   const item = (attributes: Record<string, string>) =>
@@ -206,7 +206,7 @@ describe("notificationsHandler", () => {
     page.click();
 
     expect(page.requests).toHaveLength(1);
-    expect(page.requests[0]?.url).toBe(PROXY_URL);
+    expect(page.requests[0]?.url).toBe(NOTIFICATIONS_PROXY_URL);
     expect(page.requests[0]?.init.method).toBe("POST");
     expect(page.requests[0]?.init.headers).toEqual({ Authorization: "Bearer a-token" });
   });
@@ -299,25 +299,25 @@ describe("notificationsHandler", () => {
     expect(page.assigned).toBeEmpty();
   });
 
-  test("with actionsUrl, the request goes to the app with the app's cookies", () => {
-    const page = install({ "data-uniformen-actions-url": "/uniformen/actions/" });
+  test("with proxyUrl, the request goes to the app with the app's cookies", () => {
+    const page = install({ "data-uniformen-proxy-url": "/uniformen/api/" });
 
     page.click();
 
     expect(page.requests).toHaveLength(1);
-    expect(page.requests[0]?.url).toBe("/uniformen/actions/notifications/123/read");
+    expect(page.requests[0]?.url).toBe("/uniformen/api/notifications/123/read");
     expect(page.requests[0]?.init.method).toBe("POST");
     expect(page.requests[0]?.init.credentials).toBe("same-origin");
     expect(page.requests[0]?.init.keepalive).toBe(true);
-    expect(page.requests[0]?.init.headers).toEqual({ "X-Uniformen-Action": "1" });
+    expect(page.requests[0]?.init.headers).toEqual({ "X-Uniformen": "1" });
   });
 
-  test("with actionsUrl, an item without a token is still marked as read", () => {
-    const page = install({ "data-uniformen-actions-url": "/uniformen/actions" });
+  test("with proxyUrl, an item without a token is still marked as read", () => {
+    const page = install({ "data-uniformen-proxy-url": "/uniformen/api" });
 
     page.click({}, { "data-uniformen-notification-id": "123" });
 
-    expect(page.requests[0]?.url).toBe("/uniformen/actions/notifications/123/read");
+    expect(page.requests[0]?.url).toBe("/uniformen/api/notifications/123/read");
   });
 
   test("the app gets an event about the click first, which it can cancel on a plain click", () => {
@@ -337,7 +337,7 @@ describe("notificationsHandler", () => {
   });
 
   test("when the app cancels the event, the link is not followed, but the notification is still read", async () => {
-    const page = install({ "data-uniformen-actions-url": "/uniformen/actions" }, (event) =>
+    const page = install({ "data-uniformen-proxy-url": "/uniformen/api" }, (event) =>
       event.preventDefault(),
     );
 
@@ -391,7 +391,7 @@ describe("notificationsHandler", () => {
   });
 
   test("a login page after an expired session does not count as read", async () => {
-    const page = install({ "data-uniformen-actions-url": "/uniformen/actions" });
+    const page = install({ "data-uniformen-proxy-url": "/uniformen/api" });
 
     page.click({ ctrlKey: true });
     page.answer(new Response("<html>Logg inn</html>", { status: 200 }));

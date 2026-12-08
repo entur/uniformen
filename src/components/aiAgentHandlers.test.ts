@@ -245,11 +245,11 @@ function install({
   button: withButton = true,
   drawer: withDrawer = true,
   chat = true,
-  actionsUrl,
+  proxyUrl,
   respond = () => Response.json({ reply: "Svar", sessionId: "s-1" }),
 }: {
-  /** The `data-uniformen-actions-url` on the header around the drawer. */
-  actionsUrl?: string;
+  /** The `data-uniformen-proxy-url` on the header around the drawer. */
+  proxyUrl?: string;
   pathname?: string;
   button?: boolean;
   drawer?: boolean;
@@ -315,7 +315,7 @@ function install({
   );
   drawer.hidden = true;
   // Only the drawer's `closest` looks at the header.
-  if (actionsUrl) new FakeElement({ "data-uniformen-actions-url": actionsUrl }).append(drawer);
+  if (proxyUrl) new FakeElement({ "data-uniformen-proxy-url": proxyUrl }).append(drawer);
 
   const doc = new FakeDocument(withButton ? button : null, withDrawer ? drawer : null);
   for (const element of [button, textarea]) {
@@ -532,17 +532,17 @@ describe("aiAgentHandlers", () => {
     ]);
   });
 
-  test("with actionsUrl, sends the question to the app with the app's cookies and no token", async () => {
-    const page = install({ actionsUrl: "/uniformen/actions", chat: false });
+  test("with proxyUrl, sends the question to the app with the app's cookies and no token", async () => {
+    const page = install({ proxyUrl: "/uniformen/api", chat: false });
     page.type("Hei");
     page.send.click();
     await replied();
     const [call] = page.calls;
-    expect(call?.url).toBe("/uniformen/actions/chat");
+    expect(call?.url).toBe("/uniformen/api/chat");
     expect(call?.init.credentials).toBe("same-origin");
     expect(call?.init.redirect).toBe("manual");
     expect(call?.init.headers).toEqual({
-      "X-Uniformen-Action": "1",
+      "X-Uniformen": "1",
       "Content-Type": "application/json",
     });
     expect(page.messages()).toEqual(["Hei!", "Hei", "Svar"]);

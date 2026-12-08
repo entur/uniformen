@@ -160,7 +160,7 @@ export const notificationService: NotificationService = new NotificationServiceI
  * Temporary till Notification Service has been rewritten
  *
  * Without `browserTokens`, the items get no `markAsReadToken`. The browser then
- * marks a notification as read through the app's `actionsUrl`.
+ * marks a notification as read through the app's `proxyUrl`.
  */
 async function transformNotificationResponse(
   response: NotificationResponse | undefined,

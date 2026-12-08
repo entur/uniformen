@@ -1,5 +1,6 @@
 import { createRoute, type OpenAPIHono, z } from "@hono/zod-openapi";
 import type { MiddlewareHandler } from "hono";
+import { bodyLimit } from "hono/body-limit";
 import { createMiddleware } from "hono/factory";
 import { HTTPException } from "hono/http-exception";
 import { JwksUnavailableError, validateJwt } from "../auth/validateJwt";
@@ -9,6 +10,12 @@ import { userInfoService } from "../auth/userInfo";
 import { addChatRoute, type ChatProxyConfig } from "../chat/chatProxy";
 import { problem, problemResponse } from "../http/problem";
 import { aiAgentFlag } from "../ssr/ssr";
+
+/**
+ * The largest body that a route under `/api/` accepts. The client package's proxy
+ * uses the same limit, so change both together.
+ */
+export const MAX_BODY_BYTES = 8 * 1024;
 
 /**
  * Returns middleware that only lets a request through when it has a valid access
@@ -32,7 +39,7 @@ export function createRequireUser(validate: MiddlewareHandler) {
 
 const readNotificationRoute = createRoute({
   method: "post",
-  path: "/actions/notifications/{id}/read",
+  path: "/api/notifications/{id}/read",
   security: [{ Bearer: [] }],
   request: {
     params: z.object({
@@ -59,23 +66,27 @@ const readNotificationRoute = createRoute({
 });
 
 /**
- * Adds the routes under `/actions/`. The browser calls them through the app's own
+ * Adds the routes under `/api/`. The browser calls them through the app's own
  * server, which adds the user's access token. Every route needs a valid token, and
  * there is no CORS, because a browser never calls them directly.
  */
-export function actionRoutes(
+export function apiRoutes(
   server: OpenAPIHono,
   chatConfig: ChatProxyConfig | undefined,
   requireUser: MiddlewareHandler = createRequireUser(validateJwt),
 ): void {
   server.use(
-    "/actions/*",
+    "/api/*",
     async (c, next) => {
       await next();
       // The answers depend on the user, so no cache may store them.
       c.res.headers.set("Cache-Control", "no-store");
     },
     requireUser,
+    bodyLimit({
+      maxSize: MAX_BODY_BYTES,
+      onError: (c) => problem(c, 413, "Payload Too Large"),
+    }),
   );
 
   server.openapi(
@@ -101,7 +112,7 @@ export function actionRoutes(
 
   if (chatConfig) {
     addChatRoute(server, chatConfig, {
-      path: "/actions/chat",
+      path: "/api/chat",
       security: "Bearer",
       unauthorizedDescription: "The access token is missing, invalid or expired.",
       // `requireUser` has already checked the token. Only a user with a profile and

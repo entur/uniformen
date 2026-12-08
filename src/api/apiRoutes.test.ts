@@ -11,17 +11,17 @@ import {
 import { aiAgentFlag } from "../ssr/ssr";
 import { notificationService } from "../auth/notifications";
 import { JwksUnavailableError } from "../auth/validateJwt";
-import { createRequireUser } from "./actionRoutes";
+import { createRequireUser } from "./apiRoutes";
 import { OpenAPIHono } from "@hono/zod-openapi";
 
 const read = (id: string, token?: string) =>
-  app.request(`/actions/notifications/${id}/read`, {
+  app.request(`/api/notifications/${id}/read`, {
     method: "POST",
     headers: token ? { Authorization: `Bearer ${token}` } : {},
   });
 
 const ask = (body: unknown, token?: string) =>
-  app.request("/actions/chat", {
+  app.request("/api/chat", {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
@@ -52,7 +52,7 @@ afterEach(() => {
   aiAgentFlag.inFlight.clear();
 });
 
-describe("POST /actions/notifications/{id}/read", () => {
+describe("POST /api/notifications/{id}/read", () => {
   test("deletes the notification with the user's own token, until the notification center can mark it as read", async () => {
     const token = await signPartnerToken();
     let sentAuthorization: string | null | undefined;
@@ -126,7 +126,7 @@ describe("POST /actions/notifications/{id}/read", () => {
   });
 
   test("has no CORS headers, because only the app's server calls it", async () => {
-    const res = await app.request("/actions/notifications/123/read", {
+    const res = await app.request("/api/notifications/123/read", {
       method: "POST",
       headers: {
         Origin: "https://app.dev.entur.no",
@@ -137,7 +137,28 @@ describe("POST /actions/notifications/{id}/read", () => {
   });
 });
 
-describe("POST /actions/chat", () => {
+describe("/api/*", () => {
+  test("rejects a body larger than 8 KiB on every route", async () => {
+    const res = await app.request("/api/notifications/123/read", {
+      method: "POST",
+      headers: { Authorization: `Bearer ${await signInternalToken()}` },
+      body: "x".repeat(8 * 1024 + 1),
+    });
+    expect(res.status).toBe(413);
+    expect(res.headers.get("Cache-Control")).toBe("no-store");
+    expect(notificationDeleteMock.ids).toBeEmpty();
+  });
+
+  test("checks the token before the body size", async () => {
+    const res = await app.request("/api/notifications/123/read", {
+      method: "POST",
+      body: "x".repeat(8 * 1024 + 1),
+    });
+    expect(res.status).toBe(401);
+  });
+});
+
+describe("POST /api/chat", () => {
   test("answers a signed-in user who has the flag", async () => {
     flag(true);
 
