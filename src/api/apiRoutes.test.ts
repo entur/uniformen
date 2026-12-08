@@ -137,6 +137,27 @@ describe("POST /api/notifications/{id}/read", () => {
   });
 });
 
+describe("/api/*", () => {
+  test("rejects a body larger than 8 KiB on every route", async () => {
+    const res = await app.request("/api/notifications/123/read", {
+      method: "POST",
+      headers: { Authorization: `Bearer ${await signInternalToken()}` },
+      body: "x".repeat(8 * 1024 + 1),
+    });
+    expect(res.status).toBe(413);
+    expect(res.headers.get("Cache-Control")).toBe("no-store");
+    expect(notificationDeleteMock.ids).toBeEmpty();
+  });
+
+  test("checks the token before the body size", async () => {
+    const res = await app.request("/api/notifications/123/read", {
+      method: "POST",
+      body: "x".repeat(8 * 1024 + 1),
+    });
+    expect(res.status).toBe(401);
+  });
+});
+
 describe("POST /api/chat", () => {
   test("answers a signed-in user who has the flag", async () => {
     flag(true);

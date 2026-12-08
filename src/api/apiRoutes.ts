@@ -1,5 +1,6 @@
 import { createRoute, type OpenAPIHono, z } from "@hono/zod-openapi";
 import type { MiddlewareHandler } from "hono";
+import { bodyLimit } from "hono/body-limit";
 import { createMiddleware } from "hono/factory";
 import { HTTPException } from "hono/http-exception";
 import { JwksUnavailableError, validateJwt } from "../auth/validateJwt";
@@ -9,6 +10,12 @@ import { userInfoService } from "../auth/userInfo";
 import { addChatRoute, type ChatProxyConfig } from "../chat/chatProxy";
 import { problem, problemResponse } from "../http/problem";
 import { aiAgentFlag } from "../ssr/ssr";
+
+/**
+ * The largest body that a route under `/api/` accepts. The client package's proxy
+ * uses the same limit, so change both together.
+ */
+export const MAX_BODY_BYTES = 8 * 1024;
 
 /**
  * Returns middleware that only lets a request through when it has a valid access
@@ -76,6 +83,10 @@ export function apiRoutes(
       c.res.headers.set("Cache-Control", "no-store");
     },
     requireUser,
+    bodyLimit({
+      maxSize: MAX_BODY_BYTES,
+      onError: (c) => problem(c, 413, "Payload Too Large"),
+    }),
   );
 
   server.openapi(

@@ -102,7 +102,9 @@ proxy, for example in Kotlin, follow these rules:
   preflight.
 - Forward only paths that match `^(\/[A-Za-z0-9_-]+)+$` after the proxy's own base
   path. Every segment must have at least one character, so `//` is rejected.
-- Reject a body larger than 8 KiB with `413`, before the access token is sent.
+- Reject a body larger than 8 KiB with `413`, before the access token is sent. Every
+  route under `/api/` has the same limit, so your proxy does not need to know the
+  routes.
 - Send only the path, the body, `Content-Type`, `If-None-Match` and the access token
   to uniformen. Do not send the app's cookies.
 - Answer `401` when the session has expired. Do not redirect to a login page.
