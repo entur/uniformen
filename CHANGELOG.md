@@ -8,6 +8,13 @@ next request, whatever version of [`@entur/uniformen`](./packages/uniformen) it 
 That is why entries have dates instead of version numbers. Changes to the package's
 API are listed in [its own changelog](./packages/uniformen/CHANGELOG.md).
 
+## 2026-12-07
+
+### Changed
+
+- The environment chip only opens a dropdown when the app runs in more than one
+  environment.
+
 ## 2026-12-03
 
 ### Added
