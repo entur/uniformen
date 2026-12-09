@@ -38,8 +38,9 @@ export type FetchUniformenParams = {
    * If you leave it out or pass an empty list, no switcher is shown. Only list the
    * languages your own app is translated into.
    *
-   * The switcher is a group of radio items. If a user is signed in, it is a section
-   * of the user menu, also when `simple` is set. On the anonymous top bar it is a
+   * The switcher is a group of radio items. If a user is signed in, it is in the
+   * settings dialog, which opens from "Innstillinger" in the user menu. With `simple`,
+   * it is a section of the user menu instead. On the anonymous top bar it is a
    * separate control to the left of the login link, with a globe and the current
    * language. `locale` is shown as the selected option and must be in the list. If
    * the list has a repeated tag, an unknown tag or does not contain `locale`, the
@@ -126,6 +127,24 @@ export type FetchUniformenParams = {
    * Asks for the AI agent button in the top bar. The default is `false`.
    */
   aiAgent?: boolean;
+
+  /**
+   * Loads the Usercentrics cookie banner. The default is `false`.
+   *
+   * Merge every directive in `csp` into your Content-Security-Policy, and remove your
+   * own Usercentrics script. If your `style-src` uses a hash or nonce, add your page
+   * nonce to it and set `window.ucCmpConfig = { nonce }`.
+   */
+  cookieBanner?: boolean;
+
+  /**
+   * Lets a signed-in user pick light or dark mode in the settings dialog. The default
+   * is `false`. Only set it if your app supports dark mode.
+   *
+   * The choice is saved in the `entur_color_mode` cookie and set as `data-color-mode`
+   * on `<html>`.
+   */
+  themeSwitcher?: boolean;
 };
 
 export type UniformenLayout = {
@@ -137,7 +156,7 @@ export type UniformenLayout = {
 };
 
 /**
- * Adds types for the two events the top bar dispatches on `window`. They are
+ * Adds types for the events the top bar dispatches on `window`. They are
  * available after any import from the package, so `event.detail` is typed in a
  * plain `addEventListener` call without an import or a cast:
  *
@@ -152,5 +171,8 @@ declare global {
 
     /** Fires when `data-uniformen-sidebar` changes, from the top bar button or from your app. See `FetchUniformenParams.sidebar`. */
     "uniformen:sidebar": CustomEvent<{ collapsed: boolean }>;
+
+    /** Fires when the user picks a colour mode in the settings dialog. See `FetchUniformenParams.themeSwitcher`. */
+    "uniformen:color-mode": CustomEvent<{ colorMode: "light" | "dark" }>;
   }
 }

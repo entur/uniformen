@@ -128,6 +128,23 @@ translated. The tag must match exactly. For example, `"nb"` makes the service an
 tags, in this order. If you leave it out or pass an empty list, no switcher is shown.
 See [Language](#language) for where it is shown and which values are accepted.
 
+`params.themeSwitcher` (`boolean`, default `false`) lets a signed-in user pick light
+or dark mode in the settings dialog. Only set it if your app supports dark mode. The
+choice is set as `data-color-mode` on `<html>`, saved in the `entur_color_mode`
+cookie on your host, and dispatched as `uniformen:color-mode` on `window`.
+`headAssets` then also sets the saved mode before the first paint.
+
+`params.cookieBanner` (`boolean`, default `false`) loads the Usercentrics cookie
+banner, and the settings dialog gets a button that opens the banner's settings layer. Merge every
+directive in `csp`, also `img-src` and `frame-src`, and remove your own Usercentrics
+script. The banner adds inline styles. If your `style-src` has a hash or nonce, add
+your page nonce to `style-src` and set `window.ucCmpConfig = { nonce }` before the
+banner loads. The banner also sets `style` attributes, so a strict policy also needs
+`style-src-attr 'unsafe-inline'`.
+
+The "Innstillinger" item in the user menu, which opens the settings dialog, is only
+shown when the dialog has a section: languages, the colour mode or the cookie banner.
+
 The same options apply to `fetchUniformenComponents` below.
 
 ### React adapter
@@ -349,7 +366,7 @@ jump. The CSS approach does not have this problem, so use it for everything that
 CSS can do. In a single-page app that renders only in the browser, the state is
 correct from the first render.
 
-`event.detail` is typed. This event and `uniformen:locale` are declared on
+`event.detail` is typed. This event, `uniformen:locale` and `uniformen:color-mode` are declared on
 `WindowEventMap`, so in a project that imports from the package, every file gets
 them typed without an extra import or a cast.
 
@@ -378,8 +395,9 @@ even if they cannot read the current language.
 **Where the control is shown depends on the top bar.** It is only shown in one
 place:
 
-- When a user is signed in, it is a "Språk / Language" section in the user menu,
-  above the logout row. It stays there when `params.simple` is set.
+- When a user is signed in, it is the "Språk" section of the settings dialog, which
+  opens from "Innstillinger" in the user menu. With `params.simple` there is no
+  settings dialog, so it is a "Språk / Language" section in the user menu instead.
 - On the anonymous top bar, which has no menu, it is a separate control to the left
   of the login link. It shows a globe and the current language. On small screens
   the text is hidden, and the globe has an `aria-label` with the language name.
