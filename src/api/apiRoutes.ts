@@ -7,9 +7,11 @@ import { JwksUnavailableError, validateJwt } from "../auth/validateJwt";
 import { notificationService } from "../auth/notifications";
 import { deleteNotificationWithToken } from "../auth/notificationsProxy";
 import { userInfoService } from "../auth/userInfo";
+import { partnerUserMetadata, type UserMetadataService } from "../auth/userMetadata";
 import { addChatRoute, type ChatProxyConfig } from "../chat/chatProxy";
 import { problem, problemResponse } from "../http/problem";
 import { aiAgentFlag } from "../ssr/ssr";
+import { LOCALES, THEMES } from "../types";
 
 /**
  * The largest body that a route under `/api/` accepts. The client package's proxy
@@ -65,6 +67,49 @@ const readNotificationRoute = createRoute({
   },
 });
 
+const preferencesSchema = z
+  .object({
+    locale: z.enum(LOCALES).optional().openapi({ description: "The user's language." }),
+    theme: z
+      .enum(THEMES)
+      .optional()
+      .openapi({ description: "The user's colour theme. `auto` follows the operating system." }),
+  })
+  .strict()
+  .refine((body) => body.locale !== undefined || body.theme !== undefined, {
+    message: "Send locale, theme or both",
+  });
+
+const updatePreferencesRoute = createRoute({
+  method: "patch",
+  path: "/api/preferences",
+  security: [{ Bearer: [] }],
+  request: {
+    body: {
+      required: true,
+      content: { "application/json": { schema: preferencesSchema } },
+    },
+  },
+  responses: {
+    204: {
+      description:
+        "The preferences are saved in the user's Auth0 profile. A value that is not in the body keeps its saved value.",
+    },
+    400: problemResponse("The body is not valid."),
+    401: {
+      content: { "text/plain": { schema: z.string() } },
+      description: "The access token is missing, invalid or expired.",
+    },
+    403: problemResponse(
+      "The token does not belong to a user in the partner tenant, for example a machine token.",
+    ),
+    502: problemResponse("Auth0 did not save the preferences."),
+    503: problemResponse(
+      "Saving preferences is not configured, or the keys to check the access token could not be fetched.",
+    ),
+  },
+});
+
 /**
  * Adds the routes under `/api/`. The browser calls them through the app's own
  * server, which adds the user's access token. Every route needs a valid token, and
@@ -74,6 +119,7 @@ export function apiRoutes(
   server: OpenAPIHono,
   chatConfig: ChatProxyConfig | undefined,
   requireUser: MiddlewareHandler = createRequireUser(validateJwt),
+  userMetadata: UserMetadataService | null = partnerUserMetadata ?? null,
 ): void {
   server.use(
     "/api/*",
@@ -102,6 +148,32 @@ export function apiRoutes(
       const tenant = c.get("authTenant");
       const sub = c.get("jwtPayload")?.sub;
       if (tenant && sub) notificationService.forget(tenant, sub);
+      return c.body(null, 204);
+    },
+    (result, c) => {
+      if (!result.success) return problem(c, 400, "Bad Request");
+      return undefined;
+    },
+  );
+
+  server.openapi(
+    updatePreferencesRoute,
+    async (c) => {
+      const sub = c.get("jwtPayload")?.sub;
+      // Only the partner tenant has users. A machine token has a sub that ends with
+      // `@clients`, and it has no profile to save preferences in.
+      if (c.get("authTenant") !== "partner" || !sub || sub.endsWith("@clients")) {
+        return problem(c, 403, "Forbidden");
+      }
+      if (!userMetadata) return problem(c, 503, "Service Unavailable");
+
+      const { locale, theme } = c.req.valid("json");
+      const result = await userMetadata.update(sub, {
+        ...(locale && { entur_locale: locale }),
+        ...(theme && { entur_theme: theme }),
+      });
+      if (result !== "ok") return problem(c, 502, "Bad Gateway");
+      userInfoService.forget("partner", sub);
       return c.body(null, 204);
     },
     (result, c) => {

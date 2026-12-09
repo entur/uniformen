@@ -40,6 +40,35 @@ export const machineTokenMock = {
 };
 
 /**
+ * A mock of the partner Auth0 token endpoint, which gives uniformen a token for the
+ * Management API. Works like `userInfoMock`.
+ */
+export const partnerTokenMock = {
+  calls: 0,
+  respond: (_req: Request): Response | Promise<Response> => partnerTokenResponse(),
+  reset(): void {
+    this.calls = 0;
+    this.respond = (_req) => partnerTokenResponse();
+  },
+};
+
+const partnerTokenResponse = () =>
+  Response.json({ access_token: "management-token", expires_in: 3600, token_type: "Bearer" });
+
+/**
+ * A mock of `PATCH /api/v2/users/{id}` in the partner tenant's Management API.
+ * `requests` holds every call in order, with the decoded user id.
+ */
+export const userMetadataMock = {
+  requests: [] as { userId: string; authorization: string | null; body: unknown }[],
+  respond: (_req: Request): Response | Promise<Response> => Response.json({}),
+  reset(): void {
+    this.requests = [];
+    this.respond = (_req) => Response.json({});
+  },
+};
+
+/**
  * A mock of the sporai chat call (`POST /api/chat`). It counts only chat calls, not
  * session calls. Works like `userInfoMock`.
  */
@@ -134,6 +163,22 @@ const server = Bun.serve({
       machineTokenMock.calls++;
       return machineTokenMock.respond(req);
     }
+    if (pathname === "/partner/oauth/token") {
+      partnerTokenMock.calls++;
+      return partnerTokenMock.respond(req);
+    }
+    const userPath = /^\/partner\/api\/v2\/users\/([^/]+)$/.exec(pathname);
+    if (userPath && req.method === "PATCH") {
+      const authorization = req.headers.get("Authorization");
+      return req.json().then((body) => {
+        userMetadataMock.requests.push({
+          userId: decodeURIComponent(userPath[1] as string),
+          authorization,
+          body,
+        });
+        return userMetadataMock.respond(req);
+      });
+    }
     if (pathname === "/sporai/api/chat/sessions" && req.method === "POST") {
       return Response.json({ sessionId: SPORAI_SESSION_ID });
     }
@@ -171,5 +216,9 @@ process.env["AUTH0_PARTNER_ISSUER"] = PARTNER_ISSUER;
 process.env["AUTH0_PARTNER_JWKS_URI"] =
   `http://localhost:${server.port}/partner/.well-known/jwks.json`;
 process.env["AUTH0_PARTNER_USERINFO_URI"] = `http://localhost:${server.port}/partner/userinfo`;
+process.env["AUTH0_PARTNER_TOKEN_URI"] = `http://localhost:${server.port}/partner/oauth/token`;
+process.env["AUTH0_PARTNER_MANAGEMENT_API"] = `http://localhost:${server.port}/partner/api/v2/`;
+process.env["MNG_AUTH0_PARTNER_CLIENT_ID"] = "test-partner-client";
+process.env["MNG_AUTH0_PARTNER_CLIENT_SECRET"] = "test-partner-secret";
 process.env["NOTIFICATION_API_BASE_URI"] = `http://localhost:${server.port}/notification-center`;
 process.env["ORGANISATIONS_API_BASE_URI"] = `http://localhost:${server.port}/organisations/v3`;

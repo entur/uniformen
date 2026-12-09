@@ -101,11 +101,53 @@ function machineUser(): MachineUser | undefined {
   };
 }
 
+export type ManagementClient = MachineUser & {
+  /** The Auth0 Management API, for example `https://tenant.eu.auth0.com/api/v2/`. */
+  apiBaseUri: string;
+};
+
+const PARTNER_MANAGEMENT_ENV = [
+  "AUTH0_PARTNER_TOKEN_URI",
+  "AUTH0_PARTNER_MANAGEMENT_API",
+  "MNG_AUTH0_PARTNER_CLIENT_ID",
+  "MNG_AUTH0_PARTNER_CLIENT_SECRET",
+] as const;
+
+// Only saving the user's language and theme needs this client. It is optional, so
+// an environment where the client does not exist yet still starts. When some of the
+// variables are set and others are not, the setup is wrong, so we throw.
+function partnerManagementClient(): ManagementClient | undefined {
+  const missing = PARTNER_MANAGEMENT_ENV.filter((name) => !process.env[name]);
+  if (missing.length === PARTNER_MANAGEMENT_ENV.length) {
+    logger.warn(
+      "The partner Management API client is not configured, so users cannot save their language and theme",
+    );
+    return undefined;
+  }
+  if (missing.length > 0) {
+    throw new Error(`Missing required env var: ${missing.join(", ")}`);
+  }
+  const apiBaseUri = requiredEnv("AUTH0_PARTNER_MANAGEMENT_API");
+  return {
+    tokenUri: requiredEnv("AUTH0_PARTNER_TOKEN_URI"),
+    clientId: requiredEnv("MNG_AUTH0_PARTNER_CLIENT_ID"),
+    clientSecret: requiredEnv("MNG_AUTH0_PARTNER_CLIENT_SECRET"),
+    // Auth0 uses the Management API's own URL as its audience.
+    audience: apiBaseUri,
+    apiBaseUri,
+  };
+}
+
 export const config = {
   /** Auth0 tenants whose access tokens we accept. */
   tenants: [internalTenant, partnerTenant],
   /** Uniformen's own machine user, or `undefined` when it is not configured. */
   machineUser: machineUser(),
+  /**
+   * The client that writes to the Management API in the partner tenant, or
+   * `undefined` when it is not configured.
+   */
+  partnerManagementClient: partnerManagementClient(),
   /** The notification center, without a path. It serves both tenants. */
   notificationApiBaseUri: requiredEnv("NOTIFICATION_API_BASE_URI"),
   /** The organisation register, without a path. It serves both tenants. */

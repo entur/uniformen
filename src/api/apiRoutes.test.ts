@@ -5,19 +5,33 @@ import {
   machineTokenMock,
   notificationDeleteMock,
   notificationMock,
+  partnerTokenMock,
   sporaiMock,
   userInfoMock,
+  userMetadataMock,
 } from "../test/authTestSetup";
 import { aiAgentFlag } from "../ssr/ssr";
 import { notificationService } from "../auth/notifications";
 import { JwksUnavailableError } from "../auth/validateJwt";
-import { createRequireUser } from "./apiRoutes";
+import { userInfoService } from "../auth/userInfo";
+import { validateJwt } from "../auth/validateJwt";
+import { apiRoutes, createRequireUser } from "./apiRoutes";
 import { OpenAPIHono } from "@hono/zod-openapi";
 
 const read = (id: string, token?: string) =>
   app.request(`/api/notifications/${id}/read`, {
     method: "POST",
     headers: token ? { Authorization: `Bearer ${token}` } : {},
+  });
+
+const savePreferences = (body: unknown, token?: string, server = app) =>
+  server.request("/api/preferences", {
+    method: "PATCH",
+    headers: {
+      "Content-Type": "application/json",
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+    },
+    body: typeof body === "string" ? body : JSON.stringify(body),
   });
 
 const ask = (body: unknown, token?: string) =>
@@ -44,6 +58,8 @@ beforeEach(() => {
   userInfoMock.reset();
   machineTokenMock.reset();
   sporaiMock.reset();
+  partnerTokenMock.reset();
+  userMetadataMock.reset();
 });
 
 afterEach(() => {
@@ -134,6 +150,93 @@ describe("POST /api/notifications/{id}/read", () => {
       },
     });
     expect(res.headers.get("Access-Control-Allow-Origin")).toBeNull();
+  });
+});
+
+describe("PATCH /api/preferences", () => {
+  test("saves the language and theme in the user's user_metadata", async () => {
+    const token = await signPartnerToken({ sub: "auth0|user-1" });
+
+    const res = await savePreferences({ locale: "en-GB", theme: "dark" }, token);
+
+    expect(res.status).toBe(204);
+    expect(res.headers.get("Cache-Control")).toBe("no-store");
+    expect(userMetadataMock.requests).toEqual([
+      {
+        userId: "auth0|user-1",
+        authorization: "Bearer management-token",
+        body: { user_metadata: { entur_locale: "en-GB", entur_theme: "dark" } },
+      },
+    ]);
+  });
+
+  test("sends only the values in the body, so the others keep their saved value", async () => {
+    await savePreferences({ theme: "auto" }, await signPartnerToken());
+
+    expect(userMetadataMock.requests.map((r) => r.body)).toEqual([
+      { user_metadata: { entur_theme: "auto" } },
+    ]);
+  });
+
+  test("needs a token", async () => {
+    expect((await savePreferences({ theme: "dark" })).status).toBe(401);
+    expect(userMetadataMock.requests).toBeEmpty();
+  });
+
+  test("refuses a token from the internal tenant, which has no users", async () => {
+    const res = await savePreferences({ theme: "dark" }, await signInternalToken());
+    expect(res.status).toBe(403);
+    expect(userMetadataMock.requests).toBeEmpty();
+  });
+
+  test("refuses a machine token", async () => {
+    const token = await signPartnerToken({ sub: "abc123@clients" });
+    expect((await savePreferences({ theme: "dark" }, token)).status).toBe(403);
+    expect(userMetadataMock.requests).toBeEmpty();
+  });
+
+  test.each([
+    ["an unknown locale", { locale: "de-DE" }],
+    ["an unknown theme", { theme: "pink" }],
+    ["an empty body", {}],
+    ["another user's id", { theme: "dark", sub: "auth0|other" }],
+    ["other user_metadata", { theme: "dark", user_metadata: { admin: true } }],
+    ["a body that is not JSON", "theme=dark"],
+  ])("refuses %s", async (_name, body) => {
+    const res = await savePreferences(body, await signPartnerToken());
+    expect(res.status).toBe(400);
+    expect(userMetadataMock.requests).toBeEmpty();
+  });
+
+  test("answers 502 without Auth0's body when Auth0 does not save it", async () => {
+    userMetadataMock.respond = () => Response.json({ email: "secret" }, { status: 429 });
+
+    const res = await savePreferences({ theme: "dark" }, await signPartnerToken());
+
+    expect(res.status).toBe(502);
+    expect(await res.text()).not.toContain("secret");
+  });
+
+  test("answers 503 when the Management API client is not configured", async () => {
+    const server = new OpenAPIHono();
+    apiRoutes(server, undefined, createRequireUser(validateJwt), null);
+
+    const res = await savePreferences({ theme: "dark" }, await signPartnerToken(), server);
+
+    expect(res.status).toBe(503);
+    expect(userMetadataMock.requests).toBeEmpty();
+  });
+
+  test("clears the user's cached userinfo, so the next bar shows the change", async () => {
+    const token = await signPartnerToken({ sub: "auth0|pref-cache" });
+    await userInfoService.getUserInfo("partner", token, "auth0|pref-cache");
+    await userInfoService.getUserInfo("partner", token, "auth0|pref-cache");
+    expect(userInfoMock.calls).toBe(1);
+
+    expect((await savePreferences({ theme: "dark" }, token)).status).toBe(204);
+    await userInfoService.getUserInfo("partner", token, "auth0|pref-cache");
+
+    expect(userInfoMock.calls).toBe(2);
   });
 });
 
