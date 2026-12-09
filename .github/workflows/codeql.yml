@@ -12,8 +12,17 @@ on:
   schedule:
     - cron: "0 3 * * MON"
 
+permissions: {}
+
 jobs:
   code-scan:
     name: Code Scan
+    permissions:
+      actions: read
+      contents: write
+      issues: write
+      packages: read
+      pull-requests: write
+      security-events: write
     uses: entur/gha-security/.github/workflows/code-scan.yml@7394713c33c9be7a83918d04ac95544891301557 # v2.18.0
     secrets: inherit
