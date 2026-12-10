@@ -19,6 +19,12 @@ common:
       AUTH0_INTERNAL_TOKEN_URI: https://internal.dev.entur.org/oauth/token
       NOTIFICATION_API_BASE_URI: https://api.dev.entur.io/notification-center
       ORGANISATIONS_API_BASE_URI: https://api.dev.entur.io/organisations/v3
+      # The Management API only accepts the tenant's own Auth0 domain, not the custom domain.
+      AUTH0_PARTNER_TOKEN_URI: https://partner-entur-dev.eu.auth0.com/oauth/token
+      AUTH0_PARTNER_MANAGEMENT_API: https://partner-entur-dev.eu.auth0.com/api/v2/
   secrets:
     posthog-credentials:
       - POSTHOG_API_KEY
+    auth0-partner-management-credentials:
+      - AUTH0_PARTNER_MANAGEMENT_CLIENT_ID
+      - AUTH0_PARTNER_MANAGEMENT_CLIENT_SECRET

@@ -109,8 +109,8 @@ export type ManagementClient = MachineUser & {
 const PARTNER_MANAGEMENT_ENV = [
   "AUTH0_PARTNER_TOKEN_URI",
   "AUTH0_PARTNER_MANAGEMENT_API",
-  "MNG_AUTH0_PARTNER_CLIENT_ID",
-  "MNG_AUTH0_PARTNER_CLIENT_SECRET",
+  "AUTH0_PARTNER_MANAGEMENT_CLIENT_ID",
+  "AUTH0_PARTNER_MANAGEMENT_CLIENT_SECRET",
 ] as const;
 
 // Only saving the user's language and theme needs this client. It is optional, so
@@ -130,8 +130,8 @@ function partnerManagementClient(): ManagementClient | undefined {
   const apiBaseUri = requiredEnv("AUTH0_PARTNER_MANAGEMENT_API");
   return {
     tokenUri: requiredEnv("AUTH0_PARTNER_TOKEN_URI"),
-    clientId: requiredEnv("MNG_AUTH0_PARTNER_CLIENT_ID"),
-    clientSecret: requiredEnv("MNG_AUTH0_PARTNER_CLIENT_SECRET"),
+    clientId: requiredEnv("AUTH0_PARTNER_MANAGEMENT_CLIENT_ID"),
+    clientSecret: requiredEnv("AUTH0_PARTNER_MANAGEMENT_CLIENT_SECRET"),
     // Auth0 uses the Management API's own URL as its audience.
     audience: apiBaseUri,
     apiBaseUri,
