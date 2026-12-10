@@ -25,4 +25,5 @@ jobs:
       pull-requests: write
       security-events: write
     uses: entur/gha-security/.github/workflows/code-scan.yml@7394713c33c9be7a83918d04ac95544891301557 # v2.18.0
-    secrets: inherit
+    secrets:
+      external_repository_token: ${{ secrets.EXTERNAL_REPOSITORY_TOKEN }}
