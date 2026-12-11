@@ -2,11 +2,17 @@ name: PR
 on:
   pull_request:
 
+permissions: {}
+
 jobs:
   docker-lint:
+    permissions:
+      contents: read
     uses: entur/gha-docker/.github/workflows/lint.yml@a1d476b895a271d0fe8557f1b763529b64fb0554 # v1.14.0
 
   helm-lint:
+    permissions:
+      contents: read
     uses: entur/gha-helm/.github/workflows/lint.yml@e3fd53158f88c53958b6e56eae9bc880e865c973 # v2.1.1
     with:
       environment: dev
@@ -15,8 +21,12 @@ jobs:
   build:
     name: Build app
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - uses: jdx/mise-action@3277a0f272901982804abc53abd93520db809be4 # v5.4.0
         with:
           # Dependabot does not update this version. Bump it by hand.
@@ -46,6 +56,8 @@ jobs:
         working-directory: packages/uniformen
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - uses: jdx/mise-action@3277a0f272901982804abc53abd93520db809be4 # v5.4.0
         with:
           # Dependabot does not update this version. Bump it by hand.
@@ -68,11 +80,20 @@ jobs:
           package_manager: bun
 
   docker-build:
+    permissions:
+      contents: read
+      id-token: write
     uses: entur/gha-docker/.github/workflows/build.yml@a1d476b895a271d0fe8557f1b763529b64fb0554 # v1.14.0
 
   docker-scan:
     name: Docker Scan
     needs: [docker-build]
+    permissions:
+      actions: read
+      contents: write
+      issues: write
+      pull-requests: write
+      security-events: write
     uses: entur/gha-security/.github/workflows/docker-scan.yml@7394713c33c9be7a83918d04ac95544891301557 # v2.18.0
     with:
       image_artifact: ${{ needs.docker-build.outputs.image_artifact }}

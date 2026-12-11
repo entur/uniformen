@@ -4,6 +4,8 @@ on:
   pull_request:
     types: [opened, edited, synchronize, reopened]
 
+permissions: {}
+
 jobs:
   changed-paths:
     name: Detect package changes
@@ -36,4 +38,6 @@ jobs:
     name: Verify PR title
     needs: [changed-paths]
     if: ${{ needs.changed-paths.outputs.package == 'true' }}
+    permissions:
+      pull-requests: read
     uses: entur/gha-meta/.github/workflows/verify-pr.yml@6c3e7e5d82293ef2bd28c99513be0c2776b941cf # v1
