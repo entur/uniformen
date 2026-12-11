@@ -332,7 +332,6 @@ describe("notificationsHandler", () => {
       id: "123",
       referenceId: "7",
       href: DESTINATION,
-      action: "read",
     });
   });
 
