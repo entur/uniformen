@@ -1,5 +1,6 @@
 import type { Environment, UniformenLayout, FetchUniformenParams } from "../types.js";
 import { PACKAGE_VERSION } from "../version.js";
+import { ENVIRONMENT_HOSTNAMES } from "./environments.js";
 import { cacheGeneration, clearCache, readCache, writeCache } from "./layoutCache.js";
 
 /**
@@ -11,13 +12,6 @@ const DEFAULT_TIMEOUT_MS = 1_000;
 
 /** Tells the service which version of this package made the request. */
 const CLIENT_HEADER = { "X-Uniformen-Client": `@entur/uniformen@${PACKAGE_VERSION}` };
-
-const ENVIRONMENT_HOSTNAMES: Record<Environment, string> = {
-  local: "http://localhost:4123",
-  dev: "https://uniformen.dev.entur.no",
-  staging: "https://uniformen.staging.entur.no",
-  production: "https://uniformen.entur.no",
-} as const;
 
 /**
  * Requests that are running now, by cache key. Calls with the same key wait for the
