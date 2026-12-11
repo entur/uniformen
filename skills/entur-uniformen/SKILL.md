@@ -1,6 +1,6 @@
 ---
 name: entur-uniformen
-description: Uniformen is the shared header of Entur's B2B and partner-facing portals. The service renders it, and apps fetch it on the server with the @entur/uniformen package. Use when adding, upgrading or debugging the shared top bar, nav bar, header or app switcher in an Entur portal application, or adding a footer to one; when wiring the sidebar collapse control, the language switcher or the environment badge; when a page's Content-Security-Policy must allow the shared chrome; when starting a new Entur portal or partner-facing frontend that needs the shared chrome; and whenever fetchUniformenLayout, fetchUniformenComponents, uniformen:sidebar or data-uniformen-sidebar appear in the task.
+description: Uniformen is the shared header of Entur's B2B and partner-facing portals. The service renders it, and apps fetch it on the server with the @entur/uniformen package. Use when adding, upgrading or debugging the shared top bar, nav bar, header or app switcher in an Entur portal application, or adding a footer to one; when wiring the sidebar collapse control, the language switcher or the environment badge; when a page's Content-Security-Policy must allow the shared chrome; when starting a new Entur portal or partner-facing frontend that needs the shared chrome; and whenever fetchUniformenLayout, fetchUniformenComponents, uniformen:sidebar, uniformen:color-mode, entur_color_mode or data-uniformen-sidebar appear in the task.
 ---
 
 > **Audience:** AI coding agents that add Uniformen to an Entur application. If you are working on the service itself, read the repository README at https://github.com/entur/uniformen instead.
@@ -174,7 +174,7 @@ To choose a different default, render the attribute on the server. Uniformen onl
 
 ## Language
 
-`params.locale` is the language the service renders in. `params.availableLocales` adds a language switcher. List only the languages that **your app** is translated into.
+`params.locale` is the language the service renders in. `params.availableLocales` adds a language switcher. List only the languages that **your app** is translated into. For a signed-in user the switcher is in the settings dialog, which opens from "Innstillinger" in the user menu. With `simple` it is in the user menu, and without a user it is a button of its own.
 
 Uniformen renders the switcher, and your app handles the change. When the user picks a language, the switcher dispatches one event and does nothing else:
 
@@ -200,7 +200,13 @@ The header follows the design system's dark mode. Set the same attribute that th
 <html data-color-mode="dark"></html>
 ```
 
-There is no parameter for dark mode, so do not add one to `params`. If the app offers a "system" choice, resolve it with `prefers-color-scheme` in the app and set the attribute to `light` or `dark`. In dark mode, `contrast: true` looks the same as the default, because the design system gives the standard and the contrast colours the same dark colours.
+There is no parameter for dark mode, so do not add one to `params`. If the app offers a "system" choice, resolve it with `prefers-color-scheme` in the app and set the attribute to `light` or `dark`.
+
+If the app supports dark mode, send `params.themeSwitcher: true`. A signed-in user can then pick light or dark in Uniformen's settings dialog. Uniformen sets the attribute itself, saves the choice in the `entur_color_mode` cookie on the app's host, and sets the attribute from the cookie before the first paint on the next page load. If the app keeps its own copy of the colour mode, listen for `uniformen:color-mode` on `window` and read `event.detail.colorMode`. To render the right mode on the server, read the same cookie there. In dark mode, `contrast: true` looks the same as the default, because the design system gives the standard and the contrast colours the same dark colours.
+
+## Cookie banner
+
+Send `params.cookieBanner: true` to let Uniformen load the Usercentrics cookie banner. Merge the returned `csp` as for the other assets, and remove the app's own Usercentrics script so the banner is not loaded twice. The banner adds inline styles. If the page's `style-src` has a hash or nonce, add the page nonce to `style-src` and set `window.ucCmpConfig = { nonce }` in a script that runs before the banner loads. The settings dialog then has an "Endre informasjonskapsler" button that opens the settings layer of the cookie banner.
 
 ## Checking the result by hand
 

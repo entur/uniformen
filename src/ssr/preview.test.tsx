@@ -636,9 +636,8 @@ describe("preview page locale", () => {
     const { html } = await preview(
       "?locale=en-GB&availableLocales=nb-NO&availableLocales=en-GB&debugUser=Navn",
     );
-    expect(html).toContain("uniformen-locale-menu");
-    expect(html).toContain('aria-checked="true" lang="en-GB"');
-    expect(html).toContain('aria-checked="false" lang="nb-NO"');
+    expect(html).toContain('name="uniformen-locale" value="en-GB" checked=""');
+    expect(html).toContain('name="uniformen-locale" value="nb-NO"/>');
   });
 
   test("an anonymous preview gets the standalone chip, so a login page can be looked at", async () => {

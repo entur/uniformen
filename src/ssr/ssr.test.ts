@@ -1300,19 +1300,16 @@ describe("/ssr availableLocales query param", () => {
 
   test("the switcher offers what was asked for, checked at the locale rendered", async () => {
     const body = await authed("?locale=en-GB&availableLocales=nb-NO&availableLocales=en-GB");
-    expect(body.headerHtml).toContain("uniformen-locale-menu");
-    expect(body.headerHtml).toContain(
-      '<button type="button" role="menuitemradio" aria-checked="false" lang="nb-NO"',
-    );
-    expect(body.headerHtml).toContain(
-      '<button type="button" role="menuitemradio" aria-checked="true" lang="en-GB"',
-    );
+    expect(body.headerHtml).toContain('name="uniformen-locale" value="nb-NO"/>');
+    expect(body.headerHtml).toContain('name="uniformen-locale" value="en-GB" checked=""');
     expect(body.headerHtml).not.toContain("Norsk nynorsk");
   });
 
   test("one language is a list, and no param renders no switcher", async () => {
-    expect((await authed("?availableLocales=nb-NO")).headerHtml).toContain("uniformen-locale-menu");
-    expect((await authed()).headerHtml).not.toContain("uniformen-locale-menu");
+    expect((await authed("?availableLocales=nb-NO")).headerHtml).toContain(
+      'name="uniformen-locale"',
+    );
+    expect((await authed()).headerHtml).not.toContain('name="uniformen-locale"');
   });
 
   test("an anonymous bar gets the switcher as a control of its own, before the login link", async () => {
@@ -1339,9 +1336,10 @@ describe("/ssr availableLocales query param", () => {
     expect(signedInBar.headerHtml).not.toContain("Mine tilganger");
   });
 
-  test("only one control at a time: a signed-in bar has the section, not the chip", async () => {
+  test("only one control at a time: a signed-in bar has the settings, not the chip", async () => {
     const body = await authed("?availableLocales=nb-NO&availableLocales=en-GB");
-    expect(body.headerHtml).toContain("uniformen-locale-menu__heading");
+    expect(body.headerHtml).toContain('name="uniformen-locale"');
+    expect(body.headerHtml).not.toContain("uniformen-locale-menu__heading");
     expect(body.headerHtml).not.toContain("data-uniformen-locale-switcher-toggle");
   });
 
@@ -1468,6 +1466,78 @@ describe("aiAgentFlag", () => {
   test("is off when PostHog fails", async () => {
     fakePostHog(() => Promise.reject(new Error("network")));
     expect(await aiAgentFlag.isOn(user)).toBe(false);
+  });
+});
+
+describe("/ssr cookieBanner query param", () => {
+  const authed = async (query = "") => {
+    userInfoMock.respond = () =>
+      Response.json({ sub: "auth0|test", name: "Navn Navnesen", email: "navn@entur.org" });
+    // Use its own sub, because userinfo is cached by `tenant|sub` for the whole test run.
+    const token = await signInternalToken({ sub: "auth0|cookie-banner" });
+    return (await app.request(`/ssr${query}`, { headers: bearer(token) })).json();
+  };
+
+  test("loads the banner, allows it in the CSP and shows the cookie section", async () => {
+    const body = await authed("?cookieBanner=true");
+    expect(body.headAssets).toContain('<script id="usercentrics-cmp"');
+    expect(body.csp["script-src"]).toContain("https://web.cmp.usercentrics.eu");
+    expect(body.csp["connect-src"]).toContain(
+      "https://consent-api.service.consent.usercentrics.eu",
+    );
+    expect(body.csp["img-src"]).toContain("https://app.usercentrics.eu");
+    expect(body.csp["frame-src"]).toEqual(["https://web.cmp.usercentrics.eu"]);
+    expect(body.headerHtml).toContain("data-uniformen-settings-cookies");
+  });
+
+  test("every source is an exact origin, because some apps drop wildcard hosts", async () => {
+    const body = await authed("?cookieBanner=true");
+    expect(Object.values(body.csp).flat().join(" ")).not.toContain("*");
+  });
+
+  test("without it, there is no banner and no cookie section", async () => {
+    const body = await authed();
+    expect(body.headAssets).not.toContain("usercentrics");
+    expect(JSON.stringify(body.csp)).not.toContain("usercentrics");
+    expect(body.headerHtml).not.toContain("data-uniformen-settings-cookies");
+  });
+});
+
+describe("/ssr settings dialog", () => {
+  const authed = async (query = "") => {
+    userInfoMock.respond = () =>
+      Response.json({ sub: "auth0|test", name: "Navn Navnesen", email: "navn@entur.org" });
+    // Use its own sub, because userinfo is cached by `tenant|sub` for the whole test run.
+    const token = await signInternalToken({ sub: "auth0|settings-dialog" });
+    return (await app.request(`/ssr${query}`, { headers: bearer(token) })).json();
+  };
+
+  test("without cookieBanner, availableLocales or themeSwitcher, there are no settings", async () => {
+    const body = await authed();
+    expect(body.headerHtml).not.toContain("data-uniformen-settings-open");
+    expect(body.headerHtml).not.toContain("uniformen-settings-dialog");
+  });
+
+  test("each param turns the settings on", async () => {
+    for (const query of ["?cookieBanner=true", "?availableLocales=nb-NO", "?themeSwitcher=true"]) {
+      const body = await authed(query);
+      expect(body.headerHtml).toContain("data-uniformen-settings-open");
+      expect(body.headerHtml).toContain('id="uniformen-settings-dialog"');
+    }
+  });
+
+  test("themeSwitcher shows the colour mode section and sets the saved mode", async () => {
+    const body = await authed("?themeSwitcher=true");
+    expect(body.headerHtml).toContain('name="uniformen-color-mode"');
+    expect(body.headAssets).toContain("entur_color_mode");
+    expect(body.csp["script-src"]).toHaveLength(3);
+  });
+
+  test("without themeSwitcher, the saved colour mode is not used", async () => {
+    const body = await authed("?availableLocales=nb-NO");
+    expect(body.headerHtml).not.toContain('name="uniformen-color-mode"');
+    expect(body.headAssets).not.toContain("entur_color_mode");
+    expect(body.csp["script-src"]).toHaveLength(2);
   });
 });
 
