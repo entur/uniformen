@@ -22,14 +22,9 @@ describe("window event types", () => {
       id: "123",
       referenceId: null,
       href: "https://example.entur.org/",
-      action: "read",
     };
 
-    expect([locale.locale, sidebar.collapsed, notification.action]).toEqual([
-      "nn-NO",
-      true,
-      "read",
-    ]);
+    expect([locale.locale, sidebar.collapsed, notification.id]).toEqual(["nn-NO", true, "123"]);
   });
 
   it("rejects a detail the top bar would never dispatch", () => {

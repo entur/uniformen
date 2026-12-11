@@ -321,8 +321,9 @@ Check these when you add the proxy:
 - In Express, mount the adapter before `express.json()` and other body parsers. A
   parser that runs first leaves no body to send, and the adapter passes an error to
   `next`.
-- In Next.js, make sure the matcher in `middleware.ts` does not send
-  `/uniformen/api/*` to the login page. The proxy answers `401` itself.
+- In Next.js, make sure the matcher in `proxy.ts` (`middleware.ts` before Next.js 16)
+  does not send `/uniformen/api/*` to the login page. The proxy answers `401` itself.
+  Next.js' `proxy.ts` is not where this proxy goes: mount it in the route file.
 - A proxy in front of your app must not buffer or cache the answers. The proxy sets
   `Cache-Control: no-store`.
 

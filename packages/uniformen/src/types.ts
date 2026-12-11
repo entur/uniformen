@@ -178,7 +178,6 @@ declare global {
       id: string;
       referenceId: string | null;
       href: string;
-      action: "read";
     }>;
   }
 }
