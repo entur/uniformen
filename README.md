@@ -120,7 +120,7 @@ proxy, for example in Kotlin, follow these rules:
 | `POST /api/chat`                    | Sends the user's question to the chat. Only users who see the chat in the bar may use it.                                                                                                                                                                       |
 
 When the user clicks a notification, the bar dispatches a `uniformen:notification`
-event on `window` with `{ id, referenceId, href, action: "read" }`. On a plain left
+event on `window` with `{ id, referenceId, href }`. On a plain left
 click, the app can call `preventDefault()` to navigate itself, for example with its
 router. The bar still marks the notification as read. Call `preventDefault()` before
 the first `await`.
