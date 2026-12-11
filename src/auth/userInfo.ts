@@ -31,6 +31,8 @@ export type UserInfoService = {
     token: string,
     sub: string,
   ): Promise<UserInfo | undefined>;
+  /** Removes the user's cached userinfo, so the next lookup fetches it again. */
+  forget(tenantName: AuthTenant["name"], sub: string): void;
 };
 
 export type UserInfoServiceOptions = {
@@ -82,6 +84,10 @@ export class UserInfoServiceImpl implements UserInfoService {
     return this.cache.get(`${tenantName}|${sub}`, () =>
       this.fetchUserInfo(tenantName, userInfoUri, token),
     );
+  }
+
+  forget(tenantName: AuthTenant["name"], sub: string): void {
+    this.cache.delete(`${tenantName}|${sub}`);
   }
 
   private async fetchUserInfo(
