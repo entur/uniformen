@@ -48,7 +48,8 @@
   },
   "scripts": {
     "prepack": "bun run build",
-    "build": "bun run build:js && bun run build:server && bun run build:types",
+    "build": "bun run clean && bun run build:js && bun run build:server && bun run build:types",
+    "clean": "bun -e \"require('node:fs').rmSync('dist', { recursive: true, force: true })\"",
     "build:js": "bun build src/index.ts src/reactAdapter.tsx --outdir dist --target browser --format esm --external react --external html-react-parser --production",
     "build:server": "bun build src/proxy.ts src/express.ts --outdir dist --target node --format esm --production",
     "build:types": "tsc --project tsconfig.build.json",

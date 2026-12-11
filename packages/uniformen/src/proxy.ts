@@ -128,7 +128,8 @@ function isProxyMethod(method: string): method is ProxyMethod {
  * The browser calls the proxy with your app's session cookie, so the proxy checks
  * that the request comes from your own pages. It requires the header
  * `X-Uniformen: 1`, and rejects a request whose `Sec-Fetch-Site` is not
- * `same-origin`. It never answers a CORS preflight.
+ * `same-origin`. It never answers a CORS preflight itself, but a CORS middleware in
+ * your app may. The `Sec-Fetch-Site` check still rejects requests from other sites.
  *
  * It only sends the method, the path, the body, a few headers and the access token
  * to the Uniformen of `environment`. Your app's cookies and other headers are not
@@ -149,7 +150,8 @@ export function createUniformenProxy<Context = void>(
     }
 
     // A form or a link on another site cannot set this header. A script on another site
-    // can only set it after a CORS preflight, and the proxy never allows one.
+    // can only set it after a CORS preflight. The proxy never allows one, but a CORS
+    // middleware in the app may, so `Sec-Fetch-Site` is checked as well.
     if (request.headers.get("X-Uniformen") !== "1") return reply(403, "Forbidden");
     const fetchSite = request.headers.get("Sec-Fetch-Site");
     if (fetchSite !== null && fetchSite !== "same-origin") return reply(403, "Forbidden");
