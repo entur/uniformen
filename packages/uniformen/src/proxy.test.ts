@@ -35,7 +35,7 @@ function call(
 
 /** Returns a proxy that uses `t` as the token, unless `options` says otherwise. */
 function proxy(options: Partial<UniformenProxyOptions> = {}) {
-  return createUniformenProxy({ getAccessToken: () => "t", ...options });
+  return createUniformenProxy({ getAccessToken: () => "t", environment: "production", ...options });
 }
 
 afterEach(() => jest.restoreAllMocks());
@@ -55,16 +55,17 @@ describe("createUniformenProxy", () => {
     expect(headers["Authorization"]).toBe("Bearer user-token");
   });
 
-  it("sends production by default", async () => {
+  it("sends the request to the Uniformen of the environment", async () => {
     const sent = fakeUniformen();
-    await proxy()(call());
-    expect(sent[0]?.url).toBe("https://uniformen.entur.no/api/notifications/123/read");
+    await proxy({ environment: "staging" })(call());
+    expect(sent[0]?.url).toBe("https://uniformen.staging.entur.no/api/notifications/123/read");
   });
 
   it("passes the request and the context to getAccessToken", async () => {
     const sent = fakeUniformen();
     const handler = createUniformenProxy<{ user: string }>({
       getAccessToken: (request, context) => `${new URL(request.url).hostname}:${context.user}`,
+      environment: "production",
     });
 
     await handler(call(), { user: "ola" });
@@ -180,9 +181,9 @@ describe("createUniformenProxy", () => {
     expect(res.body).toBeNull();
   });
 
-  it("uses another base path", async () => {
+  it("uses another proxyUrl", async () => {
     const sent = fakeUniformen();
-    await proxy({ basePath: "/bff/bar/" })(call("/bff/bar/chat"));
+    await proxy({ proxyUrl: "/bff/bar/" })(call("/bff/bar/chat"));
     expect(sent[0]?.url).toBe("https://uniformen.entur.no/api/chat");
   });
 

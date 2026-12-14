@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, jest } from "bun:test";
 import { createServer, type IncomingMessage, type Server } from "node:http";
 import type { AddressInfo } from "node:net";
-import { uniformenProxyExpress } from "./express";
+import { createUniformenExpressProxy } from "./express";
 
 const realFetch = globalThis.fetch;
 
@@ -38,7 +38,7 @@ let server: Server | undefined;
  * Starts a Node server that runs `handler` like Express runs a route handler, and
  * returns its base URL. `errors` gets what the handler passes to `next`.
  */
-async function serve(handler: ReturnType<typeof uniformenProxyExpress<IncomingMessage>>) {
+async function serve(handler: ReturnType<typeof createUniformenExpressProxy<IncomingMessage>>) {
   const errors: unknown[] = [];
   server = createServer((req, res) => {
     void handler(req, res, (error) => {
@@ -58,13 +58,13 @@ afterEach(async () => {
   server = undefined;
 });
 
-describe("uniformenProxyExpress", () => {
+describe("createUniformenExpressProxy", () => {
   it("sends the request and its body to Uniformen with the token, and returns the reply", async () => {
     const sent = fakeUniformen(() =>
       Response.json({ reply: "svar", sessionId: "s" }, { headers: { "Set-Cookie": "x=y" } }),
     );
     const { url } = await serve(
-      uniformenProxyExpress({ getAccessToken: () => "user-token", environment: "dev" }),
+      createUniformenExpressProxy({ getAccessToken: () => "user-token", environment: "dev" }),
     );
 
     const res = await realFetch(`${url}/uniformen/api/chat`, {
@@ -91,8 +91,9 @@ describe("uniformenProxyExpress", () => {
   it("gets the token from the request", async () => {
     const sent = fakeUniformen(() => new Response(null, { status: 204 }));
     const { url } = await serve(
-      uniformenProxyExpress({
+      createUniformenExpressProxy({
         getAccessToken: async (req) => `token-for-${String(req.headers["x-test-user"])}`,
+        environment: "production",
       }),
     );
 
@@ -106,7 +107,9 @@ describe("uniformenProxyExpress", () => {
 
   it("uses the proxy's checks", async () => {
     const sent = fakeUniformen(() => new Response(null, { status: 204 }));
-    const { url } = await serve(uniformenProxyExpress({ getAccessToken: () => "t" }));
+    const { url } = await serve(
+      createUniformenExpressProxy({ getAccessToken: () => "t", environment: "production" }),
+    );
 
     const res = await realFetch(`${url}/uniformen/api/chat`, { method: "POST" });
 
@@ -116,7 +119,9 @@ describe("uniformenProxyExpress", () => {
 
   it("answers 413 for a body larger than 8 KiB", async () => {
     const sent = fakeUniformen(() => new Response(null, { status: 204 }));
-    const { url } = await serve(uniformenProxyExpress({ getAccessToken: () => "t" }));
+    const { url } = await serve(
+      createUniformenExpressProxy({ getAccessToken: () => "t", environment: "production" }),
+    );
 
     const res = await realFetch(`${url}/uniformen/api/chat`, {
       method: "POST",
@@ -130,7 +135,10 @@ describe("uniformenProxyExpress", () => {
 
   it("passes an error to next when a body parser has already read the body", async () => {
     fakeUniformen(() => new Response(null, { status: 204 }));
-    const handler = uniformenProxyExpress({ getAccessToken: () => "t" });
+    const handler = createUniformenExpressProxy({
+      getAccessToken: () => "t",
+      environment: "production",
+    });
     const errors: unknown[] = [];
     server = createServer((req, res) => {
       // Read the body first, like express.json() does.

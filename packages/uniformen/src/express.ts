@@ -2,7 +2,7 @@ import type { IncomingMessage, ServerResponse } from "node:http";
 import { pipeline } from "node:stream/promises";
 import { createUniformenProxy, type UniformenProxyOptions } from "./proxy.js";
 
-export type UniformenProxyExpressOptions<Req extends IncomingMessage> = Omit<
+export type UniformenExpressProxyOptions<Req extends IncomingMessage> = Omit<
   UniformenProxyOptions,
   "getAccessToken"
 > & {
@@ -24,11 +24,11 @@ export type UniformenProxyExpressOptions<Req extends IncomingMessage> = Omit<
  *
  *   app.all(
  *     "/uniformen/api/*splat",
- *     uniformenProxyExpress({ getAccessToken: (req: Request) => req.session.accessToken }),
+ *     createUniformenExpressProxy({ getAccessToken: (req: Request) => req.session.accessToken }),
  *   );
  */
-export function uniformenProxyExpress<Req extends IncomingMessage = IncomingMessage>(
-  options: UniformenProxyExpressOptions<Req>,
+export function createUniformenExpressProxy<Req extends IncomingMessage = IncomingMessage>(
+  options: UniformenExpressProxyOptions<Req>,
 ) {
   const { getAccessToken, ...proxyOptions } = options;
   const proxy = createUniformenProxy<Req>({
@@ -40,7 +40,7 @@ export function uniformenProxyExpress<Req extends IncomingMessage = IncomingMess
     if (req.readableEnded) {
       next(
         new Error(
-          "uniformenProxyExpress: the request body was already read. Mount it before express.json() and other body parsers.",
+          "createUniformenExpressProxy: the request body was already read. Mount it before express.json() and other body parsers.",
         ),
       );
       return;

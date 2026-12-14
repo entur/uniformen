@@ -101,7 +101,7 @@ export type FetchUniformenParams = {
   /**
    * The path in your app where the top bar sends its requests, such as marking a
    * notification as read or asking the chat a question. Mount `createUniformenProxy`
-   * from `@entur/uniformen/proxy` (or `uniformenProxyExpress` from
+   * from `@entur/uniformen/proxy` (or `createUniformenExpressProxy` from
    * `@entur/uniformen/express`) on the same path. The browser then calls your own
    * origin with your session cookie, and your server adds the user's access token.
    *

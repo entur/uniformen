@@ -5,8 +5,8 @@ import { PACKAGE_VERSION } from "./version.js";
 export type { Environment } from "./types.js";
 
 /** The methods the proxy forwards. Every other method gets `405`. */
-export const PROXY_METHODS = ["GET", "POST", "PUT", "PATCH", "DELETE"] as const;
-export type ProxyMethod = (typeof PROXY_METHODS)[number];
+const PROXY_METHODS = ["GET", "POST", "PUT", "PATCH", "DELETE"] as const;
+type ProxyMethod = (typeof PROXY_METHODS)[number];
 
 type AccessToken = string | null | undefined;
 
@@ -20,13 +20,16 @@ export type UniformenProxyOptions<Context = void> = {
    * Leave it out when you can read the session without it, as in Next.js.
    */
   getAccessToken: (request: Request, context: Context) => AccessToken | Promise<AccessToken>;
-  /** The Uniformen environment to send requests to. The default is `production`. */
-  environment?: Environment;
+  /**
+   * The Uniformen environment to send requests to. Use the same value as when you
+   * fetch the layout.
+   */
+  environment: Environment;
   /**
    * The path your app mounts the proxy on. It must be the same path that you send
-   * as `proxyUrl`. The default is `/uniformen/api`.
+   * as `params.proxyUrl` when you fetch the layout. The default is `/uniformen/api`.
    */
-  basePath?: string;
+  proxyUrl?: string;
   /**
    * How long to wait for Uniformen to start answering. The default is 40 seconds,
    * so a chat reply has time. A body that is still arriving after that is not cut off.
@@ -41,13 +44,13 @@ export type UniformenProxyHandler<Context = void> = [Context] extends [void]
 
 export type UniformenProxy<Context = void> = UniformenProxyHandler<Context> & {
   /**
-   * The same handler once for each method in `PROXY_METHODS`. In Next.js, export
+   * The same handler once for each method the proxy forwards. In Next.js, export
    * them from the route file.
    */
   routes: Record<ProxyMethod, UniformenProxyHandler<Context>>;
 };
 
-const DEFAULT_BASE_PATH = "/uniformen/api";
+const DEFAULT_PROXY_URL = "/uniformen/api";
 const DEFAULT_TIMEOUT_MS = 40_000;
 
 /** Uniformen rejects a body larger than 8 KiB, so the proxy stops it before the token is sent. */
@@ -117,9 +120,9 @@ function isProxyMethod(method: string): method is ProxyMethod {
 
 /**
  * Returns a proxy that sends requests from the Uniformen top bar to Uniformen, with
- * the user's access token. Mount it on every method in `PROXY_METHODS` for
- * `<basePath>/*` in your app's server, and send the same `basePath` as `proxyUrl` when
- * you fetch the layout.
+ * the user's access token. Mount it on `GET`, `POST`, `PUT`, `PATCH` and `DELETE` for
+ * `<proxyUrl>/*` in your app's server, and send the same `proxyUrl` when you fetch
+ * the layout.
  *
  * The proxy takes a Fetch `Request` and returns a `Response`, so it works in any
  * server that uses the Fetch API, such as Hono, Bun, Next.js and TanStack Start. For
@@ -138,9 +141,9 @@ function isProxyMethod(method: string): method is ProxyMethod {
 export function createUniformenProxy<Context = void>(
   options: UniformenProxyOptions<Context>,
 ): UniformenProxy<Context> {
-  let basePath = options.basePath ?? DEFAULT_BASE_PATH;
+  let basePath = options.proxyUrl ?? DEFAULT_PROXY_URL;
   while (basePath.endsWith("/")) basePath = basePath.slice(0, -1);
-  const origin = ENVIRONMENT_HOSTNAMES[options.environment ?? "production"];
+  const origin = ENVIRONMENT_HOSTNAMES[options.environment];
   const timeoutMs = options.timeoutMs ?? DEFAULT_TIMEOUT_MS;
 
   async function proxy(request: Request, context: Context): Promise<Response> {

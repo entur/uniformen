@@ -301,12 +301,12 @@ For Express, use the adapter. It needs no extra dependency:
 
 ```ts
 import type { Request } from "express";
-import { uniformenProxyExpress } from "@entur/uniformen/express";
+import { createUniformenExpressProxy } from "@entur/uniformen/express";
 
 // Mount it before express.json() and other body parsers.
 app.all(
   "/uniformen/api/*splat",
-  uniformenProxyExpress({
+  createUniformenExpressProxy({
     getAccessToken: (req: Request) => req.session.accessToken,
     environment: "dev",
   }),
@@ -314,8 +314,9 @@ app.all(
 app.use(express.json());
 ```
 
-If you mount the proxy on another path, pass the same path as `basePath` to the
-proxy and as `params.proxyUrl`.
+If you mount the proxy on another path, pass the same path as `proxyUrl` to the
+proxy and as `params.proxyUrl`. Pass the same `environment` to the proxy as when you
+fetch the layout. The proxy has no default environment.
 
 Check these when you add the proxy:
 
