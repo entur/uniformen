@@ -20,6 +20,8 @@ declare global {
  *   the dialog opens again.
  * - A colour mode change sets `data-color-mode` on `<html>`, saves the
  *   `entur_color_mode` cookie for one year, and dispatches `uniformen:color-mode`.
+ * - With `proxyUrl` on the header, both changes are also saved in the user's
+ *   profile with `PATCH /api/preferences`.
  * - The cookie button opens the settings layer of the Usercentrics cookie banner,
  *   where the user can change each choice.
  *
@@ -34,6 +36,31 @@ export default function settingsDialogHandlers() {
   const userMenuToggle = document.querySelector("[data-uniformen-user-menu-toggle]");
 
   const REOPEN_KEY = "uniformen:settings-open";
+
+  /**
+   * Saves the user's choice through the app's proxy. Does nothing without
+   * `proxyUrl`, because the markup has no token for this route.
+   */
+  const savePreference = (preference: { locale: string } | { theme: string }) => {
+    const proxyUrl = dialog
+      .closest("[data-uniformen-proxy-url]")
+      ?.getAttribute("data-uniformen-proxy-url");
+    if (!proxyUrl) return;
+    // `keepalive` lets the request finish when the app reloads the page after a
+    // language change. The choice already applies on this page, so a failed save
+    // is ignored.
+    fetch(`${proxyUrl.replace(/\/+$/, "")}/preferences`, {
+      method: "PATCH",
+      keepalive: true,
+      redirect: "manual",
+      // The app's session cookie is the credential. The app's server adds the token.
+      credentials: "same-origin",
+      // The app's server rejects requests without the X-Uniformen header. A plain
+      // form on another site cannot send it.
+      headers: { "Content-Type": "application/json", "X-Uniformen": "1" },
+      body: JSON.stringify(preference),
+    }).catch(() => undefined);
+  };
 
   const open = () => {
     // Close the user menu, so it is not open behind the dialog.
@@ -98,6 +125,7 @@ export default function settingsDialogHandlers() {
       try {
         sessionStorage.setItem(REOPEN_KEY, "true");
       } catch {}
+      savePreference({ locale: value });
       window.dispatchEvent(new CustomEvent("uniformen:locale", { detail: { locale: value } }));
     }
 
@@ -105,6 +133,7 @@ export default function settingsDialogHandlers() {
       root.setAttribute("data-color-mode", value);
       const secure = location.protocol === "https:" ? "; secure" : "";
       document.cookie = `entur_color_mode=${value}; path=/; max-age=31536000; samesite=lax${secure}`;
+      savePreference({ theme: value });
       window.dispatchEvent(
         new CustomEvent("uniformen:color-mode", { detail: { colorMode: value } }),
       );

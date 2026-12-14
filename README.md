@@ -157,7 +157,9 @@ settings dialog, which opens from "Innstillinger" in the user menu. Only send it
 your app supports dark mode. The choice is saved in the `entur_color_mode` cookie
 (`light` or `dark`) for one year, on the app's own host. With `themeSwitcher=true`,
 `headAssets` also has a script that reads the cookie before the first paint and sets
-`data-color-mode` on `<html>`. Without the cookie, your app's value stays. When the user changes the
+`data-color-mode` on `<html>`. Without the cookie, your app's value stays. With
+[`proxyUrl`](#proxy), the settings dialog also saves the language and the colour mode
+in the user's profile with `PATCH /api/preferences`. When the user changes the
 colour mode, Uniformen sets the attribute and dispatches an event:
 
 ```ts

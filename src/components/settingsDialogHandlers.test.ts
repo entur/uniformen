@@ -38,6 +38,10 @@ class FakeInput extends FakeElement {
 
 class FakeDialog extends FakeElement {
   open = false;
+  proxyUrl: string | null = null;
+  closest() {
+    return this.proxyUrl === null ? null : { getAttribute: () => this.proxyUrl };
+  }
   readonly closeButton = new FakeElement();
   readonly cookieButton = new FakeElement();
   readonly light = new FakeInput("uniformen-color-mode", "light");
@@ -65,6 +69,7 @@ let root: FakeElement;
 let cookie: string;
 let events: { type: string; detail: unknown }[];
 let storage: Map<string, string>;
+let requests: { url: string; init: RequestInit }[];
 const saved = { ...globalThis };
 
 beforeEach(() => {
@@ -75,12 +80,17 @@ beforeEach(() => {
   cookie = "";
   events = [];
   storage = new Map();
+  requests = [];
   toggle.setAttribute("aria-expanded", "true");
   Object.assign(globalThis, {
     HTMLElement: FakeElement,
     HTMLInputElement: FakeInput,
     HTMLDialogElement: FakeDialog,
     location: { protocol: "https:" },
+    fetch: (url: string, init: RequestInit) => {
+      requests.push({ url, init });
+      return Promise.resolve(new Response(null, { status: 204 }));
+    },
     sessionStorage: {
       getItem: (key: string) => storage.get(key) ?? null,
       setItem: (key: string, value: string) => storage.set(key, value),
@@ -119,6 +129,7 @@ afterEach(() => {
     "HTMLInputElement",
     "HTMLDialogElement",
     "location",
+    "fetch",
     "sessionStorage",
     "CustomEvent",
     "window",
@@ -167,6 +178,27 @@ test("picking a language announces it and saves no cookie", () => {
   dialog.fire("change", dialog.pickedLocale);
   expect(events).toEqual([{ type: "uniformen:locale", detail: { locale: "en-GB" } }]);
   expect(cookie).toBe("");
+});
+
+test("without proxyUrl, a change is not sent to uniformen", () => {
+  dialog.fire("change", dialog.dark);
+  dialog.fire("change", dialog.pickedLocale);
+  expect(requests).toEqual([]);
+});
+
+test("with proxyUrl, a change is saved in the user's preferences through the proxy", () => {
+  dialog.proxyUrl = "/uniformen/api/";
+  dialog.fire("change", dialog.dark);
+  dialog.fire("change", dialog.pickedLocale);
+  expect(requests.map(({ url, init }) => [url, init.method, init.body])).toEqual([
+    ["/uniformen/api/preferences", "PATCH", '{"theme":"dark"}'],
+    ["/uniformen/api/preferences", "PATCH", '{"locale":"en-GB"}'],
+  ]);
+  expect(requests[0]?.init).toMatchObject({
+    keepalive: true,
+    credentials: "same-origin",
+    headers: { "Content-Type": "application/json", "X-Uniformen": "1" },
+  });
 });
 
 test("the head script sets the saved colour mode, and leaves the page alone without one", () => {
