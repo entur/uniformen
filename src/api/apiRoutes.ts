@@ -24,6 +24,9 @@ export const MAX_BODY_BYTES = 8 * 1024;
  * Limits how often one user can save preferences. Every save is a call to the Auth0
  * Management API, and Auth0 rate limits that API for the whole tenant. Without this
  * limit, one user could use up the limit for everyone else in the tenant.
+ *
+ * The key is the user's `sub` from the verified token. Never use a value from the
+ * request, because a user could then send a new key with each request.
  */
 export const preferencesRateLimit = new RateLimiter({ limit: 10, windowMs: 60_000 });
 
