@@ -97,7 +97,7 @@ function withTrailingSlash(uri: string): string {
 }
 
 /** `undefined` when the partner Management API client is not configured. */
-export const partnerUserMetadata = config.partnerManagementClient
+export const partnerUserMetadataService = config.partnerManagementClient
   ? new UserMetadataService({
       apiBaseUri: config.partnerManagementClient.apiBaseUri,
       tokens: new MachineTokenProvider(config.partnerManagementClient),

@@ -7,7 +7,7 @@ import { JwksUnavailableError, validateJwt } from "../auth/validateJwt";
 import { notificationService } from "../auth/notifications";
 import { deleteNotificationWithToken } from "../auth/notificationsProxy";
 import { userInfoService } from "../auth/userInfo";
-import { partnerUserMetadata, type UserMetadataService } from "../auth/userMetadata";
+import { partnerUserMetadataService, type UserMetadataService } from "../auth/userMetadata";
 import { addChatRoute, type ChatProxyConfig } from "../chat/chatProxy";
 import { problem, problemResponse } from "../http/problem";
 import { RateLimiter } from "../http/rateLimit";
@@ -133,7 +133,7 @@ export function apiRoutes(
   server: OpenAPIHono,
   chatConfig: ChatProxyConfig | undefined,
   requireUser: MiddlewareHandler = createRequireUser(validateJwt),
-  userMetadata: UserMetadataService | null = partnerUserMetadata ?? null,
+  userMetadata: UserMetadataService | null = partnerUserMetadataService ?? null,
 ): void {
   server.use(
     "/api/*",
