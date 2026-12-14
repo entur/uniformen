@@ -10,6 +10,7 @@ import { userInfoService } from "../auth/userInfo";
 import { partnerUserMetadata, type UserMetadataService } from "../auth/userMetadata";
 import { addChatRoute, type ChatProxyConfig } from "../chat/chatProxy";
 import { problem, problemResponse } from "../http/problem";
+import { RateLimiter } from "../http/rateLimit";
 import { aiAgentFlag } from "../ssr/ssr";
 import { LOCALES, THEMES } from "../types";
 
@@ -18,6 +19,13 @@ import { LOCALES, THEMES } from "../types";
  * uses the same limit, so change both together.
  */
 export const MAX_BODY_BYTES = 8 * 1024;
+
+/**
+ * Limits how often one user can save preferences. Every save is a call to the Auth0
+ * Management API, and Auth0 rate limits that API for the whole tenant. Without this
+ * limit, one user could use up the limit for everyone else in the tenant.
+ */
+export const preferencesRateLimit = new RateLimiter({ limit: 10, windowMs: 60_000 });
 
 /**
  * Returns middleware that only lets a request through when it has a valid access
@@ -103,6 +111,12 @@ const updatePreferencesRoute = createRoute({
     403: problemResponse(
       "The token does not belong to a user in the partner tenant, for example a machine token.",
     ),
+    429: {
+      ...problemResponse("The user has saved preferences too often. Try again later."),
+      headers: z.object({
+        "Retry-After": z.string().openapi({ description: "Seconds until the user may try again." }),
+      }),
+    },
     502: problemResponse("The preferences could not be saved."),
     503: problemResponse(
       "Saving preferences is not configured, or the keys to check the access token could not be fetched.",
@@ -166,6 +180,12 @@ export function apiRoutes(
         return problem(c, 403, "Forbidden");
       }
       if (!userMetadata) return problem(c, 503, "Service Unavailable");
+
+      const retryAfter = preferencesRateLimit.take(sub);
+      if (retryAfter !== undefined) {
+        c.header("Retry-After", String(retryAfter));
+        return problem(c, 429, "Too Many Requests");
+      }
 
       const { locale, theme } = c.req.valid("json");
       const result = await userMetadata.update(sub, { locale, theme });

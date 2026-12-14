@@ -15,7 +15,7 @@ import { notificationService } from "../auth/notifications";
 import { JwksUnavailableError } from "../auth/validateJwt";
 import { userInfoService } from "../auth/userInfo";
 import { validateJwt } from "../auth/validateJwt";
-import { apiRoutes, createRequireUser } from "./apiRoutes";
+import { apiRoutes, createRequireUser, preferencesRateLimit } from "./apiRoutes";
 import { OpenAPIHono } from "@hono/zod-openapi";
 
 const read = (id: string, token?: string) =>
@@ -60,6 +60,7 @@ beforeEach(() => {
   sporaiMock.reset();
   partnerTokenMock.reset();
   userMetadataMock.reset();
+  preferencesRateLimit.clear();
 });
 
 afterEach(() => {
@@ -215,6 +216,21 @@ describe("PATCH /api/preferences", () => {
 
     expect(res.status).toBe(502);
     expect(await res.text()).not.toContain("secret");
+  });
+
+  test("answers 429 when one user saves too often, without calling Auth0", async () => {
+    const token = await signPartnerToken({ sub: "auth0|busy" });
+    for (let i = 0; i < 10; i++) {
+      expect((await savePreferences({ theme: "dark" }, token)).status).toBe(204);
+    }
+
+    const res = await savePreferences({ theme: "dark" }, token);
+
+    expect(res.status).toBe(429);
+    expect(Number(res.headers.get("Retry-After"))).toBeGreaterThan(0);
+    expect(userMetadataMock.requests).toHaveLength(10);
+    const other = await signPartnerToken({ sub: "auth0|calm" });
+    expect((await savePreferences({ theme: "dark" }, other)).status).toBe(204);
   });
 
   test("answers 503 when the Management API client is not configured", async () => {
