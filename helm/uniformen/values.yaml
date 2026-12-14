@@ -35,3 +35,5 @@ common:
     auth-credentials:
       - MNG_AUTH0_INT_CLIENT_ID
       - MNG_AUTH0_INT_CLIENT_SECRET
+    posthog-credentials:
+      - POSTHOG_API_KEY
