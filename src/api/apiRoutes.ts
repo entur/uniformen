@@ -86,14 +86,14 @@ const updatePreferencesRoute = createRoute({
   security: [{ Bearer: [] }],
   request: {
     body: {
+      description: "A value that is left out keeps its saved value.",
       required: true,
       content: { "application/json": { schema: preferencesSchema } },
     },
   },
   responses: {
     204: {
-      description:
-        "The preferences are saved in the user's Auth0 profile. A value that is not in the body keeps its saved value.",
+      description: "The preferences are saved.",
     },
     400: problemResponse("The body is not valid."),
     401: {
@@ -103,7 +103,7 @@ const updatePreferencesRoute = createRoute({
     403: problemResponse(
       "The token does not belong to a user in the partner tenant, for example a machine token.",
     ),
-    502: problemResponse("Auth0 did not save the preferences."),
+    502: problemResponse("The preferences could not be saved."),
     503: problemResponse(
       "Saving preferences is not configured, or the keys to check the access token could not be fetched.",
     ),
@@ -168,10 +168,7 @@ export function apiRoutes(
       if (!userMetadata) return problem(c, 503, "Service Unavailable");
 
       const { locale, theme } = c.req.valid("json");
-      const result = await userMetadata.update(sub, {
-        ...(locale && { entur_locale: locale }),
-        ...(theme && { entur_theme: theme }),
-      });
+      const result = await userMetadata.update(sub, { locale, theme });
       if (result !== "ok") return problem(c, 502, "Bad Gateway");
       userInfoService.forget("partner", sub);
       return c.body(null, 204);

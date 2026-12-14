@@ -26,7 +26,7 @@ beforeEach(() => {
 });
 
 test("sends the preferences as user_metadata with the machine token", async () => {
-  expect(await service().update("auth0|abc", { entur_locale: "en-GB" })).toBe("ok");
+  expect(await service().update("auth0|abc", { locale: "en-GB" })).toBe("ok");
 
   expect(userMetadataMock.requests).toEqual([
     {
@@ -38,7 +38,7 @@ test("sends the preferences as user_metadata with the machine token", async () =
 });
 
 test("encodes the user id, so it cannot change the path", async () => {
-  await service().update("auth0|../../clients", { entur_theme: "dark" });
+  await service().update("auth0|../../clients", { theme: "dark" });
 
   expect(userMetadataMock.requests.map((r) => r.userId)).toEqual(["auth0|../../clients"]);
 });
@@ -48,7 +48,7 @@ test("gets a new token and tries once more when Auth0 answers 401", async () => 
   userMetadataMock.respond = () =>
     ++calls === 1 ? new Response(null, { status: 401 }) : Response.json({});
 
-  expect(await service().update("auth0|abc", { entur_theme: "auto" })).toBe("ok");
+  expect(await service().update("auth0|abc", { theme: "auto" })).toBe("ok");
   expect(partnerTokenMock.calls).toBe(2);
   expect(userMetadataMock.requests).toHaveLength(2);
 });
@@ -56,20 +56,20 @@ test("gets a new token and tries once more when Auth0 answers 401", async () => 
 test("fails after two 401 answers", async () => {
   userMetadataMock.respond = () => new Response(null, { status: 401 });
 
-  expect(await service().update("auth0|abc", { entur_theme: "auto" })).toBe("failed");
+  expect(await service().update("auth0|abc", { theme: "auto" })).toBe("failed");
   expect(userMetadataMock.requests).toHaveLength(2);
 });
 
 test("fails without retrying on other errors", async () => {
   userMetadataMock.respond = () => new Response(null, { status: 429 });
 
-  expect(await service().update("auth0|abc", { entur_theme: "light" })).toBe("failed");
+  expect(await service().update("auth0|abc", { theme: "light" })).toBe("failed");
   expect(userMetadataMock.requests).toHaveLength(1);
 });
 
 test("fails without calling Auth0 when there is no machine token", async () => {
   const tokens = { getToken: async () => undefined, clear: () => {} };
 
-  expect(await service(tokens).update("auth0|abc", { entur_theme: "light" })).toBe("failed");
+  expect(await service(tokens).update("auth0|abc", { theme: "light" })).toBe("failed");
   expect(userMetadataMock.requests).toBeEmpty();
 });

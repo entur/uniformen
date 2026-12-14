@@ -3,10 +3,10 @@ import { logger } from "../logging/logger";
 import type { Locale, Theme } from "../types";
 import { MachineTokenProvider } from "./machineToken";
 
-/** The user's choices, with the key names they have in Auth0's `user_metadata`. */
+/** The user's choices. A value that is `undefined` is not changed. */
 export type UserPreferences = {
-  entur_locale?: Locale;
-  entur_theme?: Theme;
+  locale?: Locale;
+  theme?: Theme;
 };
 
 /**
@@ -68,7 +68,7 @@ export class UserMetadataService {
           "Content-Type": "application/json",
           Accept: "application/json",
         },
-        body: JSON.stringify({ user_metadata: preferences }),
+        body: JSON.stringify({ user_metadata: toUserMetadata(preferences) }),
         signal: AbortSignal.timeout(this.timeoutMs),
       });
       if (res.ok) return "ok";
@@ -82,6 +82,14 @@ export class UserMetadataService {
       return "failed";
     }
   }
+}
+
+/** Returns the preferences with the key names they have in Auth0's `user_metadata`. */
+function toUserMetadata({ locale, theme }: UserPreferences) {
+  return {
+    ...(locale && { entur_locale: locale }),
+    ...(theme && { entur_theme: theme }),
+  };
 }
 
 function withTrailingSlash(uri: string): string {
