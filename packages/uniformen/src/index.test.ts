@@ -18,7 +18,13 @@ describe("window event types", () => {
     const locale: WindowEventMap["uniformen:locale"]["detail"] = { locale: "nn-NO" };
     const sidebar: WindowEventMap["uniformen:sidebar"]["detail"] = { collapsed: true };
 
-    expect([locale.locale, sidebar.collapsed]).toEqual(["nn-NO", true]);
+    const notification: WindowEventMap["uniformen:notification"]["detail"] = {
+      id: "123",
+      referenceId: null,
+      href: "https://example.entur.org/",
+    };
+
+    expect([locale.locale, sidebar.collapsed, notification.id]).toEqual(["nn-NO", true, "123"]);
   });
 
   it("rejects a detail the top bar would never dispatch", () => {

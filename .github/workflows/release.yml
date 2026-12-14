@@ -13,6 +13,8 @@ on:
         required: true
         type: string
 
+permissions: {}
+
 jobs:
   release-please:
     if: ${{ github.event_name == 'push' }}
@@ -42,6 +44,7 @@ jobs:
         with:
           # Empty on a push, so the push commit is checked out.
           ref: ${{ inputs.tag }}
+          persist-credentials: false
       - uses: jdx/mise-action@3277a0f272901982804abc53abd93520db809be4 # v5.4.0
         with:
           # Dependabot does not update this version. Bump it by hand.

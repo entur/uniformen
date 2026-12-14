@@ -8,8 +8,6 @@ export type UniformenNotificationDetail = {
   referenceId: string | null;
   /** Where the notification links to. */
   href: string;
-  /** What uniformen does with the notification. */
-  action: "read";
 };
 
 declare global {
@@ -74,7 +72,6 @@ export default function notificationsHandler() {
       id,
       referenceId: item.getAttribute("data-uniformen-notification-reference-id"),
       href: item instanceof HTMLAnchorElement ? item.href : "",
-      action: "read",
     };
     const appNavigates = !window.dispatchEvent(
       new CustomEvent("uniformen:notification", { detail, cancelable: navigates }),

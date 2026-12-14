@@ -250,4 +250,12 @@ describe("environment switcher", () => {
     expect(html).not.toContain("uniformen-env-switcher");
     expect(html).toContain('class="uniformen-env-badge"');
   });
+
+  test("an application in only one environment keeps the static chip", async () => {
+    const html = await render({ environment: "production", activeAppId: "kiportal" });
+    expect(html).not.toContain("uniformen-env-switcher");
+    expect(html).not.toContain("href=");
+    expect(html).toContain('class="uniformen-env-badge"');
+    expect(html).toContain('class="uniformen-env-badge__label">PROD');
+  });
 });

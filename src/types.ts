@@ -3,6 +3,11 @@ export const LOCALES = ["nb-NO", "nn-NO", "en-GB"] as const;
 
 export type Locale = (typeof LOCALES)[number];
 
+/** The colour themes a user can choose. `auto` follows the operating system. */
+export const THEMES = ["light", "dark", "auto"] as const;
+
+export type Theme = (typeof THEMES)[number];
+
 export type Notifications = {
   items: {
     /** The notification center's id. The browser sends it to `/api/`. */
