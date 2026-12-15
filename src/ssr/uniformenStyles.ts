@@ -14,6 +14,20 @@ import {
   semantic,
 } from "@entur/tokens";
 import uniformenCss from "./uniformen.css" with { type: "text" };
+import topNavigationCss from "./TopNavigation.style.css" with { type: "text" };
+import sidebarToggleIconCss from "../components/icons/SidebarToggleIcon.style.css" with { type: "text" };
+import environmentBadgeCss from "./EnvironmentBadge.style.css" with { type: "text" };
+import navigationLogoCss from "./NavigationLogo.style.css" with { type: "text" };
+import appSwitcherCss from "../components/AppSwitcher.style.css" with { type: "text" };
+import userMenuCss from "../components/UserMenu.style.css" with { type: "text" };
+import localeSwitcherCss from "../components/LocaleSwitcher.style.css" with { type: "text" };
+import notificationsMenuCss from "../components/NotificationsMenu.style.css" with { type: "text" };
+import localeMenuCss from "../components/LocaleMenu.style.css" with { type: "text" };
+import chatDrawerCss from "../components/ChatDrawer.style.css" with { type: "text" };
+import chatTextAreaCss from "../components/ChatTextArea.style.css" with { type: "text" };
+import sendIconButtonCss from "../components/SendIconButton.style.css" with { type: "text" };
+import chatMessageCss from "../components/ChatMessage.style.css" with { type: "text" };
+import newChatButtonCss from "../components/NewChatButton.style.css" with { type: "text" };
 import { sha256Source } from "./sha256";
 import { environment, type Environment } from "../config";
 
@@ -403,10 +417,32 @@ const DARK_VARS = `[data-color-mode="dark"] :is(.uniformen-top-nav, ${PANELS}) {
 }
 `;
 
+// The order of this list is the cascade order. Moving a file can change which rule
+// wins when two rules have the same specificity.
+const STATIC_CSS = [
+  uniformenCss,
+  topNavigationCss,
+  sidebarToggleIconCss,
+  environmentBadgeCss,
+  navigationLogoCss,
+  appSwitcherCss,
+  userMenuCss,
+  localeSwitcherCss,
+  notificationsMenuCss,
+  localeMenuCss,
+  chatDrawerCss,
+  chatTextAreaCss,
+  sendIconButtonCss,
+  chatMessageCss,
+  newChatButtonCss,
+]
+  .map((css) => css.trim())
+  .join("\n");
+
 // Built once at startup, for the environment this instance runs in.
 const UNIFORMEN_CSS =
   buildRootVars(environment).trim() +
-  uniformenCss.trim() +
+  STATIC_CSS +
   CONTRAST_VARS +
   DARK_VARS +
   buildEnvModeVars(environment);

@@ -1084,12 +1084,14 @@ describe("/ssr top bar chrome", () => {
 
   test("the chip panels hang leftwards, so none of them can run off the page", async () => {
     const body = await (await app.request("/ssr")).json();
-    const rule = body.headAssets.match(
-      /\.uniformen-user-menu__panel,\s*\.uniformen-locale-switcher__panel \{([^}]*)\}/,
-    )?.[1];
-    expect(rule).toContain("position: absolute");
-    expect(rule).toContain("right: 0");
-    expect(rule).not.toContain("left: 0");
+    for (const panel of ["user-menu", "locale-switcher"]) {
+      const rule = body.headAssets.match(
+        new RegExp(`\\n\\.uniformen-${panel}__panel \\{([^}]*)\\}`),
+      )?.[1];
+      expect(rule).toContain("position: absolute");
+      expect(rule).toContain("right: 0");
+      expect(rule).not.toContain("left: 0");
+    }
     expect(body.headAssets).not.toMatch(/@media[^{]*\{[^}]*__panel[^}]*left: auto/);
   });
 

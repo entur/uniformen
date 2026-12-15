@@ -1,0 +1,106 @@
+.uniformen-chat-drawer {
+  display: flex;
+  flex-direction: column;
+  position: fixed;
+  /* Place the drawer right below the bar. The sum is the nav height and the strip
+     height (zero in production). */
+  top: calc(var(--top-nav-height) + var(--uniformen-env-strip-height));
+  right: 0;
+  bottom: 0;
+  box-sizing: border-box;
+  /* `min-width` wins over `max-width`, so the 25rem minimum is put inside `width`.
+     Then `max-width` can still keep the drawer inside a narrow viewport. */
+  width: max(25rem, 30vw);
+  max-width: 100%;
+  padding: var(--uniformen-space-large);
+  overflow-y: auto;
+  font-family: Nationale, sans-serif;
+  z-index: calc(var(--uniformen-z-popover) + 1);
+  background: var(--uniformen-drawer);
+  color: var(--uniformen-on-drawer);
+  box-shadow: var(--uniformen-shadow-panel);
+  animation: uniformen-slide-in-right 0.1s ease-out;
+}
+
+/* The drawer only gets focus from a click, so it does not need a focus ring. */
+.uniformen-chat-drawer:focus {
+  outline: none;
+}
+
+/* `display: flex` above would otherwise show the drawer when it has `hidden`. */
+.uniformen-chat-drawer[hidden] {
+  display: none;
+}
+
+/* The name has the uniformen prefix because keyframe names are global, and the
+   consuming app may have its own keyframes with a common name. */
+@keyframes uniformen-slide-in-right {
+  from {
+    transform: translateX(100%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .uniformen-chat-drawer {
+    animation: none;
+  }
+}
+
+.uniformen-chat-drawer__close {
+  position: absolute;
+  top: var(--uniformen-space-medium);
+  right: var(--uniformen-space-medium);
+}
+
+/* The bar's icon buttons use the bar colours for hover and active. On the drawer,
+   the close button uses the design system's icon button colours instead. */
+.uniformen-chat-drawer__close:hover {
+  background: var(--uniformen-icon-button-hover);
+}
+
+.uniformen-chat-drawer__close:active {
+  background: var(--uniformen-icon-button-active);
+  color: var(--uniformen-on-icon-button-active);
+}
+
+.uniformen-chat-drawer__title {
+  margin: 0 0 var(--uniformen-space-medium);
+  font-size: var(--uniformen-font-xl);
+  font-weight: var(--uniformen-weight-heading);
+}
+
+/* The chat log fills the space between the title and the text area, and scrolls
+   when the messages do not fit. */
+.uniformen-chat-window {
+  display: flex;
+  flex-direction: column;
+  gap: var(--uniformen-space-small);
+  flex: 1;
+  min-height: 10rem;
+  margin-bottom: var(--uniformen-space-medium);
+  padding: var(--uniformen-space-small);
+  overflow-y: auto;
+  /* The Figma design uses a 10px radius. The design system has no token for it. */
+  border-radius: 0.625rem;
+  background: var(--uniformen-form-fill);
+}
+
+.uniformen-chat-drawer__footer {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: var(--uniformen-space-medium);
+  padding-top: var(--uniformen-space-large);
+}
+
+/* The divider above the first question of a restarted chat. The line is above the
+   text and goes across the whole chat window, so a narrow window does not hide it.
+   `currentColor` keeps the line visible in both modes. */
+.uniformen-chat-restarted {
+  margin: 0;
+  padding-top: var(--uniformen-space-xs);
+  border-top: 1px solid currentColor;
+  color: var(--uniformen-on-chat);
+  font-size: var(--uniformen-font-sm);
+  text-align: center;
+}

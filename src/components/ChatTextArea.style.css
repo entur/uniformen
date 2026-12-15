@@ -1,0 +1,49 @@
+.uniformen-chat-textarea__wrapper {
+  position: relative;
+}
+
+.uniformen-chat-textarea {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  /* The send button is centred on this starting height. Change both together. */
+  height: 5rem;
+  min-height: 5rem;
+  margin: 0;
+  padding: var(--uniformen-space-small);
+  /* Leave room on the right so the text does not go under the send button. */
+  padding-right: calc(2 * var(--uniformen-space-small) + 2.5rem);
+  border: 1px solid var(--uniformen-form-border);
+  background: var(--uniformen-form-fill);
+  color: var(--uniformen-form-text);
+  font: inherit;
+  font-size: var(--uniformen-font-lg);
+  line-height: var(--uniformen-line-md);
+  resize: vertical;
+  /* The Figma design uses a 10px radius. The design system has no token for it. */
+  border-radius: 0.625rem;
+}
+
+.uniformen-chat-textarea::placeholder {
+  color: var(--uniformen-form-label);
+  opacity: 1;
+}
+
+.uniformen-chat-textarea:hover {
+  border-color: var(--uniformen-form-border-interactive);
+}
+
+.uniformen-chat-textarea:focus-visible {
+  border-color: var(--uniformen-form-border-interactive);
+  outline: none;
+  box-shadow: var(--uniformen-shadow-focus);
+}
+
+/* Center the button on the textarea's starting height, so it stays in place when
+   the user makes the textarea taller. */
+.uniformen-chat-textarea__send {
+  position: absolute;
+  top: 2.5rem;
+  right: var(--uniformen-space-small);
+  transform: translateY(-50%);
+}

@@ -1,0 +1,11 @@
+.uniformen-new-chat-button {
+  flex: none;
+}
+
+/* The secondary fill is transparent, so on the light drawer the button would blend
+   with the background. A white fill sets it apart. The text uses the drawer text
+   colour. */
+.uniformen-top-nav .uniformen-new-chat-button {
+  --uniformen-secondary: var(--uniformen-color-brand-white);
+  --uniformen-on-secondary: var(--uniformen-on-drawer);
+}

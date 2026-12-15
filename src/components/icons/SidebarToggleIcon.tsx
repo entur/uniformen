@@ -4,7 +4,7 @@
  * that the other top bar icons use.
  *
  * The icon has one drawing for each sidebar state. CSS shows the one that matches
- * `data-uniformen-sidebar` on the root element. See `uniformen.css`.
+ * `data-uniformen-sidebar` on the root element. See `SidebarToggleIcon.style.css`.
  */
 export const SidebarToggleIcon = () => (
   <svg

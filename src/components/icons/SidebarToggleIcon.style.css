@@ -1,0 +1,7 @@
+/* The icon contains a drawing for each sidebar state. The sidebar attribute on the
+   root element decides which one is shown. The selector checks for "not collapsed"
+   instead of "expanded", so a missing attribute shows the expanded state. */
+:root[data-uniformen-sidebar="collapsed"] .uniformen-sidebar-toggle__line--expanded,
+:root:not([data-uniformen-sidebar="collapsed"]) .uniformen-sidebar-toggle__line--collapsed {
+  display: none;
+}
