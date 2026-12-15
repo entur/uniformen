@@ -154,7 +154,10 @@ How to use it in your app:
   cookie. Leave it out on the first visit and right after login. Then render your
   page in the `locale` from the response, and store it as the user's choice.
 - Delete your language cookie when the user logs in. Then a language the user saved
-  in another app is used on the next page.
+  in another app is used on the next page. Do this only after the bar saves the
+  language the user picks in the language switcher. Until then, the cookie is the
+  only place the choice is stored, and deleting it makes the user lose their
+  language at every login.
 - An app without `availableLocales` shows only one language. It always gets `nb-NO`
   or the `locale` it sends, never a saved language.
 - `theme` is `light`, `dark` or `auto`. Use it when the user has not picked a theme
