@@ -159,12 +159,14 @@ describe("CachedLookup.update", () => {
     expect(state.calls).toBe(1);
   });
 
-  test("does nothing for a failed lookup", async () => {
+  test("removes a failed lookup, so the next get calls the loader again", async () => {
     const cache = lookup<string>();
     await cache.get("a", counter<string>(undefined).load);
 
     cache.update("a", () => "grace");
 
-    expect(await cache.get("a", counter("ada").load)).toBeUndefined();
+    const { state, load } = counter("ada");
+    expect(await cache.get("a", load)).toBe("ada");
+    expect(state.calls).toBe(1);
   });
 });

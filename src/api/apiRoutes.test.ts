@@ -257,6 +257,21 @@ describe("PATCH /api/preferences", () => {
     expect(info?.[LOCALE_CLAIM]).toBe("nb-NO");
     expect(userInfoMock.calls).toBe(1);
   });
+
+  test("removes a failed userinfo lookup, so the next bar fetches it again", async () => {
+    userInfoMock.respond = () => new Response("server error", { status: 500 });
+    const token = await signPartnerToken({ sub: "auth0|pref-failed" });
+    expect(
+      await userInfoService.getUserInfo("partner", token, "auth0|pref-failed"),
+    ).toBeUndefined();
+
+    expect((await savePreferences({ theme: "dark" }, token)).status).toBe(204);
+    userInfoMock.respond = () => Response.json({ sub: "auth0|pref-failed", name: "Ada" });
+    const info = await userInfoService.getUserInfo("partner", token, "auth0|pref-failed");
+
+    expect(info?.name).toBe("Ada");
+    expect(userInfoMock.calls).toBe(2);
+  });
 });
 
 describe("/api/*", () => {

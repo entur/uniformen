@@ -64,13 +64,17 @@ export class CachedLookup<T> {
   }
 
   /**
-   * Replaces the cached value for `key` with what `change` returns. It keeps the
-   * time the entry expires. It does nothing when there is no value for `key`, when
-   * the value has expired, or when the last lookup failed.
+   * Replaces the cached value for `key` with what `change` returns, and keeps the
+   * time the entry expires. When there is no value to change, because the last
+   * lookup failed or the value has expired, it removes the entry instead. Then the
+   * next `get` calls the loader again.
    */
   update(key: string, change: (value: T) => T): void {
     const cached = this.cache.get(key);
-    if (!cached || cached.value === null || cached.expiresAt <= Date.now()) return;
+    if (!cached || cached.value === null || cached.expiresAt <= Date.now()) {
+      this.cache.delete(key);
+      return;
+    }
     this.cache.set(key, { value: change(cached.value), expiresAt: cached.expiresAt });
   }
 

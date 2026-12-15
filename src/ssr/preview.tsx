@@ -10,7 +10,7 @@ import { TopNavigation } from "./TopNavigation";
 import { renderUniformenScripts, uniformenScriptsHash } from "./uniformenScripts";
 import { renderUniformenHeadScript, uniformenHeadScriptHash } from "./uniformenHeadScript";
 import { renderUniformenStyleTag, uniformenCssHash } from "./uniformenStyles";
-import { DEFAULT_LOCALE, topNavigationProps, uniformenQuerySchema } from "./uniformenQuery";
+import { resolveLocale, topNavigationProps, uniformenQuerySchema } from "./uniformenQuery";
 import notificationsDummyData from "./notificationsDummyData.json";
 import { decodeJwt } from "jose";
 import { componentVariables, semantic } from "@entur/tokens";
@@ -942,10 +942,13 @@ const previewQuerySchema = uniformenQuerySchema.extend({
  */
 export type PreviewQuery = z.infer<typeof previewQuerySchema> & { locale: Locale };
 
-/** Returns the query with the default language when the URL has none. */
+/**
+ * Returns the query with a language. When the URL has none, it picks one the same way
+ * as `/ssr` does for a user without a saved language.
+ */
 const withLocale = (query: z.infer<typeof previewQuerySchema>): PreviewQuery => ({
   ...query,
-  locale: query.locale ?? DEFAULT_LOCALE,
+  locale: resolveLocale(query),
 });
 
 /**
