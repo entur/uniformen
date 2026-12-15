@@ -6,6 +6,7 @@ import { HTTPException } from "hono/http-exception";
 import { JwksUnavailableError, validateJwt } from "../auth/validateJwt";
 import { notificationService } from "../auth/notifications";
 import { deleteNotificationWithToken } from "../auth/notificationsProxy";
+import { preferencesToClaims } from "../auth/preferences";
 import { userInfoService } from "../auth/userInfo";
 import { partnerUserMetadataService, type UserMetadataService } from "../auth/userMetadata";
 import { addChatRoute, type ChatProxyConfig } from "../chat/chatProxy";
@@ -193,7 +194,7 @@ export function apiRoutes(
       const { locale, theme } = c.req.valid("json");
       const result = await userMetadata.update(sub, { locale, theme });
       if (result !== "ok") return problem(c, 502, "Bad Gateway");
-      userInfoService.forget("partner", sub);
+      userInfoService.updateClaims("partner", sub, preferencesToClaims({ locale, theme }));
       return c.body(null, 204);
     },
     (result, c) => {

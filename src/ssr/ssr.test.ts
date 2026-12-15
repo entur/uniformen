@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, mock, spyOn, test } from "bun:
 import { notificationMock, organisationMock, userInfoMock } from "../test/authTestSetup";
 import { captureLogs } from "../test/captureLogs";
 import { ENTUR_ORGANISATION_ID, ORGANISATION_ID_CLAIM } from "../auth/enturOrganisation";
+import { LOCALE_CLAIM, THEME_CLAIM } from "../auth/preferences";
 import {
   INTERNAL_AUDIENCE,
   INTERNAL_ISSUER,
@@ -1387,6 +1388,52 @@ describe("/ssr availableLocales query param", () => {
  * The bar shows the signed-in user's name. If a cache stored an authenticated
  * response, it could show one user's name to another user.
  */
+describe("/ssr preferences", () => {
+  /** Requests `/ssr` as a user whose userinfo has these extra claims. */
+  async function withClaims(sub: string, claims: Record<string, unknown>, query = "") {
+    userInfoMock.respond = () => Response.json({ sub, name: "Hallstein Bronskimlet", ...claims });
+    const token = await signPartnerToken({ sub });
+    return (await app.request(`/ssr${query}`, { headers: bearer(token) })).json();
+  }
+
+  test("returns the language and theme the user has saved", async () => {
+    const body = await withClaims("auth0|pref-both", {
+      [LOCALE_CLAIM]: "en-GB",
+      [THEME_CLAIM]: "dark",
+    });
+    expect(body.preferences).toEqual({ locale: "en-GB", theme: "dark" });
+  });
+
+  test("renders the header in the locale from the query, not the saved one", async () => {
+    const body = await withClaims(
+      "auth0|pref-query-wins",
+      { [LOCALE_CLAIM]: "en-GB" },
+      "?locale=nb-NO",
+    );
+    expect(body.preferences).toEqual({ locale: "en-GB" });
+    expect(body.headerHtml).toContain('aria-label="Toppnavigasjon"');
+    expect(body.headerHtml).not.toContain('aria-label="Top navigation"');
+  });
+
+  test("leaves out the field when the user has saved nothing", async () => {
+    const body = await withClaims("auth0|pref-none", {});
+    expect(body).not.toHaveProperty("preferences");
+  });
+
+  test("leaves out the field when the saved values are unknown", async () => {
+    const body = await withClaims("auth0|pref-unknown", {
+      [LOCALE_CLAIM]: "de-DE",
+      [THEME_CLAIM]: "pink",
+    });
+    expect(body).not.toHaveProperty("preferences");
+  });
+
+  test("leaves out the field for an anonymous user", async () => {
+    const body = await (await app.request("/ssr")).json();
+    expect(body).not.toHaveProperty("preferences");
+  });
+});
+
 describe("/ssr caching", () => {
   test("an anonymous response is cacheable, and varies on the token", async () => {
     const res = await app.request("/ssr");

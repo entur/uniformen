@@ -122,3 +122,49 @@ describe("CachedLookup", () => {
     expect(state.calls).toBe(4);
   });
 });
+
+describe("CachedLookup.update", () => {
+  test("changes the cached value without calling the loader", async () => {
+    const cache = lookup<{ name: string }>();
+    const { state, load } = counter({ name: "ada" });
+    await cache.get("a", load);
+
+    cache.update("a", (value) => ({ ...value, name: "grace" }));
+
+    expect(await cache.get("a", load)).toEqual({ name: "grace" });
+    expect(state.calls).toBe(1);
+  });
+
+  test("keeps the time the entry expires", async () => {
+    const cache = lookup<string>();
+    const { state, load } = counter("ada");
+    setSystemTime(new Date(0));
+    await cache.get("a", load);
+
+    setSystemTime(new Date(9_000));
+    cache.update("a", () => "grace");
+    setSystemTime(new Date(10_001));
+    await cache.get("a", load);
+
+    expect(state.calls).toBe(2);
+  });
+
+  test("does nothing for a key that is not cached", async () => {
+    const cache = lookup<string>();
+    const { state, load } = counter("ada");
+
+    cache.update("a", () => "grace");
+
+    expect(await cache.get("a", load)).toBe("ada");
+    expect(state.calls).toBe(1);
+  });
+
+  test("does nothing for a failed lookup", async () => {
+    const cache = lookup<string>();
+    await cache.get("a", counter<string>(undefined).load);
+
+    cache.update("a", () => "grace");
+
+    expect(await cache.get("a", counter("ada").load)).toBeUndefined();
+  });
+});

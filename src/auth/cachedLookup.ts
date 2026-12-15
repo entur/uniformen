@@ -63,6 +63,17 @@ export class CachedLookup<T> {
     this.cache.delete(key);
   }
 
+  /**
+   * Replaces the cached value for `key` with what `change` returns. It keeps the
+   * time the entry expires. It does nothing when there is no value for `key`, when
+   * the value has expired, or when the last lookup failed.
+   */
+  update(key: string, change: (value: T) => T): void {
+    const cached = this.cache.get(key);
+    if (!cached || cached.value === null || cached.expiresAt <= Date.now()) return;
+    this.cache.set(key, { value: change(cached.value), expiresAt: cached.expiresAt });
+  }
+
   private store(key: string, value: T | null): void {
     // `Map` iterates in insertion order, so dropping the first key is FIFO.
     if (this.cache.size >= this.maxEntries && !this.cache.has(key)) {

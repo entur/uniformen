@@ -126,6 +126,33 @@ click, the app can call `preventDefault()` to navigate itself, for example with 
 router. The bar still marks the notification as read. Call `preventDefault()` before
 the first `await`.
 
+## Saved language and theme
+
+A signed-in user can save their language and theme with `PATCH /api/preferences`
+(see [Proxy](#proxy)). The values are stored in the user's Auth0 profile, so they
+follow the user to other apps and devices.
+
+`/ssr` returns the saved values in a `preferences` field:
+
+```json
+{ "headerHtml": "…", "preferences": { "locale": "en-GB", "theme": "dark" } }
+```
+
+- The field is only there for a signed-in user who has saved a language, a theme or
+  both. A value that is not saved is left out.
+- The header is always rendered in the `locale` from the query, not in the saved
+  language. Your app decides which language to show. This way the header and the
+  page always use the same language.
+- Use the saved values when the user has not made a choice in your app, for example
+  on the first visit. If the saved language differs from the one you sent, render
+  the page again with the saved language as `locale`.
+- `theme` is `light`, `dark` or `auto`. For `auto`, read `prefers-color-scheme` and
+  set `data-color-mode` yourself, see [Dark mode](#dark-mode).
+- Each instance of uniformen caches the user's profile for up to 10 minutes. After
+  a save, the instance that saved it returns the new values at once. Other instances
+  can return the old values until their cache expires. So do not let a saved value
+  overrule a choice the user just made in your app.
+
 ## Request headers
 
 `/ssr` reads two headers for statistics. They do not change what is rendered.

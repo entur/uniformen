@@ -8,6 +8,16 @@ next request, whatever version of [`@entur/uniformen`](./packages/uniformen) it 
 That is why entries have dates instead of version numbers. Changes to the package's
 API are listed in [its own changelog](./packages/uniformen/CHANGELOG.md).
 
+## 2026-12-15
+
+### Added
+
+- `/ssr` returns `preferences` with the language and theme that a signed-in user has
+  saved, when there are any. The header is still rendered in the `locale` from the
+  query. Apps that do not read the field get the same header as before.
+- `PATCH /api/preferences` saves a signed-in user's language and theme in their
+  Auth0 profile. It is only turned on in dev.
+
 ## 2026-12-11
 
 ### Changed

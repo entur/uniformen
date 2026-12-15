@@ -5,6 +5,7 @@ import { optionalAuth } from "../auth/optionalAuth";
 import { type UserInfo, userInfoService } from "../auth/userInfo";
 import { notificationService } from "../auth/notifications";
 import { organisationIdFromClaims, organisationService } from "../auth/organisations";
+import { preferencesFromClaims } from "../auth/preferences";
 import { uniformenOrigin } from "../auth/browserTokens";
 import { renderUniformenStyleTag, uniformenCssHash } from "./uniformenStyles";
 import { TopNavigation } from "./TopNavigation";
@@ -13,6 +14,7 @@ import { renderUniformenScripts, uniformenScriptsHash } from "./uniformenScripts
 import { renderUniformenHeadScript, uniformenHeadScriptHash } from "./uniformenHeadScript";
 import { topNavigationProps, uniformenQuerySchema } from "./uniformenQuery";
 import { clientVersionLabel, ssrRequestMetric } from "../metrics";
+import { LOCALES, THEMES } from "../types";
 import { PostHog } from "posthog-node";
 import { logger } from "../logging/logger";
 
@@ -110,11 +112,24 @@ const texts = {
 // CSP sources per directive. The consumer merges them into its own CSP header.
 const cspContributionSchema = z.record(z.string(), z.array(z.string()));
 
+const preferencesSchema = z
+  .object({
+    locale: z.enum(LOCALES).optional().openapi({ description: "The language the user saved." }),
+    theme: z.enum(THEMES).optional().openapi({
+      description: "The colour theme the user saved. `auto` follows the operating system.",
+    }),
+  })
+  .openapi({
+    description:
+      "The language and theme that the signed-in user has saved. Only present for a signed-in user who has saved at least one of them. The header is still rendered in the `locale` from the query. The app decides whether to use these values.",
+  });
+
 const uniformenBodySchema = z.object({
   headAssets: z.string(),
   headerHtml: z.string(),
   scripts: z.string(),
   csp: cspContributionSchema,
+  preferences: preferencesSchema.optional(),
 });
 
 export function uniformenSsrRoutes(server: OpenAPIHono): void {
@@ -200,6 +215,8 @@ export function uniformenSsrRoutes(server: OpenAPIHono): void {
         }
       : undefined;
 
+    const preferences = preferencesFromClaims(info);
+
     // Without a chat proxy config, which Helm only sets in some environments, the
     // button would only show the error text. So it is not rendered at all. PostHog
     // is only called when the app asks for the agent and chat is configured.
@@ -250,6 +267,11 @@ export function uniformenSsrRoutes(server: OpenAPIHono): void {
           />,
         ),
         scripts: renderUniformenScripts(),
+        // The header uses the `locale` from the query, not the saved one. The app
+        // decides which language to show, so the header and the page always match.
+        // Leave the field out when there is nothing saved, so the response for an
+        // anonymous user does not change.
+        ...(preferences && { preferences }),
         csp: {
           "style-src": [uniformenCssHash],
           "script-src": [uniformenHeadScriptHash, uniformenScriptsHash],
