@@ -12,7 +12,7 @@ import { TopNavigation } from "./TopNavigation";
 import { renderComponentToString } from "./renderComponentToString";
 import { renderUniformenScripts, uniformenScriptsHash } from "./uniformenScripts";
 import { renderUniformenHeadScript, uniformenHeadScriptHash } from "./uniformenHeadScript";
-import { topNavigationProps, uniformenQuerySchema } from "./uniformenQuery";
+import { resolveLocale, topNavigationProps, uniformenQuerySchema } from "./uniformenQuery";
 import { clientVersionLabel, ssrRequestMetric } from "../metrics";
 import { LOCALES, THEMES } from "../types";
 import { PostHog } from "posthog-node";
@@ -121,7 +121,7 @@ const preferencesSchema = z
   })
   .openapi({
     description:
-      "The language and theme that the signed-in user has saved. Only present for a signed-in user who has saved at least one of them. The header is still rendered in the `locale` from the query. The app decides whether to use these values.",
+      "The language and theme that the signed-in user has saved. Only present for a signed-in user who has saved at least one of them.",
   });
 
 const uniformenBodySchema = z.object({
@@ -129,6 +129,10 @@ const uniformenBodySchema = z.object({
   headerHtml: z.string(),
   scripts: z.string(),
   csp: cspContributionSchema,
+  locale: z.enum(LOCALES).openapi({
+    description:
+      "The language the header is rendered in. It is the `locale` from the query when the app sends one. Without it, it is the user's saved language if the app lists it in `availableLocales`, and otherwise the default.",
+  }),
   preferences: preferencesSchema.optional(),
 });
 
@@ -204,18 +208,19 @@ export function uniformenSsrRoutes(server: OpenAPIHono): void {
         ])
       : [[undefined, undefined], undefined];
 
+    const preferences = preferencesFromClaims(info);
+    const locale = resolveLocale(query, preferences?.locale);
+
     // Only signed-in users get a user menu. If the profile has no name, show the
     // email instead, or a placeholder if there is no email either. The subtitle
     // shows the organisation name. Without it, the subtitle shows the email, but
     // only when the name is shown, so the email is not shown twice.
     const user = info
       ? {
-          name: info.name ?? info.email ?? texts[navProps.locale].brukerUtenNavn,
+          name: info.name ?? info.email ?? texts[locale].brukerUtenNavn,
           subtitle: organisationName ?? (info.name ? info.email : undefined),
         }
       : undefined;
-
-    const preferences = preferencesFromClaims(info);
 
     // Without a chat proxy config, which Helm only sets in some environments, the
     // button would only show the error text. So it is not rendered at all. PostHog
@@ -246,7 +251,7 @@ export function uniformenSsrRoutes(server: OpenAPIHono): void {
 
     ssrRequestMetric.inc({
       rendered_app: query.app ?? "none",
-      locale: query.locale,
+      locale,
       authenticated: String(!!info),
       client_version: clientVersionLabel(ctx.req.header("X-Uniformen-Client")),
     });
@@ -259,6 +264,7 @@ export function uniformenSsrRoutes(server: OpenAPIHono): void {
         headerHtml: await renderComponentToString(
           <TopNavigation
             {...navProps}
+            locale={locale}
             user={user}
             isEnturUser={isEnturOrganisation(info)}
             notifications={notifications}
@@ -267,10 +273,9 @@ export function uniformenSsrRoutes(server: OpenAPIHono): void {
           />,
         ),
         scripts: renderUniformenScripts(),
-        // The header uses the `locale` from the query, not the saved one. The app
-        // decides which language to show, so the header and the page always match.
-        // Leave the field out when there is nothing saved, so the response for an
-        // anonymous user does not change.
+        // The app renders its page in this language, so the header and the page
+        // match also when the app sent no `locale`.
+        locale,
         ...(preferences && { preferences }),
         csp: {
           "style-src": [uniformenCssHash],

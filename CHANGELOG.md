@@ -12,9 +12,11 @@ API are listed in [its own changelog](./packages/uniformen/CHANGELOG.md).
 
 ### Added
 
-- `/ssr` returns `preferences` with the language and theme that a signed-in user has
-  saved, when there are any. The header is still rendered in the `locale` from the
-  query. Apps that do not read the field get the same header as before.
+- `/ssr` returns `locale`, the language the header is rendered in, and `preferences`
+  with the language and theme that a signed-in user has saved, when there are any.
+- `locale` can be left out. Then the header uses the user's saved language if the
+  app lists it in `availableLocales`, and otherwise `nb-NO`. Apps that send `locale`
+  get the same header as before.
 - `PATCH /api/preferences` saves a signed-in user's language and theme in their
   Auth0 profile. It is only turned on in dev.
 

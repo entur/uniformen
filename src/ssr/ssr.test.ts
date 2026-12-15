@@ -1373,7 +1373,12 @@ describe("/ssr availableLocales query param", () => {
     expect((await ssr("?locale=nn-NO&availableLocales=nb-NO&availableLocales=en-GB")).status).toBe(
       400,
     );
-    expect((await ssr("?availableLocales=en-GB")).status).toBe(400);
+  });
+
+  test("without locale, a list without the default uses its first language", async () => {
+    const res = await ssr("?availableLocales=en-GB&availableLocales=nn-NO");
+    expect(res.status).toBe(200);
+    expect((await res.json()).locale).toBe("en-GB");
   });
 
   test("the client half ships with every layout, switcher rendered or not", async () => {
@@ -1384,10 +1389,6 @@ describe("/ssr availableLocales query param", () => {
     expect(with_.csp).toEqual(without.csp);
   });
 });
-/**
- * The bar shows the signed-in user's name. If a cache stored an authenticated
- * response, it could show one user's name to another user.
- */
 describe("/ssr preferences", () => {
   /** Requests `/ssr` as a user whose userinfo has these extra claims. */
   async function withClaims(sub: string, claims: Record<string, unknown>, query = "") {
@@ -1415,6 +1416,47 @@ describe("/ssr preferences", () => {
     expect(body.headerHtml).not.toContain('aria-label="Top navigation"');
   });
 
+  test("without locale, renders the header in the saved language if the app offers it", async () => {
+    const body = await withClaims(
+      "auth0|pref-saved-wins",
+      { [LOCALE_CLAIM]: "en-GB" },
+      "?availableLocales=nb-NO&availableLocales=en-GB",
+    );
+    expect(body.locale).toBe("en-GB");
+    expect(body.headerHtml).toContain('aria-label="Top navigation"');
+  });
+
+  test("without locale, uses the default when the app does not offer the saved language", async () => {
+    const body = await withClaims(
+      "auth0|pref-not-offered",
+      { [LOCALE_CLAIM]: "en-GB" },
+      "?availableLocales=nb-NO&availableLocales=nn-NO",
+    );
+    expect(body.locale).toBe("nb-NO");
+  });
+
+  test("without locale and availableLocales, uses the default and not the saved language", async () => {
+    const body = await withClaims("auth0|pref-one-language", { [LOCALE_CLAIM]: "en-GB" });
+    expect(body.locale).toBe("nb-NO");
+    expect(body.headerHtml).toContain('aria-label="Toppnavigasjon"');
+  });
+
+  test("returns the locale from the query when the app sends one", async () => {
+    const body = await withClaims(
+      "auth0|pref-query-locale",
+      { [LOCALE_CLAIM]: "en-GB" },
+      "?locale=nn-NO&availableLocales=nn-NO&availableLocales=en-GB",
+    );
+    expect(body.locale).toBe("nn-NO");
+  });
+
+  test("returns the default locale for an anonymous user without locale", async () => {
+    const body = await (
+      await app.request("/ssr?availableLocales=en-GB&availableLocales=nb-NO")
+    ).json();
+    expect(body.locale).toBe("nb-NO");
+  });
+
   test("leaves out the field when the user has saved nothing", async () => {
     const body = await withClaims("auth0|pref-none", {});
     expect(body).not.toHaveProperty("preferences");
@@ -1434,6 +1476,10 @@ describe("/ssr preferences", () => {
   });
 });
 
+/**
+ * The bar shows the signed-in user's name. If a cache stored an authenticated
+ * response, it could show one user's name to another user.
+ */
 describe("/ssr caching", () => {
   test("an anonymous response is cacheable, and varies on the token", async () => {
     const res = await app.request("/ssr");
