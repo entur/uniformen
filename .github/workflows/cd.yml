@@ -55,7 +55,7 @@ jobs:
       issues: write
       pull-requests: write
       security-events: write
-    uses: entur/gha-security/.github/workflows/docker-scan.yml@7394713c33c9be7a83918d04ac95544891301557 # v2.18.0
+    uses: entur/gha-security/.github/workflows/docker-scan.yml@8cee9dda53d59d57b86483357f3ebc50d3ed99f3 # v2.19.0
     with:
       image_artifact: ${{ needs.docker-build.outputs.image_artifact }}
     secrets:
