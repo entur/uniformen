@@ -158,6 +158,14 @@ How to use it in your app:
   language the user picks in the language switcher. Until then, the cookie is the
   only place the choice is stored, and deleting it makes the user lose their
   language at every login.
+- Uniformen does not read `Accept-Language`. When you leave out `locale`, a user
+  without a saved language gets `nb-NO`, or the first language in
+  `availableLocales`. If your app picks a first-time visitor's language from
+  `Accept-Language`, keep sending that as `locale`. Then the saved language is not
+  used.
+- Your app still needs its own fallback language. When the layout request fails or
+  times out, or your app does not fetch the layout for some users, there is no
+  `locale` from Uniformen. Pick a language the same way as for an anonymous user.
 - An app without `availableLocales` shows only one language. It always gets `nb-NO`
   or the `locale` it sends, never a saved language.
 - `theme` is `light`, `dark` or `auto`. Use it when the user has not picked a theme
