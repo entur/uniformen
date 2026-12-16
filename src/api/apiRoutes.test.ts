@@ -13,6 +13,7 @@ import {
 import { aiAgentFlag } from "../ssr/ssr";
 import { notificationService } from "../auth/notifications";
 import { JwksUnavailableError } from "../auth/validateJwt";
+import { LOCALE_CLAIM, THEME_CLAIM } from "../auth/preferences";
 import { userInfoService } from "../auth/userInfo";
 import { validateJwt } from "../auth/validateJwt";
 import { apiRoutes, createRequireUser, preferencesRateLimit } from "./apiRoutes";
@@ -243,15 +244,32 @@ describe("PATCH /api/preferences", () => {
     expect(userMetadataMock.requests).toBeEmpty();
   });
 
-  test("clears the user's cached userinfo, so the next bar shows the change", async () => {
+  test("updates the user's cached userinfo, so the next bar has the new values", async () => {
+    userInfoMock.respond = () =>
+      Response.json({ sub: "auth0|pref-cache", [LOCALE_CLAIM]: "nb-NO", [THEME_CLAIM]: "light" });
     const token = await signPartnerToken({ sub: "auth0|pref-cache" });
     await userInfoService.getUserInfo("partner", token, "auth0|pref-cache");
-    await userInfoService.getUserInfo("partner", token, "auth0|pref-cache");
-    expect(userInfoMock.calls).toBe(1);
 
     expect((await savePreferences({ theme: "dark" }, token)).status).toBe(204);
-    await userInfoService.getUserInfo("partner", token, "auth0|pref-cache");
+    const info = await userInfoService.getUserInfo("partner", token, "auth0|pref-cache");
 
+    expect(info?.[THEME_CLAIM]).toBe("dark");
+    expect(info?.[LOCALE_CLAIM]).toBe("nb-NO");
+    expect(userInfoMock.calls).toBe(1);
+  });
+
+  test("removes a failed userinfo lookup, so the next bar fetches it again", async () => {
+    userInfoMock.respond = () => new Response("server error", { status: 500 });
+    const token = await signPartnerToken({ sub: "auth0|pref-failed" });
+    expect(
+      await userInfoService.getUserInfo("partner", token, "auth0|pref-failed"),
+    ).toBeUndefined();
+
+    expect((await savePreferences({ theme: "dark" }, token)).status).toBe(204);
+    userInfoMock.respond = () => Response.json({ sub: "auth0|pref-failed", name: "Ada" });
+    const info = await userInfoService.getUserInfo("partner", token, "auth0|pref-failed");
+
+    expect(info?.name).toBe("Ada");
     expect(userInfoMock.calls).toBe(2);
   });
 });
