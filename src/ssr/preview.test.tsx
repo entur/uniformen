@@ -632,6 +632,11 @@ describe("preview page locale", () => {
     expect((await preview("?locale=nn-NO")).html).toContain('<html lang="nn-NO">');
   });
 
+  test("without locale, picks the language the same way as /ssr", async () => {
+    const { html } = await preview("?availableLocales=en-GB&availableLocales=nn-NO");
+    expect(html).toContain('<html lang="en-GB">');
+  });
+
   test("availableLocales renders the switcher, checked at the language the page is in", async () => {
     const { html } = await preview(
       "?locale=en-GB&availableLocales=nb-NO&availableLocales=en-GB&debugUser=Navn",

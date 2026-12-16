@@ -31,8 +31,13 @@ export type UserInfoService = {
     token: string,
     sub: string,
   ): Promise<UserInfo | undefined>;
-  /** Removes the user's cached userinfo, so the next lookup fetches it again. */
-  forget(tenantName: AuthTenant["name"], sub: string): void;
+  /**
+   * Sets these claims in the user's cached userinfo, so the next lookup in this
+   * instance returns them without asking Auth0. Each instance of uniformen has its
+   * own cache, so other instances return the old values until their entry expires.
+   * Does nothing when the user is not in the cache.
+   */
+  updateClaims(tenantName: AuthTenant["name"], sub: string, claims: Record<string, unknown>): void;
 };
 
 export type UserInfoServiceOptions = {
@@ -86,8 +91,8 @@ export class UserInfoServiceImpl implements UserInfoService {
     );
   }
 
-  forget(tenantName: AuthTenant["name"], sub: string): void {
-    this.cache.delete(`${tenantName}|${sub}`);
+  updateClaims(tenantName: AuthTenant["name"], sub: string, claims: Record<string, unknown>): void {
+    this.cache.update(`${tenantName}|${sub}`, (info) => ({ ...info, ...claims, sub: info.sub }));
   }
 
   private async fetchUserInfo(

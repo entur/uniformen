@@ -8,7 +8,7 @@ next request, whatever version of [`@entur/uniformen`](./packages/uniformen) it 
 That is why entries have dates instead of version numbers. Changes to the package's
 API are listed in [its own changelog](./packages/uniformen/CHANGELOG.md).
 
-## 2026-12-14
+## 2026-12-16
 
 ### Added
 
@@ -32,6 +32,18 @@ API are listed in [its own changelog](./packages/uniformen/CHANGELOG.md).
 
 - The language options for a signed-in user are in the settings dialog, not in the
   user menu. The `simple` user menu still shows them.
+
+## 2026-12-15
+
+### Added
+
+- `/ssr` returns `locale`, the language the header is rendered in, and `preferences`
+  with the language and theme that a signed-in user has saved, when there are any.
+- `locale` can be left out. Then the header uses the user's saved language if the
+  app lists it in `availableLocales`, and otherwise `nb-NO`. Apps that send `locale`
+  get the same header as before.
+- `PATCH /api/preferences` saves a signed-in user's language and theme in their
+  Auth0 profile. It is only turned on in dev.
 
 ## 2026-12-11
 

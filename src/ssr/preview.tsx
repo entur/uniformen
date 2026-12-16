@@ -16,12 +16,12 @@ import {
   uniformenHeadScriptHash,
 } from "./uniformenHeadScript";
 import { renderUniformenStyleTag, uniformenCssHash } from "./uniformenStyles";
-import { topNavigationProps, uniformenQuerySchema } from "./uniformenQuery";
+import { resolveLocale, topNavigationProps, uniformenQuerySchema } from "./uniformenQuery";
 import notificationsDummyData from "./notificationsDummyData.json";
 import { decodeJwt } from "jose";
 import { componentVariables, semantic } from "@entur/tokens";
 import { notificationService } from "../auth/notifications";
-import type { Notifications } from "../types";
+import type { Locale, Notifications } from "../types";
 import { uniformenOrigin } from "../auth/browserTokens";
 import { logger } from "../logging/logger";
 
@@ -950,7 +950,20 @@ const previewQuerySchema = uniformenQuerySchema.extend({
   colorMode: z.enum(["light", "dark"]).optional(),
 });
 
-export type PreviewQuery = z.infer<typeof previewQuerySchema>;
+/**
+ * The validated preview query, always with a language. The preview page has no user
+ * and so no saved language. The language controls and the code example need one.
+ */
+export type PreviewQuery = z.infer<typeof previewQuerySchema> & { locale: Locale };
+
+/**
+ * Returns the query with a language. When the URL has none, it picks one the same way
+ * as `/ssr` does for a user without a saved language.
+ */
+const withLocale = (query: z.infer<typeof previewQuerySchema>): PreviewQuery => ({
+  ...query,
+  locale: resolveLocale(query),
+});
 
 /**
  * Returns the user to render the preview bar for. Returns `undefined`, which renders
@@ -1069,7 +1082,11 @@ export function previewRoutes(server: OpenAPIHono): void {
     previewRoute,
     async (ctx) => {
       const nonce = crypto.randomUUID();
-      return htmlResponse(await renderPreviewPage(ctx.req.valid("query"), nonce), nonce, 200);
+      return htmlResponse(
+        await renderPreviewPage(withLocale(ctx.req.valid("query")), nonce),
+        nonce,
+        200,
+      );
     },
     // A rejected query shows the page with the default values and the error, instead
     // of a JSON error. The status is still 400.
@@ -1079,8 +1096,8 @@ export function previewRoutes(server: OpenAPIHono): void {
         .map((issue) => `${issue.path.join(".")}: ${issue.message}`)
         .join(" ");
       const nonce = crypto.randomUUID();
-      return renderPreviewPage(previewQuerySchema.parse({}), nonce, error).then((html) =>
-        htmlResponse(html, nonce, 400),
+      return renderPreviewPage(withLocale(previewQuerySchema.parse({})), nonce, error).then(
+        (html) => htmlResponse(html, nonce, 400),
       );
     },
   );
@@ -1105,7 +1122,7 @@ async function renderPreviewPage(
   nonce: string,
   error?: string,
 ): Promise<string> {
-  const navProps = topNavigationProps(query);
+  const navProps = { ...topNavigationProps(query), locale: query.locale };
   const user = previewUser(query);
   // With `?sidebar=true`, also render the example sidebar, so the collapse button
   // has something to collapse.
