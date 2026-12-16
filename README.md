@@ -156,10 +156,10 @@ How to use it in your app:
   cookie. Leave it out on the first visit and right after login. Then render your
   page in the `locale` from the response, and store it as the user's choice.
 - Delete your language cookie when the user logs in. Then a language the user saved
-  in another app is used on the next page. Do this only after the bar saves the
-  language the user picks in the language switcher. Until then, the cookie is the
-  only place the choice is stored, and deleting it makes the user lose their
-  language at every login.
+  in another app is used on the next page. Do this only if you send
+  [`proxyUrl`](#proxy). Without it, the settings dialog does not save the language
+  in the user's profile, so the cookie is the only place the choice is stored, and
+  deleting it makes the user lose their language at every login.
 - Uniformen does not read `Accept-Language`. When you leave out `locale`, a user
   without a saved language gets `nb-NO`, or the first language in
   `availableLocales`. If your app picks a first-time visitor's language from
@@ -219,6 +219,11 @@ window.addEventListener("uniformen:color-mode", (event) => {
 
 Listen for it if your app keeps its own copy of the colour mode. To render the right
 mode on the server, read the `entur_color_mode` cookie and set the attribute there too.
+
+The cookie is only on your app's host. When the user first opens your app, there is
+no cookie, even if they picked a colour mode in another app. Then use `theme` from
+the `/ssr` response's `preferences`, see
+[Saved language and theme](#saved-language-and-theme).
 
 In the design system, the standard colours and the contrast colours have the same
 dark colours. So in dark mode, `contrast=true` looks the same as `contrast=false`. You
