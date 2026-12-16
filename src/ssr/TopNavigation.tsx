@@ -98,8 +98,9 @@ export function TopNavigation({
   themeSwitcher?: boolean;
   /**
    * The languages to offer, in this order. Without it, or when it is empty, there is
-   * no language switcher. For a signed-in user it is a section in the user menu. For
-   * an anonymous user it is a separate control in the bar.
+   * no language switcher. For a signed-in user it is in the settings dialog, or in
+   * the user menu when `simple` is set. For an anonymous user it is a separate
+   * control in the bar.
    */
   availableLocales?: Locale[];
   /** Whether to render the AI agent button and its chat drawer. */

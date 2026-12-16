@@ -40,7 +40,8 @@ const MY_PROFILE_PATH = "/permission-admin/my-profile";
 
 /**
  * Renders the signed-in user's menu. It shows the user's name, a link to their
- * access, a button that opens the settings, and a logout link. It is only rendered for signed-in users.
+ * access, a button that opens the settings, and a logout link. It is only rendered
+ * for signed-in users.
  *
  * The access link is an absolute URL in the current environment, so a dev header
  * links to dev Partner. The consuming app gives the logout URL, because the session

@@ -97,8 +97,8 @@ function Option({
 /**
  * Renders the settings dialog. The settings item in the user menu opens it.
  *
- * No colour mode is checked here, because the server does not know the saved one.
- * `settingsDialogHandlers` checks it when the dialog opens.
+ * No colour mode is checked here. `settingsDialogHandlers` checks the one on the
+ * page when the dialog opens.
  */
 export function SettingsDialog({
   locale,

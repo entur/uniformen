@@ -1,10 +1,6 @@
 /// <reference lib="dom" />
 
 declare global {
-  // Gives `window.addEventListener("uniformen:color-mode", ...)` the right event type.
-  interface WindowEventMap {
-    "uniformen:color-mode": CustomEvent<{ colorMode: "light" | "dark" }>;
-  }
   // The API of the Usercentrics cookie banner. It is missing until the banner loads.
   interface Window {
     __ucCmp?: { showSecondLayer?: () => unknown };
@@ -65,8 +61,8 @@ export default function settingsDialogHandlers() {
   const open = () => {
     // Close the user menu, so it is not open behind the dialog.
     userMenuToggle?.setAttribute("aria-expanded", "false");
-    // The server does not know the colour mode, so check the option that matches
-    // the page.
+    // Check the option that matches the page. The app or the head script may have
+    // changed it after the server rendered the dialog.
     const current = root.getAttribute("data-color-mode") === "dark" ? "dark" : "light";
     const option = dialog.querySelector(`input[name="uniformen-color-mode"][value="${current}"]`);
     if (option instanceof HTMLInputElement) option.checked = true;
