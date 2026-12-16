@@ -22,8 +22,8 @@ service, Team Sikkerhet coordinates the work with the other affected teams.
 
 ## Scope
 
-This repository contains the Uniformen layout service, which renders the header and
-footer that Entur's B2B applications embed. It also contains the `@entur/uniformen`
+This repository contains the Uniformen layout service, which renders the header
+that Entur's B2B applications embed. It also contains the `@entur/uniformen`
 client package.
 
 In scope: the service in this repository, its container image, and the published

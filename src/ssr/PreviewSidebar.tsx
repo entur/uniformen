@@ -11,7 +11,7 @@ const SECTIONS = [
  *
  * It has no state of its own. CSS uses `data-uniformen-sidebar` on the root element
  * to collapse it. The texts are not translated, because it stands in for app
- * content and `?locale=` only applies to the header and footer.
+ * content and `?locale=` only applies to the header.
  */
 export function PreviewSidebar() {
   return (

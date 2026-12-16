@@ -50,6 +50,17 @@ const APPLICATIONS = [
     },
   },
   {
+    id: "data",
+    appName: "Data",
+    unlisted: true,
+    path: "/portal",
+    hosts: {
+      dev: "data.dev.entur.no",
+      staging: "data.staging.entur.no",
+      production: "data.entur.no",
+    },
+  },
+  {
     id: "backoffice",
     appName: "ID-basert Backoffice",
     unlisted: true,
@@ -57,6 +68,13 @@ const APPLICATIONS = [
       dev: "backoffice-abt.dev.entur.org",
       staging: "backoffice-abt.staging.entur.org",
       production: "backoffice-abt.entur.org",
+    },
+  },
+  {
+    id: "kiportal",
+    appName: "KI-portalen",
+    hosts: {
+      production: "ki.entur.no",
     },
   },
   {

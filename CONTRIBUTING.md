@@ -1,12 +1,12 @@
 # Contributing
 
 Team Portal at Entur maintains Uniformen. The source is public so that teams who
-embed the header and footer can read the code, and so that anyone can build and
+embed the header can read the code, and so that anyone can build and
 inspect the `@entur/uniformen` package.
 
-**We accept pull requests from Entur teams only.** The header and footer are shown in
+**We accept pull requests from Entur teams only.** The header is shown in
 every Entur B2B application and carry Entur's branding, so Entur decides what goes
-into them. We close pull requests from outside Entur without review.
+into it. We close pull requests from outside Entur without review.
 
 If you are outside Entur:
 
@@ -34,8 +34,8 @@ cp .env.example .env
 bun run dev
 ```
 
-The dev server listens on http://localhost:4123. The root path shows the header and
-footer on a page with a form for every query parameter, so you can check your changes
+The dev server listens on http://localhost:4123. The root path shows the header on a
+page with a form for every query parameter, so you can check your changes
 in the browser. The README describes each parameter.
 
 ## Checks

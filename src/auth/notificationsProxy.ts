@@ -114,11 +114,11 @@ export function notificationsProxyRoute(server: OpenAPIHono): void {
 }
 
 /**
- * Deletes one notification in the notification center. Returns whether it worked.
+ * Deletes one notification in the notification center with uniformen's machine user.
+ * Returns whether it worked.
  *
- * This uses uniformen's machine user, because the browser has no access token by the
- * time someone clicks. The caller has already checked that the request has a valid
- * token for this notification.
+ * The browser has no access token by the time someone clicks. The caller has already
+ * checked that the request has a valid token for this notification.
  */
 async function deleteNotification(
   provider: MachineTokenProvider,
@@ -126,12 +126,33 @@ async function deleteNotification(
 ): Promise<boolean> {
   const token = await provider.getToken();
   if (!token) return false;
+  const status = await deleteNotificationWithToken(token, messageId);
+  // A 401 means the token is no longer accepted, so throw it away and get a new
+  // one next time. A 403 means the machine user is missing a permission, and a new
+  // token would be refused in the same way.
+  if (status === 401) provider.clear();
+  return status === "ok";
+}
 
+/**
+ * Deletes one notification in the notification center with `accessToken`. Returns
+ * `"ok"` when it worked or the notification was already gone, the HTTP status when
+ * the notification center said no, or `"error"` when the request failed.
+ *
+ * With a user's token, the notification center deletes the user's own
+ * notifications. A user with the global delete permission can delete any
+ * notification. For an id that belongs to someone else, a user without that
+ * permission gets success, and nothing is deleted.
+ */
+export async function deleteNotificationWithToken(
+  accessToken: string,
+  messageId: string,
+): Promise<"ok" | "error" | number> {
   try {
     const response = await fetch(`${config.notificationApiBaseUri}${MESSAGES_PATH}/${messageId}`, {
       method: "DELETE",
       headers: {
-        Authorization: `Bearer ${token}`,
+        Authorization: `Bearer ${accessToken}`,
         Accept: "application/json",
         ...correlationHeaders(),
       },
@@ -139,20 +160,11 @@ async function deleteNotification(
     });
 
     // A 404 means the notification is already gone, which is what the user wanted. Treat it as success.
-    if (response.status === 404) return true;
-
-    // A 401 means the token is no longer accepted, so throw it away and get a new
-    // one next time. A 403 means the machine user is missing a permission, and a new
-    // token would be refused in the same way.
-    if (response.status === 401) provider.clear();
-
-    if (!response.ok) {
-      logger.warn(`notification delete failed: HTTP ${response.status}`);
-      return false;
-    }
-    return true;
+    if (response.status === 404 || response.ok) return "ok";
+    logger.warn(`notification delete failed: HTTP ${response.status}`);
+    return response.status;
   } catch (error) {
     logger.warn({ err: error }, "notification delete failed");
-    return false;
+    return "error";
   }
 }

@@ -12,9 +12,9 @@ skills/
     └── SKILL.md
 ```
 
-| Skill                                           | What it teaches an agent                                                                              |
-| ----------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
-| [`entur-uniformen`](./entur-uniformen/SKILL.md) | How to add, upgrade and debug Uniformen, the shared header and footer, in an Entur portal application |
+| Skill                                           | What it teaches an agent                                                                   |
+| ----------------------------------------------- | ------------------------------------------------------------------------------------------ |
+| [`entur-uniformen`](./entur-uniformen/SKILL.md) | How to add, upgrade and debug Uniformen, the shared header, in an Entur portal application |
 
 ## Installing
 
@@ -42,9 +42,9 @@ of this repo on `main`. `entur/design-system` publishes `entur-linje` the same w
   },
   "strict": false,
   "skills": ["./entur-uniformen"],
-  "description": "Uniformen: Entur's shared header and footer for B2B and partner-facing portals — integrating @entur/uniformen, the sidebar and language contracts, and the CSP the rendered chrome needs.",
+  "description": "Uniformen: Entur's shared header for B2B and partner-facing portals — integrating @entur/uniformen, the sidebar and language contracts, and the CSP the rendered chrome needs.",
   "category": "frontend",
-  "keywords": ["entur", "uniformen", "header", "footer", "micro-frontend", "portal", "ssr"],
+  "keywords": ["entur", "uniformen", "header", "micro-frontend", "portal", "ssr"],
   "homepage": "https://uniformen.entur.no",
   "repository": "https://github.com/entur/uniformen",
   "license": "EUPL-1.2"

@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, mock, spyOn, test } from "bun:
 import { notificationMock, organisationMock, userInfoMock } from "../test/authTestSetup";
 import { captureLogs } from "../test/captureLogs";
 import { ENTUR_ORGANISATION_ID, ORGANISATION_ID_CLAIM } from "../auth/enturOrganisation";
+import { LOCALE_CLAIM, THEME_CLAIM } from "../auth/preferences";
 import {
   INTERNAL_AUDIENCE,
   INTERNAL_ISSUER,
@@ -432,7 +433,7 @@ describe("/ssr", () => {
     expect(res.status).toBe(200);
 
     const body = await res.json();
-    for (const key of ["headAssets", "headerHtml", "footerHtml", "scripts"]) {
+    for (const key of ["headAssets", "headerHtml", "scripts"]) {
       expect(typeof body[key]).toBe("string");
       expect(body[key].length).toBeGreaterThan(0);
     }
@@ -487,6 +488,11 @@ describe("/ssr", () => {
     const res = await app.request("/ssr");
     const body = await res.json();
     expect(body.csp["connect-src"]).toEqual(["'self'", "https://uniformen.dev.entur.no"]);
+  });
+
+  test("with proxyUrl, connect-src only lists the page's own origin", async () => {
+    const body = await (await app.request("/ssr?proxyUrl=/uniformen/api")).json();
+    expect(body.csp["connect-src"]).toEqual(["'self'"]);
   });
 
   test("published hashes match the exact rendered inline bytes", async () => {
@@ -549,10 +555,9 @@ describe("/ssr app query param", () => {
     expect(body.headerHtml).not.toContain("uniformen-logo__app");
   });
 
-  test("app param does not affect the footer or csp hashes", async () => {
+  test("app param does not affect the csp hashes", async () => {
     const plain = await (await ssr()).json();
     const withApp = await (await ssr("?app=partner")).json();
-    expect(withApp.footerHtml).toBe(plain.footerHtml);
     expect(withApp.csp["style-src"]).toEqual(plain.csp["style-src"]);
     expect(withApp.csp["script-src"]).toEqual(plain.csp["script-src"]);
     expect(withApp.headAssets).toBe(plain.headAssets);
@@ -710,10 +715,9 @@ describe("/ssr simple query param", () => {
     expect(body.headAssets).toContain("data-uniformen-sidebar");
   });
 
-  test("the footer is untouched, and so are the hashes", async () => {
+  test("the hashes are untouched", async () => {
     const simple = await (await ssr("?simple=true")).json();
     const full = await (await ssr()).json();
-    expect(simple.footerHtml).toBe(full.footerHtml);
     expect(simple.headAssets).toBe(full.headAssets);
     expect(simple.scripts).toBe(full.scripts);
     expect(simple.csp).toEqual(full.csp);
@@ -766,10 +770,9 @@ describe("/ssr hideNotifications query param", () => {
     }
   });
 
-  test("the footer is untouched, and so are the hashes", async () => {
+  test("the hashes are untouched", async () => {
     const hidden = await (await app.request("/ssr?hideNotifications=true")).json();
     const shown = await (await app.request("/ssr")).json();
-    expect(hidden.footerHtml).toBe(shown.footerHtml);
     expect(hidden.headAssets).toBe(shown.headAssets);
     expect(hidden.scripts).toBe(shown.scripts);
     expect(hidden.csp).toEqual(shown.csp);
@@ -789,19 +792,6 @@ describe("/ssr contrast query param", () => {
       const body = await (await ssr(query)).json();
       expect(body.headerHtml).toContain('class="uniformen-top-nav"');
       expect(body.headerHtml).not.toContain("uniformen-contrast");
-    }
-  });
-
-  test("contrast=true paints the footer with the modifier class", async () => {
-    const body = await (await ssr("?contrast=true")).json();
-    expect(body.footerHtml).toContain("uniformen-footer uniformen-contrast");
-  });
-
-  test("contrast=false and no param render the light footer", async () => {
-    for (const query of ["", "?contrast=false"]) {
-      const body = await (await ssr(query)).json();
-      expect(body.footerHtml).toContain('class="uniformen-footer"');
-      expect(body.footerHtml).not.toContain("uniformen-contrast");
     }
   });
 
@@ -984,11 +974,9 @@ describe("/ssr aiAgent query param", () => {
 describe("/ssr dark mode", () => {
   const ssr = (query = "") => app.request(`/ssr${query}`);
 
-  test("the stylesheet has dark colours for the bar and the footer", async () => {
+  test("the stylesheet has dark colours for the bar", async () => {
     const body = await (await ssr()).json();
-    expect(body.headAssets).toContain(
-      '[data-color-mode="dark"] :is(.uniformen-top-nav, .uniformen-footer, ',
-    );
+    expect(body.headAssets).toContain('[data-color-mode="dark"] :is(.uniformen-top-nav, ');
     expect(body.headAssets).toContain("color-scheme: dark;");
   });
 
@@ -1006,7 +994,7 @@ describe("/ssr dark mode", () => {
   test("the stylesheet has dark colours for the chat drawer", async () => {
     const body = await (await ssr()).json();
     const darkRule = body.headAssets
-      .split('[data-color-mode="dark"] :is(.uniformen-top-nav, .uniformen-footer, ')[1]
+      .split('[data-color-mode="dark"] :is(.uniformen-top-nav, ')[1]
       .split("}")[0];
     for (const name of ["drawer", "on-drawer", "form-fill", "secondary", "floating"]) {
       expect(darkRule).toContain(`--uniformen-${name}:`);
@@ -1385,7 +1373,12 @@ describe("/ssr availableLocales query param", () => {
     expect((await ssr("?locale=nn-NO&availableLocales=nb-NO&availableLocales=en-GB")).status).toBe(
       400,
     );
-    expect((await ssr("?availableLocales=en-GB")).status).toBe(400);
+  });
+
+  test("without locale, a list without the default uses its first language", async () => {
+    const res = await ssr("?availableLocales=en-GB&availableLocales=nn-NO");
+    expect(res.status).toBe(200);
+    expect((await res.json()).locale).toBe("en-GB");
   });
 
   test("the client half ships with every layout, switcher rendered or not", async () => {
@@ -1396,6 +1389,93 @@ describe("/ssr availableLocales query param", () => {
     expect(with_.csp).toEqual(without.csp);
   });
 });
+describe("/ssr preferences", () => {
+  /** Requests `/ssr` as a user whose userinfo has these extra claims. */
+  async function withClaims(sub: string, claims: Record<string, unknown>, query = "") {
+    userInfoMock.respond = () => Response.json({ sub, name: "Hallstein Bronskimlet", ...claims });
+    const token = await signPartnerToken({ sub });
+    return (await app.request(`/ssr${query}`, { headers: bearer(token) })).json();
+  }
+
+  test("returns the language and theme the user has saved", async () => {
+    const body = await withClaims("auth0|pref-both", {
+      [LOCALE_CLAIM]: "en-GB",
+      [THEME_CLAIM]: "dark",
+    });
+    expect(body.preferences).toEqual({ locale: "en-GB", theme: "dark" });
+  });
+
+  test("renders the header in the locale from the query, not the saved one", async () => {
+    const body = await withClaims(
+      "auth0|pref-query-wins",
+      { [LOCALE_CLAIM]: "en-GB" },
+      "?locale=nb-NO",
+    );
+    expect(body.preferences).toEqual({ locale: "en-GB" });
+    expect(body.headerHtml).toContain('aria-label="Toppnavigasjon"');
+    expect(body.headerHtml).not.toContain('aria-label="Top navigation"');
+  });
+
+  test("without locale, renders the header in the saved language if the app offers it", async () => {
+    const body = await withClaims(
+      "auth0|pref-saved-wins",
+      { [LOCALE_CLAIM]: "en-GB" },
+      "?availableLocales=nb-NO&availableLocales=en-GB",
+    );
+    expect(body.locale).toBe("en-GB");
+    expect(body.headerHtml).toContain('aria-label="Top navigation"');
+  });
+
+  test("without locale, uses the default when the app does not offer the saved language", async () => {
+    const body = await withClaims(
+      "auth0|pref-not-offered",
+      { [LOCALE_CLAIM]: "en-GB" },
+      "?availableLocales=nb-NO&availableLocales=nn-NO",
+    );
+    expect(body.locale).toBe("nb-NO");
+  });
+
+  test("without locale and availableLocales, uses the default and not the saved language", async () => {
+    const body = await withClaims("auth0|pref-one-language", { [LOCALE_CLAIM]: "en-GB" });
+    expect(body.locale).toBe("nb-NO");
+    expect(body.headerHtml).toContain('aria-label="Toppnavigasjon"');
+  });
+
+  test("returns the locale from the query when the app sends one", async () => {
+    const body = await withClaims(
+      "auth0|pref-query-locale",
+      { [LOCALE_CLAIM]: "en-GB" },
+      "?locale=nn-NO&availableLocales=nn-NO&availableLocales=en-GB",
+    );
+    expect(body.locale).toBe("nn-NO");
+  });
+
+  test("returns the default locale for an anonymous user without locale", async () => {
+    const body = await (
+      await app.request("/ssr?availableLocales=en-GB&availableLocales=nb-NO")
+    ).json();
+    expect(body.locale).toBe("nb-NO");
+  });
+
+  test("leaves out the field when the user has saved nothing", async () => {
+    const body = await withClaims("auth0|pref-none", {});
+    expect(body).not.toHaveProperty("preferences");
+  });
+
+  test("leaves out the field when the saved values are unknown", async () => {
+    const body = await withClaims("auth0|pref-unknown", {
+      [LOCALE_CLAIM]: "de-DE",
+      [THEME_CLAIM]: "pink",
+    });
+    expect(body).not.toHaveProperty("preferences");
+  });
+
+  test("leaves out the field for an anonymous user", async () => {
+    const body = await (await app.request("/ssr")).json();
+    expect(body).not.toHaveProperty("preferences");
+  });
+});
+
 /**
  * The bar shows the signed-in user's name. If a cache stored an authenticated
  * response, it could show one user's name to another user.
@@ -1481,5 +1561,60 @@ describe("aiAgentFlag", () => {
   test("is off when PostHog fails", async () => {
     fakePostHog(() => Promise.reject(new Error("network")));
     expect(await aiAgentFlag.isOn(user)).toBe(false);
+  });
+});
+
+describe("/ssr proxyUrl query param", () => {
+  test("is put on the header for the browser scripts", async () => {
+    const body = await (await app.request("/ssr?proxyUrl=/uniformen/api")).json();
+    expect(body.headerHtml).toContain('data-uniformen-proxy-url="/uniformen/api"');
+  });
+
+  test("without it, the header has no proxy URL", async () => {
+    const body = await (await app.request("/ssr")).json();
+    expect(body.headerHtml).not.toContain("data-uniformen-proxy-url");
+  });
+
+  for (const value of [
+    "https://evil.example/api",
+    "//evil.example/api",
+    "/\\evil.example",
+    "javascript:alert(1)",
+    "uniformen/api",
+  ]) {
+    test(`rejects ${value}`, async () => {
+      const res = await app.request(`/ssr?proxyUrl=${encodeURIComponent(value)}`);
+      expect(res.status).toBe(400);
+    });
+  }
+
+  test("notifications get their id and no token", async () => {
+    notificationMock.respond = () =>
+      Response.json([
+        {
+          id: 123,
+          referenceId: "7",
+          created: "2026-10-01T09:00:00Z",
+          authority: "internal",
+          subject: "auth0|proxy-notifications",
+          service: "PERMISSION_ADMIN",
+          type: "ROLE_REQUEST",
+          variant: "INFORMATION",
+          messages: [{ language: "nob", title: "Tittel", body: "Melding" }],
+        },
+      ]);
+    const body = await signedIn("auth0|proxy-notifications", "?proxyUrl=/uniformen/api");
+    expect(body.headerHtml).toContain('data-uniformen-notification-id="123"');
+    expect(body.headerHtml).toContain('data-uniformen-notification-reference-id="7"');
+    expect(body.headerHtml).not.toContain("data-uniformen-notification-token");
+  });
+
+  test("the chat gets no token", async () => {
+    const isOn = spyOn(aiAgentFlag, "isOn").mockResolvedValue(true);
+    const body = await signedIn("auth0|proxy-chat", "?aiAgent=true&proxyUrl=/uniformen/api");
+    expect(body.headerHtml).toContain('id="uniformen-chat-drawer"');
+    expect(body.headerHtml).not.toContain("data-uniformen-chat-token=");
+    expect(body.headerHtml).not.toContain("data-uniformen-chat-proxy-url");
+    isOn.mockRestore();
   });
 });

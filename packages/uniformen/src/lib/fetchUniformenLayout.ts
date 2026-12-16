@@ -1,5 +1,6 @@
 import type { Environment, UniformenLayout, FetchUniformenParams } from "../types.js";
 import { PACKAGE_VERSION } from "../version.js";
+import { ENVIRONMENT_HOSTNAMES } from "./environments.js";
 import { cacheGeneration, clearCache, readCache, writeCache } from "./layoutCache.js";
 
 /**
@@ -11,13 +12,6 @@ const DEFAULT_TIMEOUT_MS = 1_000;
 
 /** Tells the service which version of this package made the request. */
 const CLIENT_HEADER = { "X-Uniformen-Client": `@entur/uniformen@${PACKAGE_VERSION}` };
-
-const ENVIRONMENT_HOSTNAMES: Record<Environment, string> = {
-  local: "http://localhost:4123",
-  dev: "https://uniformen.dev.entur.no",
-  staging: "https://uniformen.staging.entur.no",
-  production: "https://uniformen.entur.no",
-} as const;
 
 /**
  * Requests that are running now, by cache key. Calls with the same key wait for the
@@ -116,7 +110,6 @@ function parseLayout(body: unknown): UniformenLayout | null {
   }
   return {
     headerHtml: text(fields["headerHtml"]),
-    footerHtml: text(fields["footerHtml"]),
     headAssets: text(fields["headAssets"]),
     scripts: text(fields["scripts"]),
     csp,
@@ -187,7 +180,7 @@ export type FetchUniformenLayoutProps = {
 };
 
 /**
- * Fetches the header, footer, head assets, scripts and CSP sources from Uniformen.
+ * Fetches the header, head assets, scripts and CSP sources from Uniformen.
  *
  * An anonymous layout is cached in memory for as long as the service's
  * `Cache-Control` header allows. A signed-in layout is always fetched. If the fetch

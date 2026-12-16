@@ -39,6 +39,7 @@ export function TopNavigation({
   availableLocales,
   loginUrl,
   logoutUrl,
+  proxyUrl,
   notifications,
   aiAgent,
   chatAccessToken,
@@ -50,6 +51,11 @@ export function TopNavigation({
   loginUrl?: string;
   /** The target of the logout row in the user menu. Without it, there is no row. */
   logoutUrl?: string;
+  /**
+   * The path on the app's origin that forwards the bar's requests to uniformen's `/api/`
+   * routes. The browser scripts read it from the header.
+   */
+  proxyUrl?: string;
   /**
    * Whether the user is in the Entur organisation. Only these users see the
    * environment chip and switcher. Other users should not see or switch between
@@ -98,7 +104,11 @@ export function TopNavigation({
   // Also narrows the type, because `LocaleSwitcher` needs a defined list.
   const hasLocales = availableLocales !== undefined && availableLocales.length > 0;
   return (
-    <header id="top-navigation" class={`uniformen-top-nav${contrast ? " uniformen-contrast" : ""}`}>
+    <header
+      id="top-navigation"
+      class={`uniformen-top-nav${contrast ? " uniformen-contrast" : ""}`}
+      data-uniformen-proxy-url={proxyUrl}
+    >
       <nav class="uniformen-top-nav__nav" aria-label={txt.toppnavigasjon}>
         <div class="uniformen-top-nav__left">
           {sidebar && <SidebarToggle locale={locale} />}

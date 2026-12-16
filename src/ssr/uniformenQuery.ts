@@ -1,6 +1,9 @@
 import { z } from "@hono/zod-openapi";
 import { PORTAL_APPLICATION_IDS, portalApplicationName } from "../components/portalApplications";
-import { LOCALES } from "../types";
+import { LOCALES, type Locale } from "../types";
+
+/** The language of the header when neither the app nor the user has picked one. */
+export const DEFAULT_LOCALE: Locale = "nb-NO";
 
 /**
  * Query parameters for both `/ssr` and the preview page, so they always accept the
@@ -38,8 +41,20 @@ export const uniformenQuerySchema = z
       .max(512)
       .regex(/^\/(?![/\\])[^\s"'<>]*$/, "logoutUrl must be a path, e.g. /auth/logout")
       .optional(),
-    // It has a default, so components can require it and need no fallback of their own.
-    locale: z.enum(LOCALES).default("nb-NO"),
+    // The path on the app's own origin where the app forwards the bar's requests to
+    // uniformen's `/api/` routes, for example `/uniformen/api`. The browser
+    // sends requests there with the app's session cookie, and the app's server adds the
+    // user's access token. Without it, the browser calls uniformen directly with
+    // tokens that are put in the markup. It must be a path, for the same reason as
+    // `loginUrl`.
+    proxyUrl: z
+      .string()
+      .max(512)
+      .regex(/^\/(?![/\\])[^\s"'<>]*$/, "proxyUrl must be a path, e.g. /uniformen/api")
+      .optional(),
+    // The language the app shows. Leave it out when the user has not picked a
+    // language in the app. Then `resolveLocale` picks one.
+    locale: z.enum(LOCALES).optional(),
     // The languages the consuming app supports, in the order to list them. Repeat the
     // key for each one: `?availableLocales=nb-NO&availableLocales=en-GB`. Without it,
     // there is no language switcher.
@@ -71,7 +86,7 @@ export const uniformenQuerySchema = z
         path: ["availableLocales"],
         message: "availableLocales must not repeat",
       });
-    } else if (!query.availableLocales.includes(query.locale)) {
+    } else if (query.locale && !query.availableLocales.includes(query.locale)) {
       ctx.addIssue({
         code: "custom",
         path: ["availableLocales"],
@@ -82,16 +97,38 @@ export const uniformenQuerySchema = z
 
 export type UniformenQuery = z.infer<typeof uniformenQuerySchema>;
 
-/** Converts the query parameters to `TopNavigation` props. */
+/**
+ * Returns the language to render the header in. The `locale` from the app always
+ * wins. Without it, the user's saved language is used, but only if the app lists it
+ * in `availableLocales`. An app without that list shows only one language, so it
+ * gets the default. If the default is not in the list either, the first language in
+ * the list is used.
+ */
+export function resolveLocale(
+  { locale, availableLocales }: Pick<UniformenQuery, "locale" | "availableLocales">,
+  savedLocale?: Locale,
+): Locale {
+  if (locale) return locale;
+  if (!availableLocales) return DEFAULT_LOCALE;
+  if (savedLocale && availableLocales.includes(savedLocale)) return savedLocale;
+  if (availableLocales.includes(DEFAULT_LOCALE)) return DEFAULT_LOCALE;
+  // The schema does not accept an empty list, so the first entry is always there.
+  return availableLocales[0] ?? DEFAULT_LOCALE;
+}
+
+/**
+ * Converts the query parameters to `TopNavigation` props. The language is not one of
+ * them, because it can depend on the user. Get it from `resolveLocale`.
+ */
 export function topNavigationProps({
   app,
   sidebar,
   simple,
   contrast,
-  locale,
   availableLocales,
   loginUrl,
   logoutUrl,
+  proxyUrl,
   aiAgent,
   hideNotifications,
 }: UniformenQuery) {
@@ -104,10 +141,10 @@ export function topNavigationProps({
     sidebar: !simpleMode && sidebar === "true",
     simple: simpleMode,
     contrast: contrast === "true",
-    locale,
     availableLocales,
     loginUrl,
     logoutUrl,
+    proxyUrl,
     aiAgent: !simpleMode && aiAgent === "true",
     hideNotifications: hideNotifications === "true",
   };

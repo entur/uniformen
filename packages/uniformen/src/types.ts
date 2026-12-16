@@ -13,6 +13,7 @@ export type FetchUniformenParams = {
    * call returns `null`.
    */
   app?:
+    | "kiportal"
     | "backoffice"
     | "bedrift"
     | "cleos"
@@ -27,7 +28,7 @@ export type FetchUniformenParams = {
     | "varslingssenter";
 
   /**
-   * The language of the header and footer. The default is `nb-NO`. App names and
+   * The language of the header. The default is `nb-NO`. App names and
    * environment labels are not translated.
    */
   locale?: Locale;
@@ -99,6 +100,20 @@ export type FetchUniformenParams = {
   logoutUrl?: string;
 
   /**
+   * The path in your app where the top bar sends its requests, such as marking a
+   * notification as read or asking the chat a question. Mount `createUniformenProxy`
+   * from `@entur/uniformen/proxy` (or `createUniformenExpressProxy` from
+   * `@entur/uniformen/express`) on the same path. The browser then calls your own
+   * origin with your session cookie, and your server adds the user's access token.
+   *
+   * If you leave it out, the browser calls Uniformen directly, and your page's
+   * `connect-src` must allow Uniformen. It must be a path on your own origin. An
+   * absolute URL, `//host` or `javascript:` makes the service answer `400`, and the
+   * call returns `null`.
+   */
+  proxyUrl?: string;
+
+  /**
    * Shows the top bar in a dark blue contrast color scheme. The default is `false`.
    */
   contrast?: boolean;
@@ -148,7 +163,6 @@ export type FetchUniformenParams = {
 
 export type UniformenLayout = {
   headerHtml: string;
-  footerHtml: string;
   headAssets: string;
   scripts: string;
   // CSP sources per directive. Merge them into the Content-Security-Policy header of your page.
@@ -174,5 +188,18 @@ declare global {
 
     /** Fires when the user picks a colour mode in the settings dialog. See `FetchUniformenParams.themeSwitcher`. */
     "uniformen:color-mode": CustomEvent<{ colorMode: "light" | "dark" }>;
+
+    /**
+     * Fires when the user clicks a notification, before the top bar marks it as
+     * read. On a plain left click, call `preventDefault()` to navigate yourself. The
+     * link is then not followed, but the notification is still marked as read. Call
+     * it before your first `await`. `href` is an absolute URL and can point to
+     * another app, so only call it when the link is on your own origin.
+     */
+    "uniformen:notification": CustomEvent<{
+      id: string;
+      referenceId: string | null;
+      href: string;
+    }>;
   }
 }

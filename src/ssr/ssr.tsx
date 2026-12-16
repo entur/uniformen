@@ -5,15 +5,16 @@ import { optionalAuth } from "../auth/optionalAuth";
 import { type UserInfo, userInfoService } from "../auth/userInfo";
 import { notificationService } from "../auth/notifications";
 import { organisationIdFromClaims, organisationService } from "../auth/organisations";
+import { preferencesFromClaims } from "../auth/preferences";
 import { uniformenOrigin } from "../auth/browserTokens";
 import { renderUniformenStyleTag, uniformenCssHash } from "./uniformenStyles";
 import { TopNavigation } from "./TopNavigation";
 import { renderComponentToString } from "./renderComponentToString";
-import { Footer } from "./Footer";
 import { renderUniformenScripts, uniformenScriptsHash } from "./uniformenScripts";
 import { renderUniformenHeadScript, uniformenHeadScriptHash } from "./uniformenHeadScript";
-import { topNavigationProps, uniformenQuerySchema } from "./uniformenQuery";
+import { resolveLocale, topNavigationProps, uniformenQuerySchema } from "./uniformenQuery";
 import { clientVersionLabel, ssrRequestMetric } from "../metrics";
+import { LOCALES, THEMES } from "../types";
 import { PostHog } from "posthog-node";
 import { logger } from "../logging/logger";
 
@@ -111,12 +112,28 @@ const texts = {
 // CSP sources per directive. The consumer merges them into its own CSP header.
 const cspContributionSchema = z.record(z.string(), z.array(z.string()));
 
+const preferencesSchema = z
+  .object({
+    locale: z.enum(LOCALES).optional().openapi({ description: "The language the user saved." }),
+    theme: z.enum(THEMES).optional().openapi({
+      description: "The colour theme the user saved. `auto` follows the operating system.",
+    }),
+  })
+  .openapi({
+    description:
+      "The language and theme that the signed-in user has saved. Only present for a signed-in user who has saved at least one of them.",
+  });
+
 const uniformenBodySchema = z.object({
   headAssets: z.string(),
   headerHtml: z.string(),
-  footerHtml: z.string(),
   scripts: z.string(),
   csp: cspContributionSchema,
+  locale: z.enum(LOCALES).openapi({
+    description:
+      "The language the header is rendered in. It is the `locale` from the query when the app sends one. Without it, it is the user's saved language if the app lists it in `availableLocales`, and otherwise the default.",
+  }),
+  preferences: preferencesSchema.optional(),
 });
 
 export function uniformenSsrRoutes(server: OpenAPIHono): void {
@@ -150,7 +167,7 @@ export function uniformenSsrRoutes(server: OpenAPIHono): void {
           }),
           Vary: z.string().openapi({ description: "Authorization" }),
         }),
-        description: "HTML for rendering header and footer server-side.",
+        description: "HTML for rendering the header server-side.",
       },
     },
   });
@@ -183,9 +200,16 @@ export function uniformenSsrRoutes(server: OpenAPIHono): void {
           }),
           navProps.simple || navProps.hideNotifications
             ? Promise.resolve(undefined)
-            : notificationService.getNotifications(auth.tenant, auth.token, auth.sub),
+            : notificationService.getNotifications(auth.tenant, auth.token, auth.sub, {
+                // With `proxyUrl`, the browser deletes notifications through the
+                // app, so the markup needs no tokens.
+                browserTokens: !navProps.proxyUrl,
+              }),
         ])
       : [[undefined, undefined], undefined];
+
+    const preferences = preferencesFromClaims(info);
+    const locale = resolveLocale(query, preferences?.locale);
 
     // Only signed-in users get a user menu. If the profile has no name, show the
     // email instead, or a placeholder if there is no email either. The subtitle
@@ -193,7 +217,7 @@ export function uniformenSsrRoutes(server: OpenAPIHono): void {
     // only when the name is shown, so the email is not shown twice.
     const user = info
       ? {
-          name: info.name ?? info.email ?? texts[navProps.locale].brukerUtenNavn,
+          name: info.name ?? info.email ?? texts[locale].brukerUtenNavn,
           subtitle: organisationName ?? (info.name ? info.email : undefined),
         }
       : undefined;
@@ -206,9 +230,10 @@ export function uniformenSsrRoutes(server: OpenAPIHono): void {
 
     // Only a user with a profile gets a chat token. This keeps machine tokens out,
     // but it also means a signed-in user has no chat while userinfo fails. Without
-    // a token, the drawer shows the error text for every question.
+    // a token, the drawer shows the error text for every question. With
+    // `proxyUrl`, the browser sends questions through the app and needs no token.
     const chatAccessToken =
-      info && tenant && payload?.sub && aiAgent
+      info && tenant && payload?.sub && aiAgent && !navProps.proxyUrl
         ? await issueChatToken(chat.config, `${tenant}|${payload.sub}`)
         : undefined;
 
@@ -226,7 +251,7 @@ export function uniformenSsrRoutes(server: OpenAPIHono): void {
 
     ssrRequestMetric.inc({
       rendered_app: query.app ?? "none",
-      locale: query.locale,
+      locale,
       authenticated: String(!!info),
       client_version: clientVersionLabel(ctx.req.header("X-Uniformen-Client")),
     });
@@ -239,6 +264,7 @@ export function uniformenSsrRoutes(server: OpenAPIHono): void {
         headerHtml: await renderComponentToString(
           <TopNavigation
             {...navProps}
+            locale={locale}
             user={user}
             isEnturUser={isEnturOrganisation(info)}
             notifications={notifications}
@@ -246,15 +272,19 @@ export function uniformenSsrRoutes(server: OpenAPIHono): void {
             chatAccessToken={chatAccessToken}
           />,
         ),
-        footerHtml: await renderComponentToString(<Footer contrast={navProps.contrast} />),
         scripts: renderUniformenScripts(),
+        // The app renders its page in this language, so the header and the page
+        // match also when the app sent no `locale`.
+        locale,
+        ...(preferences && { preferences }),
         csp: {
           "style-src": [uniformenCssHash],
           "script-src": [uniformenHeadScriptHash, uniformenScriptsHash],
-          // Clicking a notification or sending a chat question both send a request back
-          // to uniformen. `'self'` is the embedding page's own origin, which most pages
-          // need anyway, and it costs nothing to repeat for a page that already allows it.
-          "connect-src": ["'self'", uniformenOrigin],
+          // Clicking a notification or sending a chat question both send a request,
+          // to the app's `proxyUrl` or else straight to uniformen. `'self'` is the
+          // embedding page's own origin, which most pages need anyway, and it costs
+          // nothing to repeat for a page that already allows it.
+          "connect-src": navProps.proxyUrl ? ["'self'"] : ["'self'", uniformenOrigin],
         },
       },
       200,
