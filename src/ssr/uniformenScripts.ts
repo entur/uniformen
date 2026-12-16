@@ -1,7 +1,7 @@
-import aiAgentHandlers from "../components/aiAgentHandlers.ts";
-import localeHandlers from "../components/localeHandlers.ts";
-import notificationsHandler from "../components/notificationsHandler.ts";
-import notificationsPanelPlacement from "../components/notificationsPanelPlacement.ts";
+import aiAgentHandlers from "../components/ChatDrawer/aiAgentHandlers.ts";
+import localeHandlers from "../components/locale/localeHandlers.ts";
+import notificationsHandler from "../components/NotificationsMenu/notificationsHandler.ts";
+import notificationsPanelPlacement from "../components/NotificationsMenu/notificationsPanelPlacement.ts";
 import panelToggle from "../components/panelToggle.ts";
 import retargetEnvironmentLinks from "../components/retargetEnvironmentLinks.ts";
 import { sha256Source } from "./sha256.ts";

@@ -1,4 +1,4 @@
-import { SendIcon } from "./icons/SendIcon";
+import { SendIcon } from "../icons/SendIcon";
 
 /** Returns the button that sends the chat message. */
 export const SendIconButton = ({ label }: { label: string }) => (

@@ -1,8 +1,8 @@
 import { describe, expect, test } from "bun:test";
-import { renderComponentToString } from "../ssr/renderComponentToString";
+import { renderComponentToString } from "../../ssr/renderComponentToString";
 import { ChatDrawer } from "./ChatDrawer";
 import { ChatMessage } from "./ChatMessage";
-import type { PortalApplicationId } from "./portalApplications";
+import type { PortalApplicationId } from "../portalApplications";
 
 describe("agent name in ChatMessage", () => {
   test("is the application name followed by Chat", async () => {

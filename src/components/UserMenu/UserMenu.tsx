@@ -1,10 +1,10 @@
-import { environment as runningEnvironment, type Environment } from "../config";
-import type { Locale } from "../types";
-import { LocaleMenu } from "./LocaleMenu";
-import { UserIcon } from "./icons/UserIcon";
-import { EyeIcon } from "./icons/EyeIcon";
-import { LogOutIcon } from "./icons/LogOutIcon";
-import { portalApplicationUrl } from "./portalApplications";
+import { environment as runningEnvironment, type Environment } from "../../config";
+import type { Locale } from "../../types";
+import { LocaleMenu } from "../locale/LocaleMenu";
+import { UserIcon } from "../icons/UserIcon";
+import { EyeIcon } from "../icons/EyeIcon";
+import { LogOutIcon } from "../icons/LogOutIcon";
+import { portalApplicationUrl } from "../portalApplications";
 
 const texts = {
   "nb-NO": {

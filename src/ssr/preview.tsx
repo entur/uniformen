@@ -1,7 +1,7 @@
 import { createRoute, type OpenAPIHono, z } from "@hono/zod-openapi";
 import { type ChatAccessToken, chatProxyConfig, issueChatToken } from "../chat/chatProxy";
 import { environment as runningEnvironment, type Environment } from "../config";
-import type { UserMenuUser } from "../components/UserMenu";
+import type { UserMenuUser } from "../components/UserMenu/UserMenu";
 import { PreviewControls, previewViewer } from "./PreviewControls";
 import { PreviewSidebar } from "./PreviewSidebar";
 import { renderComponentToString } from "./renderComponentToString";

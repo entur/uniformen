@@ -1,6 +1,6 @@
-import { LANGUAGE_LABEL, LOCALE_NAMES, type Locale } from "../types";
-import { ChevronDownIcon } from "./icons/ChevronDownIcon";
-import { GlobeIcon } from "./icons/GlobeIcon";
+import { LANGUAGE_LABEL, LOCALE_NAMES, type Locale } from "../../types";
+import { ChevronDownIcon } from "../icons/ChevronDownIcon";
+import { GlobeIcon } from "../icons/GlobeIcon";
 import { LocaleOptions } from "./LocaleOptions";
 
 const PANEL_ID = "uniformen-locale-switcher-panel";

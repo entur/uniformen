@@ -1,9 +1,9 @@
-import type { Locale, Notifications } from "../types";
-import { BellIcon } from "./icons/BellIcon";
-import { ForwardIcon } from "./icons/ForwardIcon";
-import { environment } from "../config";
-import { portalApplicationUrl } from "./portalApplications";
-import { getEnvironmentUrl } from "../auth/browserTokens";
+import type { Locale, Notifications } from "../../types";
+import { BellIcon } from "../icons/BellIcon";
+import { ForwardIcon } from "../icons/ForwardIcon";
+import { environment } from "../../config";
+import { portalApplicationUrl } from "../portalApplications";
+import { getEnvironmentUrl } from "../../auth/browserTokens";
 
 /**
  * Static URLs for notifications pointing to requests.

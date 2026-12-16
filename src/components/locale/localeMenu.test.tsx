@@ -1,8 +1,8 @@
 import { describe, expect, test } from "bun:test";
 import { LocaleMenu } from "./LocaleMenu";
-import { UserMenu } from "./UserMenu";
-import { renderComponentToString } from "../ssr/renderComponentToString";
-import type { Locale } from "../types";
+import { UserMenu } from "../UserMenu/UserMenu";
+import { renderComponentToString } from "../../ssr/renderComponentToString";
+import type { Locale } from "../../types";
 
 const render = (availableLocales: Locale[], locale: Locale = "nb-NO") =>
   renderComponentToString(<LocaleMenu availableLocales={availableLocales} locale={locale} />);

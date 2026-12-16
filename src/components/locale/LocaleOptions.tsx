@@ -1,4 +1,4 @@
-import { LOCALE_NAMES, type Locale } from "../types";
+import { LOCALE_NAMES, type Locale } from "../../types";
 
 /**
  * Renders the available languages as a group of radio menu items. The user menu and

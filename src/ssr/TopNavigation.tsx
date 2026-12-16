@@ -1,16 +1,16 @@
-import { AppSwitcher } from "../components/AppSwitcher";
+import { AppSwitcher } from "../components/AppSwitcher/AppSwitcher";
 import type { Locale, Notifications } from "../types";
 import { portalApplicationPath, type PortalApplicationId } from "../components/portalApplications";
-import { NotificationsMenu } from "../components/NotificationsMenu";
+import { NotificationsMenu } from "../components/NotificationsMenu/NotificationsMenu";
 import { SidebarToggle } from "../components/SidebarToggle";
-import { LocaleSwitcher } from "../components/LocaleSwitcher";
+import { LocaleSwitcher } from "../components/locale/LocaleSwitcher";
 import { LogInIcon } from "../components/icons/LogInIcon";
-import { UserMenu, type UserMenuUser } from "../components/UserMenu";
+import { UserMenu, type UserMenuUser } from "../components/UserMenu/UserMenu";
 import { EnvironmentBadge } from "./EnvironmentBadge";
 import { NavigationLogo } from "./NavigationLogo";
 import { AiButton } from "../components/AiButton";
 import type { ChatAccessToken } from "../chat/chatProxy";
-import { ChatDrawer } from "../components/ChatDrawer";
+import { ChatDrawer } from "../components/ChatDrawer/ChatDrawer";
 
 const texts = {
   "nb-NO": {

@@ -1,8 +1,8 @@
 import { describe, expect, test } from "bun:test";
 import { UserMenu } from "./UserMenu";
-import { renderComponentToString } from "../ssr/renderComponentToString";
-import type { Environment } from "../config";
-import type { Locale } from "../types";
+import { renderComponentToString } from "../../ssr/renderComponentToString";
+import type { Environment } from "../../config";
+import type { Locale } from "../../types";
 
 // The test server always runs as dev (see test/authTestSetup). The menu takes the
 // environment as a prop, so these tests can render the other environments too.
