@@ -142,7 +142,11 @@ See [Language](#language) for where it is shown and which values are accepted.
 or dark mode in the settings dialog. Only set it if your app supports dark mode. The
 choice is set as `data-color-mode` on `<html>`, saved in the `entur_color_mode`
 cookie on your host, and dispatched as `uniformen:color-mode` on `window`.
-`headAssets` then also sets the saved mode before the first paint.
+`headAssets` then also sets the saved mode before the first paint. With
+`params.proxyUrl`, the choice is also saved in the user's profile. The cookie is only
+on your host, so on the user's first visit to your app there is none. To render the
+right mode on the server, read the cookie, and when it is missing, use
+`layout.preferences?.theme`. For `"auto"`, follow `prefers-color-scheme`.
 
 `params.cookieBanner` (`boolean`, default `false`) loads the Usercentrics cookie
 banner, and the settings dialog gets a button that opens the banner's settings layer. Merge every
@@ -529,8 +533,10 @@ tag, an unknown tag or does not contain the `locale` you sent, the service answe
 `400` and the call returns `null`.
 
 **Your app must handle the choice.** When the user picks a language, the top bar
-dispatches one event and does nothing else. It does not set a cookie, write to
-`localStorage`, reload or change the labels in the bar:
+dispatches one event. With `params.proxyUrl`, the settings dialog also saves the
+language in the user's profile, see [Saved language and theme](#saved-language-and-theme).
+The top bar does not set a cookie, write to `localStorage`, reload or change the
+labels in the bar:
 
 ```ts
 import { writeLocaleCookie } from "@entur/uniformen";

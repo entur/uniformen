@@ -64,9 +64,10 @@ export type FetchUniformenParams = {
    * call returns `null`.
    *
    * When the user picks a language, the top bar dispatches `uniformen:locale` on
-   * `window` and does nothing else. It does not set a cookie, store anything, reload
-   * or change the labels in the bar. Your app must store the choice and reload the
-   * page, because the header is rendered on the server:
+   * `window`. With `proxyUrl`, the settings dialog also saves the language in the
+   * user's profile. The top bar does not set a cookie, reload or change the labels
+   * in the bar. Your app must store the choice and reload the page, because the
+   * header is rendered on the server:
    *
    *   window.addEventListener("uniformen:locale", (event) => {
    *     const { locale } = event.detail;
@@ -173,7 +174,8 @@ export type FetchUniformenParams = {
    * is `false`. Only set it if your app supports dark mode.
    *
    * The choice is saved in the `entur_color_mode` cookie and set as `data-color-mode`
-   * on `<html>`.
+   * on `<html>`. With `proxyUrl`, it is also saved in the user's profile. The cookie
+   * is only on your host, so when it is missing, use `UniformenLayout.preferences`.
    */
   themeSwitcher?: boolean;
 };
