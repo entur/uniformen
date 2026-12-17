@@ -12,7 +12,7 @@ API are listed in [its own changelog](./packages/uniformen/CHANGELOG.md).
 
 ### Changed
 
-- The saved theme is now called colour mode, the same name as `data-color-mode`.
+- The saved theme is now called `colorMode`, to match `data-color-mode`.
   `/ssr` returns `preferences.colorMode` instead of `preferences.theme`, and
   `PATCH /api/preferences` takes `colorMode` instead of `theme`. Uniformen reads the
   claim `https://entur.io/color_mode` and saves `entur_color_mode` in
