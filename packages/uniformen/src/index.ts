@@ -2,7 +2,7 @@ export type {
   Environment,
   FetchUniformenParams,
   Locale,
-  Theme,
+  ColorMode,
   UniformenLayout,
   UniformenPreferences,
 } from "./types.js";

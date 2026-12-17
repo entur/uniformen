@@ -110,11 +110,15 @@ describe("fetchUniformenComponents", () => {
   });
 
   it("returns locale and preferences from the layout", async () => {
-    mockFetch({ ...baseLayout, locale: "en-GB", preferences: { locale: "en-GB", theme: "dark" } });
+    mockFetch({
+      ...baseLayout,
+      locale: "en-GB",
+      preferences: { locale: "en-GB", colorMode: "dark" },
+    });
     const { locale, preferences } = await fetchUniformenComponents();
 
     expect(locale).toBe("en-GB");
-    expect(preferences).toEqual({ locale: "en-GB", theme: "dark" });
+    expect(preferences).toEqual({ locale: "en-GB", colorMode: "dark" });
   });
 
   it("has no locale or preferences when the layout has none", async () => {
