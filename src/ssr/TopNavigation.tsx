@@ -6,6 +6,7 @@ import { SidebarToggle } from "../components/SidebarToggle";
 import { LocaleSwitcher } from "../components/LocaleSwitcher";
 import { LogInIcon } from "../components/icons/LogInIcon";
 import { UserMenu, type UserMenuUser } from "../components/UserMenu";
+import { SettingsDialog } from "../components/SettingsDialog";
 import { EnvironmentBadge } from "./EnvironmentBadge";
 import { NavigationLogo } from "./NavigationLogo";
 import { AiButton } from "../components/AiButton";
@@ -44,6 +45,8 @@ export function TopNavigation({
   aiAgent,
   chatAccessToken,
   hideNotifications,
+  cookieBanner,
+  themeSwitcher,
 }: {
   /** The signed-in user. Without it, the bar is rendered for an anonymous user. */
   user?: UserMenuUser;
@@ -89,10 +92,15 @@ export function TopNavigation({
   notifications?: Notifications;
   /** When `true`, the bar has no notifications button at all. */
   hideNotifications?: boolean;
+  /** Shows the cookie section in the settings dialog. */
+  cookieBanner?: boolean;
+  /** Shows the colour mode section in the settings dialog. */
+  themeSwitcher?: boolean;
   /**
    * The languages to offer, in this order. Without it, or when it is empty, there is
-   * no language switcher. For a signed-in user it is a section in the user menu. For
-   * an anonymous user it is a separate control in the bar.
+   * no language switcher. For a signed-in user it is in the settings dialog, or in
+   * the user menu when `simple` is set. For an anonymous user it is a separate
+   * control in the bar.
    */
   availableLocales?: Locale[];
   /** Whether to render the AI agent button and its chat drawer. */
@@ -101,6 +109,9 @@ export function TopNavigation({
   chatAccessToken?: ChatAccessToken;
 }) {
   const txt = texts[locale];
+  // The settings dialog is only rendered when it has at least one section.
+  const settings =
+    !simple && (cookieBanner || themeSwitcher || (availableLocales?.length ?? 0) > 0);
   // Also narrows the type, because `LocaleSwitcher` needs a defined list.
   const hasLocales = availableLocales !== undefined && availableLocales.length > 0;
   return (
@@ -133,7 +144,16 @@ export function TopNavigation({
                 locale={locale}
                 availableLocales={availableLocales}
                 logoutUrl={logoutUrl}
+                settings={settings}
               />
+              {settings && (
+                <SettingsDialog
+                  locale={locale}
+                  availableLocales={availableLocales}
+                  cookieBanner={cookieBanner}
+                  themeSwitcher={themeSwitcher}
+                />
+              )}
             </>
           )}
           {!user && loginUrl && (

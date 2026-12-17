@@ -11,7 +11,13 @@ import { renderUniformenStyleTag, uniformenCssHash } from "./uniformenStyles";
 import { TopNavigation } from "./TopNavigation";
 import { renderComponentToString } from "./renderComponentToString";
 import { renderUniformenScripts, uniformenScriptsHash } from "./uniformenScripts";
-import { renderUniformenHeadScript, uniformenHeadScriptHash } from "./uniformenHeadScript";
+import { cookieBannerCsp, renderCookieBannerScript } from "./cookieBanner";
+import {
+  colorModeHeadScriptHash,
+  renderColorModeHeadScript,
+  renderUniformenHeadScript,
+  uniformenHeadScriptHash,
+} from "./uniformenHeadScript";
 import { resolveLocale, topNavigationProps, uniformenQuerySchema } from "./uniformenQuery";
 import { clientVersionLabel, ssrRequestMetric } from "../metrics";
 import { LOCALES, THEMES } from "../types";
@@ -258,7 +264,12 @@ export function uniformenSsrRoutes(server: OpenAPIHono): void {
 
     return ctx.json(
       {
-        headAssets: `${renderUniformenStyleTag()}${renderUniformenHeadScript()}`,
+        headAssets: [
+          renderUniformenStyleTag(),
+          renderUniformenHeadScript(),
+          navProps.themeSwitcher ? renderColorModeHeadScript() : "",
+          navProps.cookieBanner ? renderCookieBannerScript() : "",
+        ].join(""),
         // Put `user`, `isEnturUser` and `aiAgent` after `navProps` so the query cannot
         // override them. They depend on the verified token, never only on the URL.
         headerHtml: await renderComponentToString(
@@ -279,12 +290,25 @@ export function uniformenSsrRoutes(server: OpenAPIHono): void {
         ...(preferences && { preferences }),
         csp: {
           "style-src": [uniformenCssHash],
-          "script-src": [uniformenHeadScriptHash, uniformenScriptsHash],
+          "script-src": [
+            uniformenHeadScriptHash,
+            uniformenScriptsHash,
+            ...(navProps.themeSwitcher ? [colorModeHeadScriptHash] : []),
+            ...(navProps.cookieBanner ? cookieBannerCsp["script-src"] : []),
+          ],
           // Clicking a notification or sending a chat question both send a request,
           // to the app's `proxyUrl` or else straight to uniformen. `'self'` is the
           // embedding page's own origin, which most pages need anyway, and it costs
           // nothing to repeat for a page that already allows it.
-          "connect-src": navProps.proxyUrl ? ["'self'"] : ["'self'", uniformenOrigin],
+          "connect-src": [
+            "'self'",
+            ...(navProps.proxyUrl ? [] : [uniformenOrigin]),
+            ...(navProps.cookieBanner ? cookieBannerCsp["connect-src"] : []),
+          ],
+          ...(navProps.cookieBanner && {
+            "img-src": cookieBannerCsp["img-src"],
+            "frame-src": cookieBannerCsp["frame-src"],
+          }),
         },
       },
       200,

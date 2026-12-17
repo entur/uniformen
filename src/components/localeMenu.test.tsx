@@ -97,10 +97,8 @@ describe("locale menu in the user menu", () => {
       />,
     );
 
-  test("the switcher sits between the links and the way out", async () => {
-    const html = await renderMenu(["nb-NO", "en-GB"]);
-    expect(html.indexOf("Mine tilganger")).toBeLessThan(html.indexOf("uniformen-locale-menu"));
-    expect(html.indexOf("uniformen-locale-menu")).toBeLessThan(html.indexOf("Logg ut"));
+  test("the full menu leaves the languages to the settings dialog", async () => {
+    expect(await renderMenu(["nb-NO", "en-GB"])).not.toContain("uniformen-locale-menu");
   });
 
   test("no languages, no switcher: an app that translates nothing offers nothing", async () => {
