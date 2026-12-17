@@ -3,10 +3,10 @@ export const LOCALES = ["nb-NO", "nn-NO", "en-GB"] as const;
 
 export type Locale = (typeof LOCALES)[number];
 
-/** The colour themes a user can choose. `auto` follows the operating system. */
-export const THEMES = ["light", "dark", "auto"] as const;
+/** The colour modes a user can choose. `auto` follows the operating system. */
+export const COLOR_MODES = ["light", "dark", "auto"] as const;
 
-export type Theme = (typeof THEMES)[number];
+export type ColorMode = (typeof COLOR_MODES)[number];
 
 export type Notifications = {
   items: {

@@ -68,7 +68,7 @@ parameters and parameters set to their default value.
 | `loginUrl`           | a path on the app's own origin, e.g. `/auth/login`, at most 512 characters                   | The link target for "Logg inn" on the bar for users who are not signed in. If it is not set, there is no login link. An absolute URL, `//host` or `javascript:` returns `400`.                                                                                                                                                                                                                                                                                                  |
 | `logoutUrl`          | a path on the app's own origin, e.g. `/auth/logout`, at most 512 characters                  | The link target for "Logg ut" in the signed-in user's menu. If it is not set, there is no logout link. An absolute URL, `//host` or `javascript:` returns `400`.                                                                                                                                                                                                                                                                                                                |
 | `proxyUrl`           | a path on the app's own origin, e.g. `/uniformen/api`, at most 512 characters                | Where the browser sends the bar's requests, such as marking a notification as read or asking the chat a question. The app's server forwards them to uniformen's `/api/` routes with the user's access token. If it is not set, the browser calls uniformen directly, with tokens that uniformen puts in the markup. When it is set, the `connect-src` in the response no longer lists uniformen. An absolute URL, `//host` or `javascript:` returns `400`. See [Proxy](#proxy). |
-| `locale`             | `nb-NO` (default), `nn-NO`, `en-GB`                                                          | The language of the header. Leave it out when the user has not picked a language in your app. Uniformen then picks one, see [Saved language and theme](#saved-language-and-theme). The response's `locale` says which language the header uses. The preview page also sets `<html lang>` to this value. Any other value returns `400`.                                                                                                                                                                                                                                                                                                                                                              |
+| `locale`             | `nb-NO` (default), `nn-NO`, `en-GB`                                                          | The language of the header. Leave it out when the user has not picked a language in your app. Uniformen then picks one, see [Saved language and colour mode](#saved-language-and-colour-mode). The response's `locale` says which language the header uses. The preview page also sets `<html lang>` to this value. Any other value returns `400`.                                                                                                                                                                                                                                                                                                                                                              |
 | `availableLocales`   | any of `nb-NO`, `nn-NO`, `en-GB`, repeated: `?availableLocales=nb-NO&availableLocales=en-GB` | The languages the app offers, in the order to list them in the language switcher. For a signed-in user the switcher is a section in the user menu, also with `simple`. For other users it is a separate button next to the login link. If `locale` is set, the list must include it. The language the header uses is shown as the selected language. If it is not set, there is no switcher. An unknown value, a repeated value, or a list without the `locale` you sent returns `400`.                                           |
 | `debugUser`          | any text, 1–120 characters                                                                   | Renders the bar as signed in, with this name. If it is not set, the bar is rendered for a user who is not signed in. Text outside the length limits returns `400`. Preview page only.                                                                                                                                                                                                                                                                                           |
 | `debugOrganisation`  | any text, 1–120 characters                                                                   | The line under the name in the user menu, usually the name of the user's organisation. Text outside the length limits returns `400`. Preview page only.                                                                                                                                                                                                                                                                                                                         |
@@ -118,7 +118,7 @@ proxy, for example in Kotlin, follow these rules:
 | ----------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `POST /api/notifications/{id}/read` | Marks the notification as read and answers `204`. The notification center cannot mark notifications as read yet, so uniformen deletes the notification for now. The browser then shows it as read until the next page load.                                                                                       |
 | `POST /api/chat`                    | Sends the user's question to the chat. Only users who see the chat in the bar may use it.                                                                                                                                                                                                                         |
-| `PATCH /api/preferences`            | Saves the user's language and theme and answers `204`. The JSON body has `locale` (`nb-NO`, `nn-NO`, `en-GB`), `theme` (`light`, `dark`, `auto`) or both. A value that is left out keeps its saved value. Only users in the partner tenant can save preferences. Machine tokens get `403`. A user who saves more than 10 times in a minute gets `429` with `Retry-After`. |
+| `PATCH /api/preferences`            | Saves the user's language and colour mode and answers `204`. The JSON body has `locale` (`nb-NO`, `nn-NO`, `en-GB`), `colorMode` (`light`, `dark`, `auto`) or both. A value that is left out keeps its saved value. Only users in the partner tenant can save preferences. Machine tokens get `403`. A user who saves more than 10 times in a minute gets `429` with `Retry-After`. |
 
 When the user clicks a notification, the bar dispatches a `uniformen:notification`
 event on `window` with `{ id, referenceId, href }`. On a plain left
@@ -126,18 +126,18 @@ click, the app can call `preventDefault()` to navigate itself, for example with 
 router. The bar still marks the notification as read. Call `preventDefault()` before
 the first `await`.
 
-## Saved language and theme
+## Saved language and colour mode
 
-A signed-in user can save their language and theme with `PATCH /api/preferences`
+A signed-in user can save their language and colour mode with `PATCH /api/preferences`
 (see [Proxy](#proxy)). The values are stored in the user's Auth0 profile, so they
 follow the user to other apps and devices.
 
 `/ssr` always returns `locale`, the language the header is rendered in. For a
-signed-in user who has saved a language, a theme or both, it also returns
+signed-in user who has saved a language, a colour mode or both, it also returns
 `preferences`:
 
 ```json
-{ "headerHtml": "…", "locale": "en-GB", "preferences": { "locale": "en-GB", "theme": "dark" } }
+{ "headerHtml": "…", "locale": "en-GB", "preferences": { "locale": "en-GB", "colorMode": "dark" } }
 ```
 
 Uniformen picks the language like this:
@@ -168,7 +168,7 @@ How to use it in your app:
   `locale` from Uniformen. Pick a language the same way as for an anonymous user.
 - An app without `availableLocales` shows only one language. It always gets `nb-NO`
   or the `locale` it sends, never a saved language.
-- `theme` is `light`, `dark` or `auto`. Use it when the user has not picked a theme
+- `colorMode` is `light`, `dark` or `auto`. Use it when the user has not picked a colour mode
   in your app. For `auto`, read `prefers-color-scheme` and set `data-color-mode`
   yourself, see [Dark mode](#dark-mode).
 - Each instance of uniformen caches the user's profile for up to 10 minutes. After

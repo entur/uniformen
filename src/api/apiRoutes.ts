@@ -13,7 +13,7 @@ import { addChatRoute, type ChatProxyConfig } from "../chat/chatProxy";
 import { problem, problemResponse } from "../http/problem";
 import { RateLimiter } from "../http/rateLimit";
 import { aiAgentFlag } from "../ssr/ssr";
-import { LOCALES, THEMES } from "../types";
+import { LOCALES, COLOR_MODES } from "../types";
 
 /**
  * The largest body that a route under `/api/` accepts. The client package's proxy
@@ -82,14 +82,14 @@ const readNotificationRoute = createRoute({
 const preferencesSchema = z
   .object({
     locale: z.enum(LOCALES).optional().openapi({ description: "The user's language." }),
-    theme: z
-      .enum(THEMES)
+    colorMode: z
+      .enum(COLOR_MODES)
       .optional()
-      .openapi({ description: "The user's colour theme. `auto` follows the operating system." }),
+      .openapi({ description: "The user's colour mode. `auto` follows the operating system." }),
   })
   .strict()
-  .refine((body) => body.locale !== undefined || body.theme !== undefined, {
-    message: "Send locale, theme or both",
+  .refine((body) => body.locale !== undefined || body.colorMode !== undefined, {
+    message: "Send locale, colorMode or both",
   });
 
 const updatePreferencesRoute = createRoute({
@@ -191,10 +191,10 @@ export function apiRoutes(
         return problem(c, 429, "Too Many Requests");
       }
 
-      const { locale, theme } = c.req.valid("json");
-      const result = await userMetadata.update(sub, { locale, theme });
+      const { locale, colorMode } = c.req.valid("json");
+      const result = await userMetadata.update(sub, { locale, colorMode });
       if (result !== "ok") return problem(c, 502, "Bad Gateway");
-      userInfoService.updateClaims("partner", sub, preferencesToClaims({ locale, theme }));
+      userInfoService.updateClaims("partner", sub, preferencesToClaims({ locale, colorMode }));
       return c.body(null, 204);
     },
     (result, c) => {

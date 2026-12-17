@@ -113,14 +113,14 @@ const PARTNER_MANAGEMENT_ENV = [
   "AUTH0_PARTNER_MANAGEMENT_CLIENT_SECRET",
 ] as const;
 
-// Only saving the user's language and theme needs this client. It is optional, so
+// Only saving the user's language and colour mode needs this client. It is optional, so
 // an environment where the client does not exist yet still starts. When some of the
 // variables are set and others are not, the setup is wrong, so we throw.
 function partnerManagementClient(): ManagementClient | undefined {
   const missing = PARTNER_MANAGEMENT_ENV.filter((name) => !process.env[name]);
   if (missing.length === PARTNER_MANAGEMENT_ENV.length) {
     logger.warn(
-      "The partner Management API client is not configured, so users cannot save their language and theme",
+      "The partner Management API client is not configured, so users cannot save their language and colour mode",
     );
     return undefined;
   }

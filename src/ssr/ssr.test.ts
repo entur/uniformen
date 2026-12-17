@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, mock, spyOn, test } from "bun:
 import { notificationMock, organisationMock, userInfoMock } from "../test/authTestSetup";
 import { captureLogs } from "../test/captureLogs";
 import { ENTUR_ORGANISATION_ID, ORGANISATION_ID_CLAIM } from "../auth/enturOrganisation";
-import { LOCALE_CLAIM, THEME_CLAIM } from "../auth/preferences";
+import { LOCALE_CLAIM, COLOR_MODE_CLAIM } from "../auth/preferences";
 import {
   INTERNAL_AUDIENCE,
   INTERNAL_ISSUER,
@@ -1397,12 +1397,12 @@ describe("/ssr preferences", () => {
     return (await app.request(`/ssr${query}`, { headers: bearer(token) })).json();
   }
 
-  test("returns the language and theme the user has saved", async () => {
+  test("returns the language and colour mode the user has saved", async () => {
     const body = await withClaims("auth0|pref-both", {
       [LOCALE_CLAIM]: "en-GB",
-      [THEME_CLAIM]: "dark",
+      [COLOR_MODE_CLAIM]: "dark",
     });
-    expect(body.preferences).toEqual({ locale: "en-GB", theme: "dark" });
+    expect(body.preferences).toEqual({ locale: "en-GB", colorMode: "dark" });
   });
 
   test("renders the header in the locale from the query, not the saved one", async () => {
@@ -1465,7 +1465,7 @@ describe("/ssr preferences", () => {
   test("leaves out the field when the saved values are unknown", async () => {
     const body = await withClaims("auth0|pref-unknown", {
       [LOCALE_CLAIM]: "de-DE",
-      [THEME_CLAIM]: "pink",
+      [COLOR_MODE_CLAIM]: "pink",
     });
     expect(body).not.toHaveProperty("preferences");
   });

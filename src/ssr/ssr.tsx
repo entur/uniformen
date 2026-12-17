@@ -14,7 +14,7 @@ import { renderUniformenScripts, uniformenScriptsHash } from "./uniformenScripts
 import { renderUniformenHeadScript, uniformenHeadScriptHash } from "./uniformenHeadScript";
 import { resolveLocale, topNavigationProps, uniformenQuerySchema } from "./uniformenQuery";
 import { clientVersionLabel, ssrRequestMetric } from "../metrics";
-import { LOCALES, THEMES } from "../types";
+import { LOCALES, COLOR_MODES } from "../types";
 import { PostHog } from "posthog-node";
 import { logger } from "../logging/logger";
 
@@ -115,13 +115,13 @@ const cspContributionSchema = z.record(z.string(), z.array(z.string()));
 const preferencesSchema = z
   .object({
     locale: z.enum(LOCALES).optional().openapi({ description: "The language the user saved." }),
-    theme: z.enum(THEMES).optional().openapi({
-      description: "The colour theme the user saved. `auto` follows the operating system.",
+    colorMode: z.enum(COLOR_MODES).optional().openapi({
+      description: "The colour mode the user saved. `auto` follows the operating system.",
     }),
   })
   .openapi({
     description:
-      "The language and theme that the signed-in user has saved. Only present for a signed-in user who has saved at least one of them.",
+      "The language and colour mode that the signed-in user has saved. Only present for a signed-in user who has saved at least one of them.",
   });
 
 const uniformenBodySchema = z.object({

@@ -1,12 +1,12 @@
 import { config } from "../config";
 import { logger } from "../logging/logger";
-import type { Locale, Theme } from "../types";
+import type { Locale, ColorMode } from "../types";
 import { MachineTokenProvider } from "./machineToken";
 
 /** The user's choices. A value that is `undefined` is not changed. */
 export type UserPreferences = {
   locale?: Locale;
-  theme?: Theme;
+  colorMode?: ColorMode;
 };
 
 /**
@@ -85,10 +85,10 @@ export class UserMetadataService {
 }
 
 /** Returns the preferences with the key names they have in Auth0's `user_metadata`. */
-function toUserMetadata({ locale, theme }: UserPreferences) {
+function toUserMetadata({ locale, colorMode }: UserPreferences) {
   return {
     ...(locale && { entur_locale: locale }),
-    ...(theme && { entur_theme: theme }),
+    ...(colorMode && { entur_color_mode: colorMode }),
   };
 }
 
