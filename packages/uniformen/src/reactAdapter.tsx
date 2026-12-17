@@ -20,6 +20,8 @@ type UniformenComponents = {
   Header: FC;
   Scripts: FC<ScriptSlotProps>;
   csp: UniformenLayout["csp"];
+  locale?: UniformenLayout["locale"];
+  preferences?: UniformenLayout["preferences"];
 };
 
 const Empty: FC = () => null;
@@ -56,9 +58,10 @@ const scriptSlot =
   };
 
 /**
- * Fetches the layout and returns it as React components, plus the CSP sources.
- * Takes the same options as `fetchUniformenLayout`. If the fetch fails, every
- * component renders nothing and `csp` is `{}`.
+ * Fetches the layout and returns it as React components, plus the CSP sources,
+ * `locale` and `preferences`. Takes the same options as `fetchUniformenLayout`. If
+ * the fetch fails, every component renders nothing, `csp` is `{}`, and there is no
+ * `locale` or `preferences`.
  */
 export async function fetchUniformenComponents(
   props: FetchUniformenLayoutProps = {},
@@ -72,5 +75,7 @@ export async function fetchUniformenComponents(
     Header: () => parse(layout.headerHtml),
     Scripts: scriptSlot(layout.scripts),
     csp: layout.csp,
+    ...(layout.locale && { locale: layout.locale }),
+    ...(layout.preferences && { preferences: layout.preferences }),
   };
 }

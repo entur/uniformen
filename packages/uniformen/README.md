@@ -16,6 +16,8 @@ The fetched layout contains:
 - **`headAssets`** — raw HTML (`<link>`/`<style>` tags) to add to `<head>`
 - **`scripts`** — raw `<script>` HTML to add before `</body>`
 - **`csp`** — CSP sources per directive (for example `{ "style-src": [...], "script-src": [...] }`) to merge into the Content-Security-Policy header of your page
+- **`locale`** — the language the header is rendered in, for example `"nb-NO"`
+- **`preferences`** — the language and theme a signed-in user has saved, for example `{ locale: "en-GB", theme: "dark" }`. Only there when the user has saved something. See [Saved language and theme](#saved-language-and-theme)
 
 ## Installation
 
@@ -125,10 +127,12 @@ the proxy on the same path. See [Proxy](#proxy). If you leave it out, the browse
 calls Uniformen directly. It must be a path on your own origin. An absolute URL,
 `//host` or `javascript:` makes the service answer `400`, and the call returns `null`.
 
-`params.locale` (BCP 47: `"nb-NO" | "nn-NO" | "en-GB"`, default `"nb-NO"`) is the
-language of the header. App names and environment labels are not
-translated. The tag must match exactly. For example, `"nb"` makes the service answer
-`400`. Set `<html lang>` to the same value.
+`params.locale` (BCP 47: `"nb-NO" | "nn-NO" | "en-GB"`) is the language of the
+header. App names and environment labels are not translated. The tag must match
+exactly. For example, `"nb"` makes the service answer `400`. If you leave it out,
+Uniformen picks the language, see [Saved language and theme](#saved-language-and-theme).
+The layout's `locale` says which language the header uses. Set `<html lang>` to the
+same value.
 
 `params.availableLocales` (`Locale[]`) shows a language switcher with exactly these
 tags, in this order. If you leave it out or pass an empty list, no switcher is shown.
@@ -180,13 +184,15 @@ export default function App() {
 }
 ```
 
-If the layout fetch fails, all components render nothing and `csp` is `{}`.
+If the layout fetch fails, all components render nothing, `csp` is `{}`, and there
+is no `locale` or `preferences`.
 
 The adapter parses the layout HTML into real React elements.
 
 `csp` is the same `Record<string, string[]>` that `fetchUniformenLayout` returns, so
 you only need one fetch to set a `Content-Security-Policy` header. Merge these
-sources into your own directives.
+sources into your own directives. `locale` and `preferences` are also the same as in
+the layout.
 
 - Place `<HeadAssets />` inside `<head>`.
 - Place `<Header />` inside `<body>` before `<main>`.
@@ -518,8 +524,9 @@ place:
 
 Only list the tags your own app is translated into. Uniformen supports three, but
 offering a language your pages do not have is worse than not offering it. You choose
-the order. If the list has a repeated tag, an unknown tag or does not contain
-`locale`, the service answers `400` and the call returns `null`.
+the order. If you send `locale`, it must be in the list. If the list has a repeated
+tag, an unknown tag or does not contain the `locale` you sent, the service answers
+`400` and the call returns `null`.
 
 **Your app must handle the choice.** When the user picks a language, the top bar
 dispatches one event and does nothing else. It does not set a cookie, write to
@@ -598,6 +605,67 @@ const locale = resolveLocale({
 });
 ```
 
+### Saved language and theme
+
+A signed-in user can save a language and a theme in Uniformen. The values follow the
+user to other apps and devices. The layout gives your app two fields:
+
+- `locale` is the language the header is rendered in. The service always sends it.
+- `preferences` has the user's saved `locale`, `theme` or both. It is only there for
+  a signed-in user who has saved something.
+
+A value this version of the package does not know is left out, so a new language or
+theme in the service never makes the call fail. Your app keeps working if it does
+not read the fields.
+
+When you leave out `params.locale`, Uniformen picks the language like this:
+
+1. The user's saved language, but only if it is in `params.availableLocales`.
+2. Otherwise `nb-NO`, or the first language in `params.availableLocales` when
+   `nb-NO` is not in the list.
+
+Uniformen does not read `Accept-Language`. When you send `params.locale`, the header
+always uses it, also when the user has saved another language. So send it only when
+the user has picked a language in your app, for example in the `entur_locale`
+cookie. Leave it out on the first visit and right after login, and render your page
+in the layout's `locale`. If your app picks a first-time visitor's language from
+`Accept-Language`, as in the example above, it always sends `params.locale`, and the
+saved language is never used.
+
+```ts
+import { fetchUniformenLayout, readLocaleCookie, resolveLocale } from "@entur/uniformen";
+
+const SUPPORTED = ["nb-NO", "en-GB"] as const;
+const chosen = readLocaleCookie(request.headers.get("cookie"));
+
+const layout = await fetchUniformenLayout({
+  token,
+  params: {
+    app: "partner",
+    // `chosen` is not checked, so only send it when your app supports it.
+    locale: SUPPORTED.find((locale) => locale === chosen),
+    availableLocales: [...SUPPORTED],
+  },
+});
+
+// The layout is `null` when the fetch fails. Then pick the language yourself.
+const locale = resolveLocale({
+  chosen: layout?.locale ?? chosen,
+  supported: SUPPORTED,
+  fallback: "nb-NO",
+});
+// Render <html lang={locale}> with the layout.
+```
+
+`preferences.theme` is `light`, `dark` or `auto`. Use it when the user has not picked
+a theme in your app. For `auto`, read `prefers-color-scheme` in the browser and set
+`data-color-mode` yourself, see
+[Dark mode](https://github.com/entur/uniformen#dark-mode) in the service README.
+
+See [Saved language and theme](https://github.com/entur/uniformen#saved-language-and-theme)
+in the service README for when your app may delete its language cookie, and for how
+long a saved value can take to reach every instance of the service.
+
 ### The `entur_locale` cookie
 
 `writeLocaleCookie` writes the `entur_locale` cookie (`LOCALE_COOKIE`) for the whole
@@ -633,6 +701,7 @@ packages/uniformen/
 │   └── lib/
 │       ├── fetchUniformenLayout.ts  # Fetches layout from the Uniformen SSR endpoint
 │       ├── locale.ts                # Locale cookie and resolveLocale
+│       ├── knownValues.ts           # Checks for the languages and themes Uniformen supports
 │       ├── environments.ts          # Uniformen's URL in each environment
 │       └── layoutCache.ts           # In-memory cache of fetched layouts
 ├── dist/                      # Compiled output (generated by bun run build)

@@ -557,6 +557,71 @@ describe("invalid input", () => {
   });
 });
 
+describe("locale and preferences", () => {
+  const layout = { headerHtml: "", headAssets: "", scripts: "", csp: {} };
+
+  it("returns the locale the header is rendered in", async () => {
+    mockFetch({ ...layout, locale: "en-GB" });
+
+    expect((await fetchUniformenLayout())?.locale).toBe("en-GB");
+  });
+
+  it("returns the saved language and theme", async () => {
+    mockFetch({ ...layout, locale: "nn-NO", preferences: { locale: "nn-NO", theme: "dark" } });
+
+    expect(await fetchUniformenLayout({ token: "abc.def.ghi" })).toEqual({
+      ...layout,
+      locale: "nn-NO",
+      preferences: { locale: "nn-NO", theme: "dark" },
+    });
+  });
+
+  it("returns only the preference that is set", async () => {
+    mockFetch({ ...layout, preferences: { theme: "auto" } });
+
+    expect((await fetchUniformenLayout())?.preferences).toEqual({ theme: "auto" });
+  });
+
+  it("has no locale or preferences fields when the response has none", async () => {
+    mockFetch(layout);
+    const result = await fetchUniformenLayout();
+
+    expect(result).not.toHaveProperty("locale");
+    expect(result).not.toHaveProperty("preferences");
+  });
+
+  it.each([
+    ["an unknown locale", { locale: "sv-SE" }],
+    ["a locale of the wrong type", { locale: ["en-GB"] }],
+    ["preferences that are not an object", { preferences: "dark" }],
+    ["preferences that are a list", { preferences: ["en-GB"] }],
+    ["preferences with only unknown values", { preferences: { locale: "de-DE", theme: "pink" } }],
+    ["preferences with values of the wrong type", { preferences: { locale: 1, theme: null } }],
+  ])("leaves out the field for %s, without an error", async (_name, fields) => {
+    const errors = jest.spyOn(console, "error");
+    mockFetch({ ...layout, ...fields });
+
+    expect(await fetchUniformenLayout()).toEqual(layout);
+    expect(errors).not.toHaveBeenCalled();
+  });
+
+  it("keeps a known preference and leaves out an unknown one", async () => {
+    mockFetch({ ...layout, preferences: { locale: "en-GB", theme: "pink", extra: true } });
+
+    expect((await fetchUniformenLayout())?.preferences).toEqual({ locale: "en-GB" });
+  });
+
+  it("gives each caller its own preferences, so a change does not reach the cache", async () => {
+    mockFetch({ ...layout, preferences: { theme: "dark" } }, true, {
+      "Cache-Control": "max-age=60",
+    });
+    const first = await fetchUniformenLayout();
+    if (first?.preferences) first.preferences.theme = "light";
+
+    expect((await fetchUniformenLayout())?.preferences).toEqual({ theme: "dark" });
+  });
+});
+
 describe("cache", () => {
   const layout = {
     headerHtml: "<header>first</header>",

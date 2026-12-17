@@ -4,6 +4,18 @@ export type Environment = "local" | "dev" | "staging" | "production";
 export type Locale = "nb-NO" | "nn-NO" | "en-GB";
 
 /**
+ * A color theme. `auto` means the user wants the theme of their operating system.
+ * Read `prefers-color-scheme` in the browser to find it.
+ */
+export type Theme = "light" | "dark" | "auto";
+
+/** The language and theme that a signed-in user has saved in Uniformen. */
+export type UniformenPreferences = {
+  locale?: Locale;
+  theme?: Theme;
+};
+
+/**
  * Parameters for fetching Uniformen layouts.
  */
 export type FetchUniformenParams = {
@@ -28,8 +40,12 @@ export type FetchUniformenParams = {
     | "varslingssenter";
 
   /**
-   * The language of the header. The default is `nb-NO`. App names and
-   * environment labels are not translated.
+   * The language of the header. App names and environment labels are not
+   * translated. Send it when the user has picked a language in your app. Leave it
+   * out on the first visit and right after login. Uniformen then uses the user's
+   * saved language if it is in `availableLocales`, and otherwise `nb-NO`, or the
+   * first language in `availableLocales` when `nb-NO` is not in the list. The
+   * layout's `locale` says which language the header uses.
    */
   locale?: Locale;
 
@@ -42,9 +58,10 @@ export type FetchUniformenParams = {
    * settings dialog, which opens from "Innstillinger" in the user menu. With `simple`,
    * it is a section of the user menu instead. On the anonymous top bar it is a
    * separate control to the left of the login link, with a globe and the current
-   * language. `locale` is shown as the selected option and must be in the list. If
-   * the list has a repeated tag, an unknown tag or does not contain `locale`, the
-   * service answers `400` and the call returns `null`.
+   * language. The language the header uses is shown as the selected option. If you
+   * send `locale`, it must be in the list. If the list has a repeated tag, an unknown
+   * tag or does not contain the `locale` you sent, the service answers `400` and the
+   * call returns `null`.
    *
    * When the user picks a language, the top bar dispatches `uniformen:locale` on
    * `window` and does nothing else. It does not set a cookie, store anything, reload
@@ -167,6 +184,18 @@ export type UniformenLayout = {
   scripts: string;
   // CSP sources per directive. Merge them into the Content-Security-Policy header of your page.
   csp: Record<string, string[]>;
+  /**
+   * The language the header is rendered in. Render your page in the same language.
+   * It is missing only when the service sends a value this version of the package
+   * does not know.
+   */
+  locale?: Locale;
+  /**
+   * The language and theme the signed-in user has saved. It is missing for an
+   * anonymous user and for a user who has saved nothing. A value this version of
+   * the package does not know is left out.
+   */
+  preferences?: UniformenPreferences;
 };
 
 /**

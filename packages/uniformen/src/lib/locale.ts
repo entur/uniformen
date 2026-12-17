@@ -1,9 +1,8 @@
 import type { Locale } from "../types.js";
+import { isLocale } from "./knownValues.js";
 
 /** The name of the cookie that stores the user's language choice. */
 export const LOCALE_COOKIE = "entur_locale";
-
-const LOCALES: ReadonlySet<string> = new Set<Locale>(["nb-NO", "nn-NO", "en-GB"]);
 
 // `no` means Norwegian in general. Most users who send it read bokmål.
 const LOCALE_BY_LANGUAGE = new Map<string, Locale>([
@@ -31,7 +30,7 @@ export function writeLocaleCookie(locale: Locale, options: { domain?: string } =
   if (typeof document === "undefined") {
     throw new TypeError("writeLocaleCookie: call it in the browser, not on the server");
   }
-  if (!LOCALES.has(locale)) {
+  if (!isLocale(locale)) {
     throw new TypeError(`writeLocaleCookie: unsupported locale ${JSON.stringify(locale)}`);
   }
   const { domain } = options;

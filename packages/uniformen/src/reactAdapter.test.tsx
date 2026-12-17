@@ -109,15 +109,34 @@ describe("fetchUniformenComponents", () => {
     expect((await fetchUniformenComponents()).csp).toEqual(csp);
   });
 
+  it("returns locale and preferences from the layout", async () => {
+    mockFetch({ ...baseLayout, locale: "en-GB", preferences: { locale: "en-GB", theme: "dark" } });
+    const { locale, preferences } = await fetchUniformenComponents();
+
+    expect(locale).toBe("en-GB");
+    expect(preferences).toEqual({ locale: "en-GB", theme: "dark" });
+  });
+
+  it("has no locale or preferences when the layout has none", async () => {
+    mockFetch({ ...baseLayout, locale: "xx-XX" });
+    const components = await fetchUniformenComponents();
+
+    expect(components).not.toHaveProperty("locale");
+    expect(components).not.toHaveProperty("preferences");
+  });
+
   it("renders nothing for every component when the layout fetch fails", async () => {
     jest.spyOn(console, "error").mockImplementation(() => {});
     mockFetch({}, false);
-    const { HeadAssets, Header, Scripts, csp } = await fetchUniformenComponents();
+    const components = await fetchUniformenComponents();
+    const { HeadAssets, Header, Scripts, csp } = components;
 
     for (const Component of [HeadAssets, Header, Scripts]) {
       expect(renderToStaticMarkup(createElement(Component))).toBe("");
     }
     expect(csp).toEqual({});
+    expect(components).not.toHaveProperty("locale");
+    expect(components).not.toHaveProperty("preferences");
   });
 });
 
