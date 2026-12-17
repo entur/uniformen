@@ -6,7 +6,7 @@ import type {
 } from "../types.js";
 import { PACKAGE_VERSION } from "../version.js";
 import { ENVIRONMENT_HOSTNAMES } from "./environments.js";
-import { isLocale, isTheme } from "./knownValues.js";
+import { isLocale, isColorMode } from "./knownValues.js";
 import { cacheGeneration, clearCache, readCache, writeCache } from "./layoutCache.js";
 
 /**
@@ -101,16 +101,16 @@ function buildQueryString(params?: FetchUniformenParams): string {
 }
 
 /**
- * Returns the known language and theme in `value`. Returns `undefined` when `value`
- * is not an object or has neither a known language nor a known theme.
+ * Returns the known language and colour mode in `value`. Returns `undefined` when `value`
+ * is not an object or has neither a known language nor a known colour mode.
  */
 function parsePreferences(value: unknown): UniformenPreferences | undefined {
   if (typeof value !== "object" || value === null || Array.isArray(value)) return undefined;
   const fields: Record<string, unknown> = Object.fromEntries(Object.entries(value));
-  const { locale, theme } = fields;
+  const { locale, colorMode } = fields;
   const preferences: UniformenPreferences = {
     ...(isLocale(locale) && { locale }),
-    ...(isTheme(theme) && { theme }),
+    ...(isColorMode(colorMode) && { colorMode }),
   };
   return Object.keys(preferences).length > 0 ? preferences : undefined;
 }
@@ -119,7 +119,7 @@ function parsePreferences(value: unknown): UniformenPreferences | undefined {
  * Returns the layout from a response body. The body comes from the network, so a
  * field can be missing or have the wrong type. Such a text or `csp` field gets an
  * empty value. `locale` and `preferences` are left out when they have no known
- * value, so a new language or theme in the service never makes the call fail.
+ * value, so a new language or colour mode in the service never makes the call fail.
  * Returns `null` if the body is not an object.
  */
 function parseLayout(body: unknown): UniformenLayout | null {
@@ -213,7 +213,7 @@ export type FetchUniformenLayoutProps = {
 /**
  * Fetches the header, head assets, scripts and CSP sources from Uniformen, and the
  * language the header uses. For a signed-in user who has saved a language or a
- * theme, the layout also has `preferences`.
+ * colour mode, the layout also has `preferences`.
  *
  * An anonymous layout is cached in memory for as long as the service's
  * `Cache-Control` header allows. A signed-in layout is always fetched. If the fetch

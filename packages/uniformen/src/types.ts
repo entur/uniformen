@@ -4,15 +4,15 @@ export type Environment = "local" | "dev" | "staging" | "production";
 export type Locale = "nb-NO" | "nn-NO" | "en-GB";
 
 /**
- * A color theme. `auto` means the user wants the theme of their operating system.
- * Read `prefers-color-scheme` in the browser to find it.
+ * A colour mode. `auto` means the user wants the colour mode of their operating
+ * system. Read `prefers-color-scheme` in the browser to find it.
  */
-export type Theme = "light" | "dark" | "auto";
+export type ColorMode = "light" | "dark" | "auto";
 
-/** The language and theme that a signed-in user has saved in Uniformen. */
+/** The language and colour mode that a signed-in user has saved in Uniformen. */
 export type UniformenPreferences = {
   locale?: Locale;
-  theme?: Theme;
+  colorMode?: ColorMode;
 };
 
 /**
@@ -130,7 +130,7 @@ export type FetchUniformenParams = {
   proxyUrl?: string;
 
   /**
-   * Shows the top bar in a dark blue contrast color scheme. The default is `false`.
+   * Shows the top bar in a dark blue contrast colour scheme. The default is `false`.
    */
   contrast?: boolean;
 
@@ -172,7 +172,7 @@ export type UniformenLayout = {
    */
   locale?: Locale;
   /**
-   * The language and theme the signed-in user has saved. It is missing for an
+   * The language and colour mode the signed-in user has saved. It is missing for an
    * anonymous user and for a user who has saved nothing. A value this version of
    * the package does not know is left out.
    */
