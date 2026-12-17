@@ -1,6 +1,12 @@
-import type { Environment, UniformenLayout, FetchUniformenParams } from "../types.js";
+import type {
+  Environment,
+  UniformenLayout,
+  FetchUniformenParams,
+  UniformenPreferences,
+} from "../types.js";
 import { PACKAGE_VERSION } from "../version.js";
 import { ENVIRONMENT_HOSTNAMES } from "./environments.js";
+import { isLocale, isTheme } from "./knownValues.js";
 import { cacheGeneration, clearCache, readCache, writeCache } from "./layoutCache.js";
 
 /**
@@ -38,12 +44,16 @@ export function clearUniformenLayoutCache(): void {
 }
 
 /**
- * Returns a copy of the layout. Callers get their own `csp` lists, so a caller that
- * adds sources to them does not change the cached layout.
+ * Returns a copy of the layout. Callers get their own `csp` lists and `preferences`,
+ * so a caller that changes them does not change the cached layout.
  */
 function copyLayout(layout: UniformenLayout): UniformenLayout {
   const csp = Object.fromEntries(Object.entries(layout.csp).map(([k, v]) => [k, [...v]]));
-  return { ...layout, csp };
+  return {
+    ...layout,
+    csp,
+    ...(layout.preferences && { preferences: { ...layout.preferences } }),
+  };
 }
 
 /**
@@ -91,8 +101,25 @@ function buildQueryString(params?: FetchUniformenParams): string {
 }
 
 /**
+ * Returns the known language and theme in `value`. Returns `undefined` when `value`
+ * is not an object or has neither a known language nor a known theme.
+ */
+function parsePreferences(value: unknown): UniformenPreferences | undefined {
+  if (typeof value !== "object" || value === null || Array.isArray(value)) return undefined;
+  const fields: Record<string, unknown> = Object.fromEntries(Object.entries(value));
+  const { locale, theme } = fields;
+  const preferences: UniformenPreferences = {
+    ...(isLocale(locale) && { locale }),
+    ...(isTheme(theme) && { theme }),
+  };
+  return Object.keys(preferences).length > 0 ? preferences : undefined;
+}
+
+/**
  * Returns the layout from a response body. The body comes from the network, so a
- * field can be missing or have the wrong type. Such a field gets an empty value.
+ * field can be missing or have the wrong type. Such a text or `csp` field gets an
+ * empty value. `locale` and `preferences` are left out when they have no known
+ * value, so a new language or theme in the service never makes the call fail.
  * Returns `null` if the body is not an object.
  */
 function parseLayout(body: unknown): UniformenLayout | null {
@@ -108,11 +135,15 @@ function parseLayout(body: unknown): UniformenLayout | null {
       }
     }
   }
+  const locale = fields["locale"];
+  const preferences = parsePreferences(fields["preferences"]);
   return {
     headerHtml: text(fields["headerHtml"]),
     headAssets: text(fields["headAssets"]),
     scripts: text(fields["scripts"]),
     csp,
+    ...(isLocale(locale) && { locale }),
+    ...(preferences && { preferences }),
   };
 }
 
@@ -180,7 +211,9 @@ export type FetchUniformenLayoutProps = {
 };
 
 /**
- * Fetches the header, head assets, scripts and CSP sources from Uniformen.
+ * Fetches the header, head assets, scripts and CSP sources from Uniformen, and the
+ * language the header uses. For a signed-in user who has saved a language or a
+ * theme, the layout also has `preferences`.
  *
  * An anonymous layout is cached in memory for as long as the service's
  * `Cache-Control` header allows. A signed-in layout is always fetched. If the fetch
