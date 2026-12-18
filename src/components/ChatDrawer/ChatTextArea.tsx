@@ -1,4 +1,4 @@
-import type { Locale } from "../types";
+import type { Locale } from "../../types";
 import { SendIconButton } from "./SendIconButton";
 
 const texts = {

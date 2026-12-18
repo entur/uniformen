@@ -1,9 +1,9 @@
-import type { Locale, Notifications } from "../types";
-import { BellIcon } from "./icons/BellIcon";
-import { ForwardIcon } from "./icons/ForwardIcon";
-import { environment } from "../config";
-import { portalApplicationUrl } from "./portalApplications";
-import { getEnvironmentUrl } from "../auth/browserTokens";
+import type { Locale, Notifications } from "../../types";
+import { BellIcon } from "../icons/BellIcon";
+import { ForwardIcon } from "../icons/ForwardIcon";
+import { environment } from "../../config";
+import { portalApplicationUrl } from "../portalApplications";
+import { getEnvironmentUrl } from "../../auth/browserTokens";
 
 /**
  * Static URLs for notifications pointing to requests.
@@ -63,7 +63,7 @@ export function NotificationsMenu(props: NotificationMenuArgs) {
   const totalCount = props.notifications?.totalCount ?? 0;
   const hasNotifications = totalCount > 0 && items.length > 0;
   // Set when the list has every notification, so the red dot can be hidden when all
-  // of them are read. See `uniformen.css`.
+  // of them are read. See `NotificationsMenu.style.css`.
   const allListed = hasNotifications && totalCount <= items.length;
   const txt = texts[props.locale];
 

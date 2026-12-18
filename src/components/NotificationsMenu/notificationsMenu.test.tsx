@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { NotificationsMenu } from "./NotificationsMenu";
-import { renderComponentToString } from "../ssr/renderComponentToString";
-import type { Locale, Notifications } from "../types";
+import { renderComponentToString } from "../../ssr/renderComponentToString";
+import type { Locale, Notifications } from "../../types";
 
 // The test server always runs as dev (see test/authTestSetup), and the menu reads the
 // environment from the config, so every link points at Partner in dev.

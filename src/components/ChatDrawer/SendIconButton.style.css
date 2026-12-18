@@ -1,0 +1,29 @@
+/* The floating button from the design system, with only an icon. */
+.uniformen-floating-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--uniformen-floating);
+  color: var(--uniformen-on-floating);
+  box-shadow: var(--uniformen-shadow-floating);
+  font-size: 1rem;
+  cursor: pointer;
+}
+
+.uniformen-floating-button:hover {
+  background: var(--uniformen-floating-hover);
+}
+
+.uniformen-floating-button:active {
+  background: var(--uniformen-floating-active);
+}
+
+.uniformen-floating-button:focus-visible {
+  outline: none;
+  box-shadow: var(--uniformen-shadow-focus);
+}

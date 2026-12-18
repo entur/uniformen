@@ -1,5 +1,5 @@
-import type { Locale } from "../types";
-import type { PortalApplicationId } from "./portalApplications";
+import type { Locale } from "../../types";
+import type { PortalApplicationId } from "../portalApplications";
 
 /**
  * The example questions for each application that has its own. Other applications

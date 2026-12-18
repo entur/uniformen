@@ -1,5 +1,5 @@
-import type { Locale } from "../types";
-import { RefreshIcon } from "./icons/RefreshIcon";
+import type { Locale } from "../../types";
+import { RefreshIcon } from "../icons/RefreshIcon";
 
 const texts = {
   "nb-NO": { newChat: "Ny samtale" },

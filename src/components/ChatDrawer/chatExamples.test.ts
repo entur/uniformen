@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { LOCALES } from "../types";
+import { LOCALES } from "../../types";
 import { examplesByApp } from "./chatExamples";
 
 test("every app with example questions has some in every language", () => {

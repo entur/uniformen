@@ -3,7 +3,8 @@ import { EnvironmentBadge } from "./EnvironmentBadge";
 import { TopNavigation } from "./TopNavigation";
 import { renderComponentToString } from "./renderComponentToString";
 import { buildEnvModeVars, buildRootVars, envStripHeight } from "./uniformenStyles";
-import uniformenCss from "./uniformen.css" with { type: "text" };
+import environmentBadgeCss from "./EnvironmentBadge.style.css" with { type: "text" };
+import topNavigationCss from "./TopNavigation.style.css" with { type: "text" };
 import type { Environment } from "../config";
 import { portalApplicationUrls, type PortalApplicationId } from "../components/portalApplications";
 import type { Locale } from "../types";
@@ -106,9 +107,9 @@ describe("badge colours per mode", () => {
   });
 
   test("the pointer and the strip use the same colour variable", () => {
-    const pointerRule = uniformenCss.match(/\.uniformen-env-badge__pointer \{[^}]*\}/)?.[0];
+    const pointerRule = environmentBadgeCss.match(/\.uniformen-env-badge__pointer \{[^}]*\}/)?.[0];
     expect(pointerRule).toContain("background: var(--uniformen-color-env);");
-    expect(uniformenCss).toContain(
+    expect(topNavigationCss).toContain(
       "border-top: var(--uniformen-env-strip-height) solid var(--uniformen-color-env);",
     );
   });

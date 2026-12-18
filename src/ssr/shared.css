@@ -1,0 +1,143 @@
+/* Header colours, named by what they are used for, not by their hue. Contrast mode
+   sets the same variables to other values, so a rule that uses these variables works
+   in both modes. `surface` is the bar and `panel` is the popovers that open from it. */
+:root {
+  --uniformen-surface: var(--uniformen-color-brand-white);
+  --uniformen-surface-hover: var(--uniformen-color-blue-20);
+  --uniformen-surface-active: var(--uniformen-color-brand-lavender);
+  --uniformen-on-surface: var(--uniformen-color-brand-blue);
+  --uniformen-divider: var(--uniformen-color-stroke-neutral);
+  --uniformen-bar-border: var(--uniformen-color-stroke-colorless);
+  --uniformen-panel: var(--uniformen-color-brand-white);
+  --uniformen-panel-body: var(--uniformen-color-blue-90);
+  --uniformen-panel-hover: var(--uniformen-color-menu-hover);
+  --uniformen-panel-selected: var(--uniformen-color-blue-80);
+  --uniformen-panel-border: var(--uniformen-color-blue-70);
+  --uniformen-panel-border-strong: var(--uniformen-color-blue-60);
+  --uniformen-on-panel: var(--uniformen-color-blue-10);
+  --uniformen-on-panel-subdued: var(--uniformen-color-blue-40);
+  /* Three offset layers, matching the design's stacked drop shadows. */
+  --uniformen-shadow-bar:
+    1px 1px 2px rgba(204, 205, 212, 0.3), 3px 3px 6px rgba(229, 229, 233, 0.35),
+    6px 6px 10px rgba(229, 229, 233, 0.15);
+  --uniformen-shadow-panel: 0px 2px 4px rgba(0, 0, 0, 0.25);
+}
+
+.uniformen-icon-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--uniformen-space-xs2);
+  background: none;
+  border: 0.125rem solid transparent;
+  border-radius: var(--uniformen-radius-md);
+  color: inherit;
+  font-size: 1rem;
+  cursor: pointer;
+}
+
+.uniformen-icon-button:hover {
+  background: var(--uniformen-surface-hover);
+}
+
+.uniformen-icon-button:active {
+  background: var(--uniformen-surface-active);
+}
+
+.uniformen-icon-button:focus-visible {
+  outline: none;
+  box-shadow: var(--uniformen-shadow-focus);
+}
+
+/* Hides text visually but keeps it for screen readers. */
+.uniformen-visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  border: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* A chip in the bar with a panel that opens below it, used by the user menu and the
+   language switcher. The wrapper is the element the panel is positioned against. */
+.uniformen-menu {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.uniformen-menu > [aria-expanded="false"] + .uniformen-menu__panel {
+  display: none;
+}
+
+.uniformen-menu__panel {
+  /* The size of the row icons. The icons also set this size in their own
+     attributes, for when the stylesheet has not loaded. */
+  --menu-icon-size: 1.25rem;
+  /* Position the panel against the chip, not the viewport, so it scrolls with the
+     header. */
+  position: absolute;
+  /* Place the panel 4px below the bar, at the same height as the app switcher
+     panel. The chip is vertically centred in the bar, so the chip's centre (50%)
+     plus half the bar height is the bottom of the bar. `100%` would be the bottom
+     of the chip, which is higher. */
+  top: calc(50% + var(--top-nav-height) / 2 + var(--uniformen-space-xs2));
+  /* Align the panel with the chip's right edge so it grows to the left. The chips
+     are at the right end of the bar, so a panel growing to the right would go off
+     the screen. */
+  right: 0;
+  box-sizing: border-box;
+  /* At least 15rem, but never wider than the viewport minus its margins. `min-width`
+     wins over `max-width`, so `min-width` must also be capped by the viewport. */
+  min-width: min(15rem, calc(100vw - 2 * var(--uniformen-space-medium)));
+  max-width: min(20rem, calc(100vw - 2 * var(--uniformen-space-medium)));
+  font-family: Nationale, sans-serif;
+  z-index: calc(var(--uniformen-z-popover) + 1);
+  background: var(--uniformen-panel);
+  border-radius: 0.75rem;
+  box-shadow: var(--uniformen-shadow-panel);
+  overflow: hidden;
+}
+
+.uniformen-menu__item {
+  display: flex;
+  align-items: center;
+  gap: var(--uniformen-space-small);
+  box-sizing: border-box;
+  min-height: 3rem;
+  padding: var(--uniformen-space-small) var(--uniformen-space-medium);
+  /* Every row has a border on top, which separates it from what is above it. */
+  border-top: 1px solid var(--uniformen-panel-border);
+  color: var(--uniformen-on-panel);
+  font-size: var(--uniformen-font-lg);
+  line-height: var(--uniformen-line-md);
+  text-decoration: none;
+  transition: background 0.15s ease;
+}
+
+/* Move the icon up by 0.08em, like the icons in the bar. */
+.uniformen-menu__item > svg {
+  flex: none;
+  width: var(--menu-icon-size);
+  height: var(--menu-icon-size);
+  transform: translateY(-0.08em);
+}
+
+.uniformen-menu__item:hover {
+  background: var(--uniformen-panel-hover);
+}
+
+.uniformen-menu__item:focus-visible {
+  outline: none;
+  box-shadow: var(--uniformen-shadow-focus);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .uniformen-menu__item {
+    transition: none;
+  }
+}

@@ -1,0 +1,207 @@
+.uniformen-top-nav {
+  --top-nav-height: 4rem;
+  /* Coloured strip along the top that shows the environment. Its height is zero
+     in production. */
+  border-top: var(--uniformen-env-strip-height) solid var(--uniformen-color-env);
+  background: var(--uniformen-surface);
+  color: var(--uniformen-on-surface);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.uniformen-top-nav__nav {
+  display: flex;
+  /* The notifications panel is positioned against this element. */
+  position: relative;
+  /* Paint the bar and its shadow above the app's content. Without a z-index,
+     positioned elements in the app, such as cards, come later in the page and
+     cover the shadow when they scroll up. The value is the popover level, so the
+     app's sticky elements go under the bar. The app's popovers have the same
+     value but come later in the page, so they still cover the bar, and the app's
+     modals have a higher value. */
+  z-index: var(--uniformen-z-popover);
+  justify-content: space-between;
+  align-items: center;
+  flex: 1;
+  min-width: 0;
+  box-sizing: border-box;
+  height: var(--top-nav-height);
+  padding: 0 var(--uniformen-space-medium);
+  border-bottom: 1px solid var(--uniformen-bar-border);
+  box-shadow: var(--uniformen-shadow-bar);
+}
+
+.uniformen-top-nav__left {
+  display: flex;
+  align-items: center;
+  gap: var(--uniformen-space-medium);
+  /* On narrow screens the left side shrinks and the app name is cut off with an
+     ellipsis, while the right side keeps its size. Do not add `overflow: hidden`
+     here. The environment pointer sits above this box and would be cut off. */
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.uniformen-top-nav__right {
+  display: flex;
+  align-items: center;
+  gap: var(--uniformen-space-medium);
+  flex: 0 0 auto;
+}
+
+.uniformen-top-nav__sidebar-toggle {
+  flex: none;
+  height: 2.25rem;
+  width: 2.25rem;
+}
+
+/* Controls with an icon and a label on the right side of the bar. */
+.uniformen-top-nav__action,
+.uniformen-top-nav__user,
+.uniformen-top-nav__login {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--uniformen-space-xs);
+  box-sizing: border-box;
+  height: 2.25rem;
+  padding: 0 var(--uniformen-space-xs);
+  background: none;
+  border: none;
+  border-radius: var(--uniformen-radius-md);
+  color: inherit;
+  font-family: inherit;
+  font-size: var(--uniformen-font-lg);
+  line-height: 1.5;
+  text-decoration: none;
+  white-space: nowrap;
+  min-width: 0;
+}
+
+/* Move the icons up by 0.08em. `align-items: center` centres the icon on the
+   label's line box, but the visible letters sit about 0.08em higher, so a centred
+   icon looks too low. */
+.uniformen-top-nav__action > svg,
+.uniformen-top-nav__user > svg,
+.uniformen-top-nav__login > svg {
+  flex: none;
+  transform: translateY(-0.08em);
+}
+
+/* The user chip does not have the action class, because its label is hidden in a
+   different way on small screens. It gets the same hover, active and focus styles
+   here. */
+.uniformen-top-nav__action,
+.uniformen-top-nav__login,
+.uniformen-top-nav__user {
+  cursor: pointer;
+}
+
+.uniformen-top-nav__action:hover,
+.uniformen-top-nav__login:hover,
+.uniformen-top-nav__user:hover {
+  background: var(--uniformen-surface-hover);
+}
+
+.uniformen-top-nav__action:active,
+.uniformen-top-nav__login:active,
+.uniformen-top-nav__user:active,
+/* The user chip keeps the active colour while its panel is open. */
+.uniformen-top-nav__user[aria-expanded="true"] {
+  background: var(--uniformen-surface-active);
+}
+
+.uniformen-top-nav__action:focus-visible,
+.uniformen-top-nav__login:focus-visible,
+.uniformen-top-nav__user:focus-visible {
+  outline: none;
+  box-shadow: var(--uniformen-shadow-focus);
+}
+
+/* Looks like the secondary button in the Entur design system. These rules come
+   after the action rules above, so they replace the action colours. */
+.uniformen-top-nav__action--secondary {
+  padding: 0 var(--uniformen-space-small);
+  background: var(--uniformen-secondary);
+  border: 0.125rem solid var(--uniformen-secondary-border);
+  color: var(--uniformen-on-secondary);
+  font-weight: var(--uniformen-weight-body);
+}
+
+.uniformen-top-nav__action--secondary:hover {
+  background: var(--uniformen-secondary-hover);
+}
+
+.uniformen-top-nav__action--secondary:active {
+  background: var(--uniformen-secondary-active);
+  border-color: var(--uniformen-secondary-border-active);
+  color: var(--uniformen-on-secondary-active);
+}
+
+.uniformen-top-nav__divider {
+  flex: none;
+  width: 1px;
+  height: 2rem;
+  background: var(--uniformen-divider);
+}
+
+.uniformen-top-nav__user-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 16rem;
+}
+
+/* This is breakpoints.rem.large from @entur/tokens (50rem, 800px). CSS variables do
+   not work in @media conditions, so the value is copied here. */
+@media (max-width: 50rem) {
+  .uniformen-top-nav {
+    --top-nav-height: 3.5rem;
+  }
+  .uniformen-top-nav__nav {
+    padding: 0 var(--uniformen-space-medium);
+    column-gap: var(--uniformen-space-small);
+  }
+  /* Show only the icons on small screens. The buttons and links have an
+     aria-label, so screen readers still get their names. */
+  .uniformen-top-nav__action-label {
+    display: none;
+  }
+  /* Without a label the buttons are square, like the sidebar toggle. The icon is
+     not moved up, because there are no letters to line it up with. */
+  .uniformen-top-nav__action,
+  .uniformen-top-nav__user,
+  .uniformen-top-nav__login {
+    width: 2.25rem;
+    padding: 0;
+  }
+  .uniformen-top-nav__action > svg,
+  .uniformen-top-nav__user > svg,
+  .uniformen-top-nav__login > svg {
+    transform: none;
+  }
+  /* The user button has no aria-label, so hide the name visually but keep it for
+     screen readers. With `display: none` a screen reader would only find an icon. */
+  .uniformen-top-nav__user-name {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    border: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
+@media (max-width: 30rem) {
+  .uniformen-top-nav__nav {
+    padding: 0 var(--uniformen-space-small);
+  }
+  .uniformen-top-nav__left,
+  .uniformen-top-nav__right {
+    gap: var(--uniformen-space-xs);
+  }
+}

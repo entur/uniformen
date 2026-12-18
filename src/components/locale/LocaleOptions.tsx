@@ -1,4 +1,4 @@
-import { LOCALE_NAMES, type Locale } from "../types";
+import { LOCALE_NAMES, type Locale } from "../../types";
 
 /**
  * Renders the available languages as a group of radio menu items. The user menu and
@@ -37,7 +37,7 @@ export function LocaleOptions({
           role="menuitemradio"
           aria-checked={option === locale ? "true" : "false"}
           lang={option}
-          class="uniformen-user-menu__item uniformen-locale-menu__item"
+          class="uniformen-menu__item uniformen-locale-menu__item"
           data-uniformen-locale={option}
           tabindex={option === locale ? 0 : -1}
         >

@@ -1,0 +1,84 @@
+.uniformen-app-switcher {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+/* The selector uses the data attribute because the toggle has the top-nav action
+   class, not the icon-button class. */
+[data-uniformen-app-switcher-toggle][aria-expanded="false"] ~ .uniformen-app-switcher__panel {
+  display: none;
+}
+
+.uniformen-app-switcher__panel {
+  position: fixed;
+  /* Place the panel 4px below the bar. The sum is the nav height, the strip height
+     (zero in production) and the gap. */
+  top: calc(var(--top-nav-height) + var(--uniformen-env-strip-height) + var(--uniformen-space-xs2));
+  right: var(--uniformen-space-medium);
+  width: 20rem;
+  font-family: Nationale, sans-serif;
+  z-index: calc(var(--uniformen-z-popover) + 1);
+  background: var(--uniformen-panel);
+  border-radius: 0.75rem;
+  box-shadow: var(--uniformen-shadow-panel);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.uniformen-app-switcher__title {
+  background: var(--uniformen-panel);
+  flex-shrink: 0;
+  font-size: 1.25rem;
+  font-weight: var(--uniformen-weight-heading);
+  color: var(--uniformen-on-panel);
+  padding: var(--uniformen-space-medium);
+  margin: 0;
+  user-select: none;
+}
+
+.uniformen-app-switcher__body {
+  background: var(--uniformen-panel-body);
+  padding: 0;
+  overflow-y: auto;
+  max-height: 18rem;
+  border-top: 1px solid var(--uniformen-panel-border);
+}
+
+.uniformen-app-switcher__list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.uniformen-app-switcher__item {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  padding: var(--uniformen-space-small) var(--uniformen-space-medium);
+  color: var(--uniformen-on-panel);
+  text-decoration: none;
+  transition: background 0.15s ease;
+  font-size: var(--uniformen-font-lg);
+}
+
+.uniformen-app-switcher__item:hover {
+  background: var(--uniformen-panel-hover);
+}
+
+.uniformen-app-switcher__item:focus-visible {
+  box-shadow: var(--uniformen-shadow-focus);
+  outline: none;
+}
+
+.uniformen-app-switcher__item--active {
+  background: var(--uniformen-panel-selected);
+  font-weight: var(--uniformen-weight-heading);
+}
+
+.uniformen-app-switcher__item--active:hover {
+  background: var(--uniformen-panel-selected);
+}

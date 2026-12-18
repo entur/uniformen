@@ -13,7 +13,21 @@ import {
   primitive,
   semantic,
 } from "@entur/tokens";
-import uniformenCss from "./uniformen.css" with { type: "text" };
+import sharedCss from "./shared.css" with { type: "text" };
+import topNavigationCss from "./TopNavigation.style.css" with { type: "text" };
+import sidebarToggleIconCss from "../components/icons/SidebarToggleIcon.style.css" with { type: "text" };
+import environmentBadgeCss from "./EnvironmentBadge.style.css" with { type: "text" };
+import navigationLogoCss from "./NavigationLogo.style.css" with { type: "text" };
+import appSwitcherCss from "../components/AppSwitcher/AppSwitcher.style.css" with { type: "text" };
+import userMenuCss from "../components/UserMenu/UserMenu.style.css" with { type: "text" };
+import localeSwitcherCss from "../components/locale/LocaleSwitcher.style.css" with { type: "text" };
+import notificationsMenuCss from "../components/NotificationsMenu/NotificationsMenu.style.css" with { type: "text" };
+import localeMenuCss from "../components/locale/LocaleMenu.style.css" with { type: "text" };
+import chatDrawerCss from "../components/ChatDrawer/ChatDrawer.style.css" with { type: "text" };
+import chatTextAreaCss from "../components/ChatDrawer/ChatTextArea.style.css" with { type: "text" };
+import sendIconButtonCss from "../components/ChatDrawer/SendIconButton.style.css" with { type: "text" };
+import chatMessageCss from "../components/ChatDrawer/ChatMessage.style.css" with { type: "text" };
+import newChatButtonCss from "../components/ChatDrawer/NewChatButton.style.css" with { type: "text" };
 import { sha256Source } from "./sha256";
 import { environment, type Environment } from "../config";
 
@@ -276,8 +290,7 @@ ${envBadgeVars(palette.standard)}  --uniformen-env-strip-height: ${envStripHeigh
 const PANELS = [
   ".uniformen-env-switcher__panel",
   ".uniformen-app-switcher__panel",
-  ".uniformen-user-menu__panel",
-  ".uniformen-locale-switcher__panel",
+  ".uniformen-menu__panel",
   ".uniformen-notifications-menu__surface",
   ".uniformen-chat-drawer",
 ].join(", ");
@@ -403,10 +416,32 @@ const DARK_VARS = `[data-color-mode="dark"] :is(.uniformen-top-nav, ${PANELS}) {
 }
 `;
 
+// The order of this list is the cascade order. Moving a file can change which rule
+// wins when two rules have the same specificity.
+const STATIC_CSS = [
+  sharedCss,
+  topNavigationCss,
+  sidebarToggleIconCss,
+  environmentBadgeCss,
+  navigationLogoCss,
+  appSwitcherCss,
+  userMenuCss,
+  localeSwitcherCss,
+  notificationsMenuCss,
+  localeMenuCss,
+  chatDrawerCss,
+  chatTextAreaCss,
+  sendIconButtonCss,
+  chatMessageCss,
+  newChatButtonCss,
+]
+  .map((css) => css.trim())
+  .join("\n");
+
 // Built once at startup, for the environment this instance runs in.
 const UNIFORMEN_CSS =
   buildRootVars(environment).trim() +
-  uniformenCss.trim() +
+  STATIC_CSS +
   CONTRAST_VARS +
   DARK_VARS +
   buildEnvModeVars(environment);
