@@ -161,7 +161,8 @@
   font-weight: var(--uniformen-weight-heading);
 }
 
-/* This is breakpoints.rem.large from @entur/tokens (50rem, 800px). CSS variables do not work in @media conditions, so the value is copied here. */
+/* This is breakpoints.rem.large from @entur/tokens (50rem, 800px). CSS variables do
+   not work in @media conditions, so the value is copied here. */
 @media (max-width: 50rem) {
   /* The environment badge is a warning, so it keeps its size and the app name
      shrinks instead. */

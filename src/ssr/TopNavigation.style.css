@@ -153,7 +153,8 @@
   max-width: 16rem;
 }
 
-/* This is breakpoints.rem.large from @entur/tokens (50rem, 800px). CSS variables do not work in @media conditions, so the value is copied here. */
+/* This is breakpoints.rem.large from @entur/tokens (50rem, 800px). CSS variables do
+   not work in @media conditions, so the value is copied here. */
 @media (max-width: 50rem) {
   .uniformen-top-nav {
     --top-nav-height: 3.5rem;
@@ -181,8 +182,7 @@
     transform: none;
   }
   /* The user button has no aria-label, so hide the name visually but keep it for
-     screen readers. With `display: none` a screen reader would only find an icon.
-     The environment label is hidden at a smaller width. See `EnvironmentBadge.style.css`. */
+     screen readers. With `display: none` a screen reader would only find an icon. */
   .uniformen-top-nav__user-name {
     position: absolute;
     width: 1px;

@@ -1,14 +1,3 @@
-/* This is breakpoints.rem.large from @entur/tokens (50rem, 800px). CSS variables do not work in @media conditions, so the value is copied here. */
-@media (max-width: 50rem) {
-  /* TODO: This rule has no effect. `.uniformen-logo__app` below has the same
-     specificity and comes later, so it always sets the font size. Moving the media
-     queries below the base rules fixes it, but changes how the bar looks on small
-     screens. */
-  .uniformen-logo__app {
-    font-size: var(--uniformen-font-xl);
-  }
-}
-
 /* On phones there is only room for the logo and the environment badge next to the
    icons on the right, so the app name is hidden. */
 @media (max-width: 30rem) {
