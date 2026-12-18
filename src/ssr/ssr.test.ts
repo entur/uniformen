@@ -213,7 +213,9 @@ describe("/ssr user menu", () => {
     const body = await (await app.request("/ssr", { headers: bearer(token) })).json();
     const html: string = body.headerHtml;
     expect(html.match(/ph-no-capture/g)).toHaveLength(1);
-    const menuStart = html.indexOf('<div class="uniformen-user-menu ph-no-capture">');
+    const menuStart = html.indexOf(
+      '<div class="uniformen-menu uniformen-user-menu ph-no-capture">',
+    );
     expect(menuStart).toBeGreaterThan(-1);
     expect(html.slice(0, menuStart)).not.toContain("Synne Sporløs");
     expect(html.slice(0, menuStart)).not.toContain("synne@entur.org");
@@ -261,7 +263,9 @@ describe("/ssr organisation name", () => {
     organisationMock.respond = () =>
       Response.json({ organisationId: 102, tradingName: "Trikkelag" });
     const html: string = (await signedInWithOrganisation("auth0|org-capture", 102)).headerHtml;
-    const menuStart = html.indexOf('<div class="uniformen-user-menu ph-no-capture">');
+    const menuStart = html.indexOf(
+      '<div class="uniformen-menu uniformen-user-menu ph-no-capture">',
+    );
     expect(menuStart).toBeGreaterThan(-1);
     expect(html.slice(0, menuStart)).not.toContain("Trikkelag");
     expect(html.slice(menuStart)).toContain("Trikkelag");
@@ -383,9 +387,7 @@ describe("/ssr logout link", () => {
     const res = await authed("?logoutUrl=/oauth/end");
     expect(res.status).toBe(200);
     const body = await res.json();
-    expect(body.headerHtml).toContain(
-      'class="uniformen-user-menu__item uniformen-user-menu__logout"',
-    );
+    expect(body.headerHtml).toContain('class="uniformen-menu__item uniformen-user-menu__logout"');
     expect(body.headerHtml).toContain('href="/oauth/end"');
     expect(body.headerHtml).toContain("Logg ut");
   });
@@ -983,7 +985,7 @@ describe("/ssr dark mode", () => {
   test("the dark rule also covers the panels, so it wins over the contrast panel rule", async () => {
     const body = await (await ssr()).json();
     const selector = body.headAssets.split('[data-color-mode="dark"] :is(')[1].split(") {")[0];
-    expect(selector).toContain(".uniformen-user-menu__panel");
+    expect(selector).toContain(".uniformen-menu__panel");
     expect(selector).toContain(".uniformen-chat-drawer");
     const dark = body.headAssets.indexOf('[data-color-mode="dark"] :is(');
     const contrastPanels = body.headAssets.indexOf(".uniformen-contrast :is(");
@@ -1084,14 +1086,10 @@ describe("/ssr top bar chrome", () => {
 
   test("the chip panels hang leftwards, so none of them can run off the page", async () => {
     const body = await (await app.request("/ssr")).json();
-    for (const panel of ["user-menu", "locale-switcher"]) {
-      const rule = body.headAssets.match(
-        new RegExp(`\\n\\.uniformen-${panel}__panel \\{([^}]*)\\}`),
-      )?.[1];
-      expect(rule).toContain("position: absolute");
-      expect(rule).toContain("right: 0");
-      expect(rule).not.toContain("left: 0");
-    }
+    const rule = body.headAssets.match(/\n\.uniformen-menu__panel \{([^}]*)\}/)?.[1];
+    expect(rule).toContain("position: absolute");
+    expect(rule).toContain("right: 0");
+    expect(rule).not.toContain("left: 0");
     expect(body.headAssets).not.toMatch(/@media[^{]*\{[^}]*__panel[^}]*left: auto/);
   });
 

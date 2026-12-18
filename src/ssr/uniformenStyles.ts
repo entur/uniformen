@@ -290,8 +290,7 @@ ${envBadgeVars(palette.standard)}  --uniformen-env-strip-height: ${envStripHeigh
 const PANELS = [
   ".uniformen-env-switcher__panel",
   ".uniformen-app-switcher__panel",
-  ".uniformen-user-menu__panel",
-  ".uniformen-locale-switcher__panel",
+  ".uniformen-menu__panel",
   ".uniformen-notifications-menu__surface",
   ".uniformen-chat-drawer",
 ].join(", ");

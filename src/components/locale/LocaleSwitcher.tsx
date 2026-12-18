@@ -24,7 +24,7 @@ export function LocaleSwitcher({
   locale: Locale;
 }) {
   return (
-    <div class="uniformen-locale-switcher">
+    <div class="uniformen-menu uniformen-locale-switcher">
       <button
         type="button"
         class="uniformen-top-nav__action uniformen-locale-switcher__toggle"
@@ -42,7 +42,7 @@ export function LocaleSwitcher({
       </button>
       <div
         id={PANEL_ID}
-        class="uniformen-locale-switcher__panel"
+        class="uniformen-menu__panel uniformen-locale-switcher__panel"
         role="dialog"
         aria-label={LANGUAGE_LABEL}
       >
