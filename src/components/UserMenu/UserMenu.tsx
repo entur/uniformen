@@ -75,7 +75,7 @@ export function UserMenu({
     // PostHog autocapture skips elements with `ph-no-capture` and everything inside
     // them. Apps that embed the bar would otherwise send the user's name, email and
     // organisation to PostHog when the user clicks in this menu.
-    <div class="uniformen-menu uniformen-user-menu ph-no-capture">
+    <div class="uniformen-menu ph-no-capture">
       {/* No aria-label, because the name inside the button is its accessible name.
           At mobile widths the name is only hidden visually, so screen readers still read it. */}
       <button
@@ -91,11 +91,7 @@ export function UserMenu({
       </button>
       <div
         id="uniformen-user-menu-panel"
-        class={
-          simple
-            ? "uniformen-menu__panel uniformen-user-menu__panel uniformen-user-menu__panel--simple"
-            : "uniformen-menu__panel uniformen-user-menu__panel"
-        }
+        class="uniformen-menu__panel"
         role="dialog"
         aria-label={txt.brukermeny}
       >

@@ -125,16 +125,6 @@ describe("simple user menu", () => {
     expect(html).toContain('class="uniformen-user-menu__subtitle">Entur<');
   });
 
-  test("the panel is marked simple, so the iconless indent can be dropped", async () => {
-    const html = await renderSimple({ name: "Navn Navnesen" });
-    expect(html).toContain("uniformen-user-menu__panel--simple");
-    expect(
-      await renderComponentToString(
-        <UserMenu user={{ name: "N" }} locale="nb-NO" logoutUrl={LOGOUT_URL} />,
-      ),
-    ).not.toContain("uniformen-user-menu__panel--simple");
-  });
-
   test("the toggle and panel are wired the same way, so one handler serves both forms", async () => {
     const html = await renderSimple({ name: "Navn Navnesen" });
     expect(html).toContain("data-uniformen-user-menu-toggle");

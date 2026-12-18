@@ -213,9 +213,7 @@ describe("/ssr user menu", () => {
     const body = await (await app.request("/ssr", { headers: bearer(token) })).json();
     const html: string = body.headerHtml;
     expect(html.match(/ph-no-capture/g)).toHaveLength(1);
-    const menuStart = html.indexOf(
-      '<div class="uniformen-menu uniformen-user-menu ph-no-capture">',
-    );
+    const menuStart = html.indexOf('<div class="uniformen-menu ph-no-capture">');
     expect(menuStart).toBeGreaterThan(-1);
     expect(html.slice(0, menuStart)).not.toContain("Synne Sporløs");
     expect(html.slice(0, menuStart)).not.toContain("synne@entur.org");
@@ -263,9 +261,7 @@ describe("/ssr organisation name", () => {
     organisationMock.respond = () =>
       Response.json({ organisationId: 102, tradingName: "Trikkelag" });
     const html: string = (await signedInWithOrganisation("auth0|org-capture", 102)).headerHtml;
-    const menuStart = html.indexOf(
-      '<div class="uniformen-menu uniformen-user-menu ph-no-capture">',
-    );
+    const menuStart = html.indexOf('<div class="uniformen-menu ph-no-capture">');
     expect(menuStart).toBeGreaterThan(-1);
     expect(html.slice(0, menuStart)).not.toContain("Trikkelag");
     expect(html.slice(menuStart)).toContain("Trikkelag");
