@@ -13,7 +13,7 @@ import {
   primitive,
   semantic,
 } from "@entur/tokens";
-import uniformenCss from "./uniformen.css" with { type: "text" };
+import sharedCss from "./shared.css" with { type: "text" };
 import topNavigationCss from "./TopNavigation.style.css" with { type: "text" };
 import sidebarToggleIconCss from "../components/icons/SidebarToggleIcon.style.css" with { type: "text" };
 import environmentBadgeCss from "./EnvironmentBadge.style.css" with { type: "text" };
@@ -419,7 +419,7 @@ const DARK_VARS = `[data-color-mode="dark"] :is(.uniformen-top-nav, ${PANELS}) {
 // The order of this list is the cascade order. Moving a file can change which rule
 // wins when two rules have the same specificity.
 const STATIC_CSS = [
-  uniformenCss,
+  sharedCss,
   topNavigationCss,
   sidebarToggleIconCss,
   environmentBadgeCss,
