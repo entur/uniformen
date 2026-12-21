@@ -76,6 +76,26 @@ describe("access log", () => {
     ]);
   });
 
+  test("logs a 5xx when a handler throws a value that is not an Error", async () => {
+    const small = new Hono();
+    small.use(
+      "*",
+      requestLogging(() => true),
+    );
+    small.onError((_error, c) => c.text("Internal Server Error", 500));
+    small.get("/fails", () => {
+      throw "boom";
+    });
+    const res = await small.request("/fails");
+    expect(res.status).toBe(500);
+    expect(accessLines()).toEqual([
+      expect.objectContaining({
+        message: "GET /fails 500",
+        err: expect.objectContaining({ message: "boom" }),
+      }),
+    ]);
+  });
+
   test("does not log health checks, metrics, static files or CORS preflight requests", async () => {
     await app.request("/actuator/health/liveness");
     await app.request("/actuator/prometheus");
