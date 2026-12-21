@@ -648,6 +648,40 @@ See [Saved language and colour mode](https://github.com/entur/uniformen#saved-la
 in the service README for when your app may delete its language cookie, and for how
 long a saved value can take to reach every instance of the service.
 
+#### Save the user's choice
+
+`saveUniformenPreferences` saves a signed-in user's language, colour mode or both. A
+value you leave out keeps its saved value. It runs in the browser and sends
+`PATCH <proxyUrl>/preferences` through the [proxy](#proxy) in your app, so mount the
+proxy first. Pass the same `proxyUrl` as when you fetch the layout. The default is
+`/uniformen/api`.
+
+```ts
+import { saveUniformenPreferences, writeLocaleCookie } from "@entur/uniformen";
+
+window.addEventListener("uniformen:locale", async (event) => {
+  const { locale } = event.detail;
+  writeLocaleCookie(locale);
+  // Save for other apps and devices. The page works the same if the save fails.
+  await saveUniformenPreferences({ locale }, { proxyUrl: "/uniformen/api" });
+  window.location.reload();
+});
+```
+
+The function does not throw when the server answers or the network fails. It returns
+`{ ok: true }`, or `{ ok: false, reason }`:
+
+| `reason`       | When                                                                                                           |
+| -------------- | -------------------------------------------------------------------------------------------------------------- |
+| `invalid`      | A value is not a language or colour mode that Uniformen knows, or both are missing. Nothing is sent, or `400`. |
+| `unauthorized` | No user is signed in, or the session has expired (`401`).                                                      |
+| `forbidden`    | The token does not belong to a user who can save preferences (`403`).                                          |
+| `rate-limited` | The user has saved too often (`429`). `retryAfterSeconds` says when they may try again, if it is known.        |
+| `unavailable`  | Saving is not turned on in this environment, or Uniformen cannot check tokens right now (`503`).               |
+| `failed`       | Any other answer, a network error, or no answer within `timeoutMs` (default 10 seconds).                       |
+
+It throws a `TypeError` only when `proxyUrl` is not a path on your own origin.
+
 ### The `entur_locale` cookie
 
 `writeLocaleCookie` writes the `entur_locale` cookie (`LOCALE_COOKIE`) for the whole

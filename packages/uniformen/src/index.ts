@@ -8,3 +8,4 @@ export type {
 } from "./types.js";
 export * from "./lib/fetchUniformenLayout.js";
 export * from "./lib/locale.js";
+export * from "./lib/preferences.js";
