@@ -9,3 +9,4 @@ export type {
 export * from "./lib/fetchUniformenLayout.js";
 export * from "./lib/locale.js";
 export * from "./lib/preferences.js";
+export type { UniformenApiOptions, UniformenApiResult } from "./lib/apiClient.js";

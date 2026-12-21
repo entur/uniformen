@@ -670,7 +670,8 @@ window.addEventListener("uniformen:locale", async (event) => {
 ```
 
 The function does not throw when the server answers or the network fails. It returns
-`{ ok: true }`, or `{ ok: false, reason }`:
+a `UniformenApiResult`: `{ ok: true }`, or `{ ok: false, reason }`. Later actions in the
+package return the same type, so one error handler works for all of them:
 
 | `reason`       | When                                                                                                                                            |
 | -------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
