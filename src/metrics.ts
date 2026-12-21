@@ -14,8 +14,13 @@ const { printMetrics, registerMetrics } = prometheus({
       // Use this name instead of 'http_request_duration_seconds', as described in
       // entur/ai observability.md.
       name: "http_server_requests_seconds",
+      // These run after the handler, so index -1 gives the route that handled the
+      // request instead of this middleware's "*". Set route here too, because
+      // @hono/prometheus 1.0.3 reads c.req.routePath, which Hono 5 removed.
+      // TODO: remove the route label when @hono/prometheus supports Hono 5.
       customLabels: {
-        uri: (c) => routePath(c),
+        route: (c) => routePath(c, -1),
+        uri: (c) => routePath(c, -1),
         consumer_app: (c) => consumerAppLabel(c.req.header("X-Uniformen-Consumer")),
       },
     },

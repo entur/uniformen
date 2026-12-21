@@ -1,5 +1,5 @@
 import { OpenAPIHono } from "@hono/zod-openapi";
-import { serveStatic } from "hono/bun";
+import { serveStatic } from "@hono/bun";
 import { HTTPException } from "hono/http-exception";
 import { apiRoutes } from "./api/apiRoutes";
 import { chatProxyConfig, chatProxyRoutes } from "./chat/chatProxy";

@@ -6,6 +6,7 @@
       "name": "uniformen",
       "dependencies": {
         "@entur/tokens": "4.4.0",
+        "@hono/bun": "1.0.2",
         "@hono/prometheus": "1.0.3",
         "@hono/zod-openapi": "1.6.4",
         "hono": "5.0.2",
@@ -28,6 +29,8 @@
     "@asteasolutions/zod-to-openapi": ["@asteasolutions/zod-to-openapi@9.1.0", "", { "dependencies": { "openapi3-ts": "^4.6.0" }, "peerDependencies": { "zod": "^4.0.0" } }, "sha512-pLMeRgRYS7/vZIgAAkOe2P6+XGTifR1MT9pqDoxZ11EmcJJ+DPmdPqLN8ZZF4U8R9KHCCQCS9c2wtuE8wSrfkw=="],
 
     "@entur/tokens": ["@entur/tokens@4.4.0", "", { "dependencies": { "hex-rgb": "^4.3.0" } }, "sha512-xM4tpk9Eyjtwy/Qdf0/rEDYosmPn8/hASPytuBn1i0I24v+dtON/ap0bEQbSTPGuf+ESKyPXJHL/Vy3aUPsziw=="],
+
+    "@hono/bun": ["@hono/bun@1.0.2", "", { "peerDependencies": { "hono": ">=4.13.9 || ^5.0.0-0" } }, "sha512-wV4w6qoFTao3I9OJlETl3m7mWAcNNjfmuR7COdjVMBx9hxPlkys6nth2tdPealOiIbUOVV3VG+Xi1JZa2KkUlg=="],
 
     "@hono/prometheus": ["@hono/prometheus@1.0.3", "", { "peerDependencies": { "hono": ">=3.0.0", "prom-client": "^15.0.0" } }, "sha512-oOBMk2yJL62l6unLkFrAct5IJejSac0yYjomxZuPqDTGKWPcmPD94zQGkLQNdzPRCOW9jEUN3QfxL0Rh5kiNOA=="],
 
