@@ -74,7 +74,7 @@ jobs:
         run: bun run fmt:check
       - name: Test
         run: bun run test
-      - uses: entur/gha-npmjs/.github/actions/prepare-packages@f2048c5471857dbe65504f960f2ef0fe17099c78 # v1.1.1
+      - uses: entur/gha-npmjs/.github/actions/prepare-packages@d1debc1a612ae9f3992264d514b82724e641fc69 # v2.0.0
         with:
           release_type: manifest
           package_manager: bun
