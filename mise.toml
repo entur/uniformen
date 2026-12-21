@@ -1,4 +1,4 @@
 # Only the Bun major is pinned here, so mise uses the newest 1.x.
 # Dependabot pins the exact Bun version in the oven/bun images in the Dockerfile.
 [tools]
-bun = "1"
+bun = "1.5"
