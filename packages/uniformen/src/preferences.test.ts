@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it, jest } from "bun:test";
+import { afterEach, beforeEach, describe, expect, it, jest } from "bun:test";
 import { saveUniformenPreferences, type UniformenPreferences } from "./index";
 
 function mockResponse(status: number, headers?: HeadersInit) {
@@ -8,12 +8,30 @@ function mockResponse(status: number, headers?: HeadersInit) {
       Promise.resolve(new Response(null, { status, headers }))) as unknown as typeof fetch);
 }
 
+const globals = globalThis as { document?: unknown };
+const originalDocument = globals.document;
+
+/** Gives the test a page whose top bar has `proxyUrl`, or a page without a top bar for `null`. */
+function withTopBar(proxyUrl: string | null) {
+  globals.document = {
+    querySelector: (selector: string) =>
+      selector === "[data-uniformen-proxy-url]" && proxyUrl !== null
+        ? { getAttribute: () => proxyUrl }
+        : null,
+  };
+}
+
+beforeEach(() => {
+  withTopBar("/uniformen/api");
+});
+
 afterEach(() => {
   jest.restoreAllMocks();
+  globals.document = originalDocument;
 });
 
 describe("saveUniformenPreferences", () => {
-  it("sends a PATCH to the default proxy path with the cookie and the proxy header", async () => {
+  it("sends a PATCH to the top bar's proxyUrl with the cookie and the proxy header", async () => {
     const fetchSpy = mockResponse(204);
 
     const result = await saveUniformenPreferences({ locale: "en-GB", colorMode: "dark" });
@@ -28,12 +46,36 @@ describe("saveUniformenPreferences", () => {
     expect(JSON.parse(init.body as string)).toEqual({ locale: "en-GB", colorMode: "dark" });
   });
 
-  it("uses proxyUrl and drops a trailing slash", async () => {
+  it("uses the proxyUrl option before the top bar's, and drops a trailing slash", async () => {
     const fetchSpy = mockResponse(204);
 
-    await saveUniformenPreferences({ colorMode: "auto" }, { proxyUrl: "/bff/uniformen/" });
+    await saveUniformenPreferences({ colorMode: "auto" }, { proxyUrl: "/bff/uniformen.v1/" });
 
-    expect(fetchSpy.mock.calls[0]?.[0]).toBe("/bff/uniformen/preferences");
+    expect(fetchSpy.mock.calls[0]?.[0]).toBe("/bff/uniformen.v1/preferences");
+  });
+
+  it("works with the proxyUrl option when there is no top bar", async () => {
+    withTopBar(null);
+    const fetchSpy = mockResponse(204);
+
+    const result = await saveUniformenPreferences({ locale: "nb-NO" }, { proxyUrl: "/bff" });
+
+    expect(result).toEqual({ ok: true });
+    expect(fetchSpy.mock.calls[0]?.[0]).toBe("/bff/preferences");
+  });
+
+  it.each([
+    ["no top bar", () => withTopBar(null)],
+    ["a top bar with an invalid proxyUrl", () => withTopBar("//evil.example")],
+    ["no document", () => (globals.document = undefined)],
+  ])("returns unavailable without a request when there is %s", async (_name, setUp) => {
+    setUp();
+    const fetchSpy = mockResponse(204);
+
+    const result = await saveUniformenPreferences({ locale: "nb-NO" });
+
+    expect(result).toEqual({ ok: false, reason: "unavailable" });
+    expect(fetchSpy).not.toHaveBeenCalled();
   });
 
   it("sends only the fields that are set", async () => {

@@ -1,19 +1,24 @@
 import type { UniformenPreferences } from "../types.js";
 import { isColorMode, isLocale } from "./knownValues.js";
 
-/** The path the proxy is mounted on when the app does not choose one. */
-const DEFAULT_PROXY_URL = "/uniformen/api";
-
 /** How long to wait for the answer before the save counts as failed. */
 const DEFAULT_TIMEOUT_MS = 10_000;
 
-/** One or more path segments with only letters, digits, `-` and `_`. The proxy uses the same rule. */
-const PROXY_PATH = /^(\/[A-Za-z0-9_-]+)+\/?$/;
+/**
+ * A path on the app's own origin. The service checks `params.proxyUrl` with the same
+ * rule, so a path that works for the layout also works here.
+ */
+const PROXY_URL = /^\/(?![/\\])[^\s"'<>]*$/;
+
+/** The attribute on the top bar that holds the `proxyUrl` the app sent with the layout. */
+const PROXY_URL_ATTRIBUTE = "data-uniformen-proxy-url";
 
 export type SaveUniformenPreferencesOptions = {
   /**
-   * The path in your app where the Uniformen proxy is mounted. Use the same value as
-   * `params.proxyUrl` when you fetch the layout. The default is `/uniformen/api`.
+   * The path in your app where the Uniformen proxy is mounted. Leave it out when the
+   * top bar is on the page. The function then uses the `proxyUrl` you sent when you
+   * fetched the layout. Pass it only when you call the function before the top bar
+   * is in the page.
    */
   proxyUrl?: string;
   /** How long to wait for the answer before giving up. The default is 10 seconds. */
@@ -29,8 +34,9 @@ export type SaveUniformenPreferencesOptions = {
  * - `forbidden`: the token does not belong to a user who can save preferences (`403`).
  * - `rate-limited`: the user has saved too often (`429`). `retryAfterSeconds` says
  *   when they may try again, if Uniformen sent it.
- * - `unavailable`: saving is not turned on in this environment, or Uniformen cannot
- *   check tokens right now (`503`).
+ * - `unavailable`: there is no `proxyUrl`, because the top bar is not on the page or
+ *   was fetched without `params.proxyUrl`. Nothing was sent. Or saving is not turned
+ *   on in this environment, or Uniformen cannot check tokens right now (`503`).
  * - `failed`: any other answer, a network error or a timeout.
  */
 export type SaveUniformenPreferencesResult =
@@ -52,10 +58,9 @@ export async function saveUniformenPreferences(
   preferences: UniformenPreferences,
   options: SaveUniformenPreferencesOptions = {},
 ): Promise<SaveUniformenPreferencesResult> {
-  const proxyUrl = options.proxyUrl ?? DEFAULT_PROXY_URL;
-  if (!PROXY_PATH.test(proxyUrl)) {
+  if (options.proxyUrl !== undefined && !PROXY_URL.test(options.proxyUrl)) {
     throw new TypeError(
-      `saveUniformenPreferences: proxyUrl must be a path on your own origin, got ${JSON.stringify(proxyUrl)}`,
+      `saveUniformenPreferences: proxyUrl must be a path on your own origin, got ${JSON.stringify(options.proxyUrl)}`,
     );
   }
 
@@ -73,6 +78,9 @@ export async function saveUniformenPreferences(
   if (body.locale === undefined && body.colorMode === undefined) {
     return { ok: false, reason: "invalid" };
   }
+
+  const proxyUrl = options.proxyUrl ?? proxyUrlFromTopBar();
+  if (proxyUrl === undefined) return { ok: false, reason: "unavailable" };
 
   let response: Response;
   try {
@@ -113,4 +121,16 @@ export async function saveUniformenPreferences(
     default:
       return { ok: false, reason: "failed" };
   }
+}
+
+/**
+ * Returns the `proxyUrl` from the top bar on the page. Returns `undefined` outside the
+ * browser, when the top bar is not on the page, or when it has no valid `proxyUrl`.
+ */
+function proxyUrlFromTopBar(): string | undefined {
+  if (typeof document === "undefined") return undefined;
+  const value = document
+    .querySelector(`[${PROXY_URL_ATTRIBUTE}]`)
+    ?.getAttribute(PROXY_URL_ATTRIBUTE);
+  return value && PROXY_URL.test(value) ? value : undefined;
 }
