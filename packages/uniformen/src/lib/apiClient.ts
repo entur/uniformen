@@ -64,8 +64,10 @@ export async function callUniformenApi(
       `@entur/uniformen: proxyUrl must be a path on your own origin, got ${JSON.stringify(options.proxyUrl)}`,
     );
   }
-  const proxyUrl = options.proxyUrl ?? proxyUrlFromTopBar();
+  let proxyUrl = options.proxyUrl ?? proxyUrlFromTopBar();
   if (proxyUrl === undefined) return { ok: false, reason: "unavailable" };
+  // A loop and not a regular expression, which can be slow on a long run of slashes.
+  while (proxyUrl.endsWith("/")) proxyUrl = proxyUrl.slice(0, -1);
 
   const headers: Record<string, string> = {
     // The proxy rejects requests without this header. A plain form on another site
@@ -76,7 +78,7 @@ export async function callUniformenApi(
 
   let response: Response;
   try {
-    response = await fetch(`${proxyUrl.replace(/\/+$/, "")}${path}`, {
+    response = await fetch(`${proxyUrl}${path}`, {
       method,
       // The app's session cookie is the credential. The app's server adds the token.
       credentials: "same-origin",
