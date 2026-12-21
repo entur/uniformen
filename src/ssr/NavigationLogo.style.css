@@ -1,11 +1,3 @@
-/* On phones there is only room for the logo and the environment badge next to the
-   icons on the right, so the app name is hidden. */
-@media (max-width: 30rem) {
-  .uniformen-logo__app {
-    display: none;
-  }
-}
-
 .uniformen-logo {
   --uniformen-logo-height: 1.5rem;
   /* Distance from the coral bar to the bottom of the viewBox, in viewBox units. */
@@ -54,4 +46,12 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+/* On phones there is only room for the logo and the environment badge next to the
+   icons on the right, so the app name is hidden. */
+@media (max-width: 30rem) {
+  .uniformen-logo__app {
+    display: none;
+  }
 }
