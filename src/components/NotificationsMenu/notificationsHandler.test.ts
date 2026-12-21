@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, test } from "bun:test";
 import notificationsHandler from "./notificationsHandler";
+import proxyRequest from "../proxyRequest";
 
 /**
  * The handler is sent to the browser as source text, so it only uses browser globals.
@@ -57,6 +58,13 @@ class FakeMouseEvent {
 
 class FakeDocument {
   private readonly listeners: ((event: unknown) => void)[] = [];
+
+  constructor(private readonly header: Record<string, string>) {}
+
+  /** Returns the header when it has the attribute in a `[name]` selector. */
+  querySelector(selector: string): FakeElement | null {
+    return selector.slice(1, -1) in this.header ? new FakeElement(this.header) : null;
+  }
 
   addEventListener(type: string, listener: (event: unknown) => void): void {
     if (type === "click") this.listeners.push(listener);
@@ -123,7 +131,7 @@ function install(
   header: Record<string, string> = {},
   onEvent: (event: FakeCustomEvent) => void = () => {},
 ) {
-  const doc = new FakeDocument();
+  const doc = new FakeDocument(header);
   const events: FakeCustomEvent[] = [];
   const assigned: string[] = [];
   const requests: { url: string; init: RequestInit }[] = [];
@@ -152,7 +160,7 @@ function install(
     return 0;
   };
 
-  notificationsHandler();
+  notificationsHandler(proxyRequest);
 
   const list = new FakeElement(
     { "data-uniformen-notifications-url": NOTIFICATIONS_PROXY_URL },

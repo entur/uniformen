@@ -108,6 +108,7 @@ export function TopNavigation({
       id="top-navigation"
       class={`uniformen-top-nav${contrast ? " uniformen-contrast" : ""}`}
       data-uniformen-proxy-url={proxyUrl}
+      data-uniformen-signed-in={user ? "" : undefined}
     >
       <nav class="uniformen-top-nav__nav" aria-label={txt.toppnavigasjon}>
         <div class="uniformen-top-nav__left">
