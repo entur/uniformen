@@ -1,7 +1,7 @@
-import { environment as runningEnvironment, type Environment } from "../config";
-import type { Locale } from "../types";
-import { AppGridIcon } from "./icons/AppGridIcon";
-import { PORTAL_APPLICATIONS, type PortalApplicationId } from "./portalApplications";
+import { environment as runningEnvironment, type Environment } from "../../config";
+import type { Locale } from "../../types";
+import { AppGridIcon } from "../icons/AppGridIcon";
+import { PORTAL_APPLICATIONS, type PortalApplicationId } from "../portalApplications";
 
 const texts = {
   "nb-NO": {

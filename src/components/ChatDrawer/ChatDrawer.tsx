@@ -1,11 +1,11 @@
-import type { ChatAccessToken } from "../chat/chatProxy";
-import type { Locale } from "../types";
+import type { ChatAccessToken } from "../../chat/chatProxy";
+import type { Locale } from "../../types";
 import { examplesByApp } from "./chatExamples";
 import { ChatMessage } from "./ChatMessage";
 import { ChatTextArea } from "./ChatTextArea";
-import { CloseIcon } from "./icons/CloseIcon";
+import { CloseIcon } from "../icons/CloseIcon";
 import { NewChatButton } from "./NewChatButton";
-import type { PortalApplicationId } from "./portalApplications";
+import type { PortalApplicationId } from "../portalApplications";
 
 const texts = {
   "nb-NO": {

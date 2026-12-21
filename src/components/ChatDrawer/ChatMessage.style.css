@@ -1,0 +1,158 @@
+/* The sender modifier on the message decides the side and the bubble colour. */
+.uniformen-chat-message {
+  display: flex;
+  flex-direction: column;
+  gap: var(--uniformen-space-xs2);
+  max-width: 60%;
+}
+
+.uniformen-chat-message--agent {
+  align-self: flex-start;
+  max-width: 90%;
+}
+
+.uniformen-chat-message--user {
+  align-self: flex-end;
+  align-items: flex-end;
+}
+
+.uniformen-chat-message__name {
+  display: flex;
+  align-items: center;
+  gap: var(--uniformen-space-xs);
+  margin: 0;
+  color: var(--uniformen-on-chat);
+  font-size: var(--uniformen-font-sm);
+  font-weight: var(--uniformen-weight-heading);
+}
+
+/* The bubble colours are the same in contrast mode. Both are light, so the dark
+   chat text works on them. */
+.uniformen-chat-bubble {
+  margin: 0;
+  padding: var(--uniformen-space-small) var(--uniformen-space-medium);
+  /* The Figma design uses a 10px radius. The design system has no token for it. */
+  border-radius: 0.625rem;
+  color: var(--uniformen-on-chat);
+  font-size: var(--uniformen-font-md);
+  line-height: var(--uniformen-line-md);
+  /* Keep the line breaks in the message, and break long words such as URLs. */
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* The paragraphs and lists in an answer. See `renderMarkdown` in `aiAgentHandlers`. */
+.uniformen-chat-bubble :is(p, ul, ol) {
+  margin: 0;
+  white-space: normal;
+}
+
+.uniformen-chat-bubble :is(p, ul, ol) + :is(p, ul, ol) {
+  margin-top: var(--uniformen-space-small);
+}
+
+.uniformen-chat-bubble :is(ul, ol) {
+  padding-left: var(--uniformen-space-medium);
+}
+
+.uniformen-chat-message--agent .uniformen-chat-bubble {
+  background: var(--uniformen-chat-agent);
+}
+
+.uniformen-chat-message--user .uniformen-chat-bubble {
+  background: var(--uniformen-chat-user);
+}
+
+/* The bubble is only as big as the dots and its padding. The padding leaves room for
+   the bounce. `align-self` stops the message from stretching the bubble to the width
+   of the name bar. `position: relative` keeps the absolutely positioned hidden text
+   inside the scrolling chat window. */
+.uniformen-chat-typing {
+  position: relative;
+  align-self: flex-start;
+  display: flex;
+  align-items: center;
+  gap: var(--uniformen-space-xs2);
+  padding: var(--uniformen-space-xs) var(--uniformen-space-small);
+}
+
+.uniformen-chat-typing__dot {
+  width: 0.375rem;
+  height: 0.375rem;
+  border-radius: 50%;
+  background: currentColor;
+  /* Without this, forced colours mode removes the background and the dots disappear. */
+  forced-color-adjust: none;
+  animation: uniformen-typing 1.2s ease-in-out infinite;
+}
+
+/* Each dot starts a little later than the one before, so the bounce moves from
+   left to right. */
+.uniformen-chat-typing__dot:nth-child(2) {
+  animation-delay: 0.15s;
+}
+
+.uniformen-chat-typing__dot:nth-child(3) {
+  animation-delay: 0.3s;
+}
+
+@keyframes uniformen-typing {
+  0%,
+  60%,
+  100% {
+    transform: translateY(0);
+    opacity: 0.4;
+  }
+  30% {
+    transform: translateY(-0.1875rem);
+    opacity: 1;
+  }
+}
+
+/* The animation is purely decorative, so it is turned off for users who prefer
+   reduced motion. */
+@media (prefers-reduced-motion: reduce) {
+  .uniformen-chat-typing__dot {
+    animation: none;
+  }
+}
+
+/* The example questions sit on the right, like the user's messages. */
+.uniformen-chat-message--system {
+  align-self: flex-end;
+  align-items: flex-end;
+}
+
+/* `display: flex` on the message would otherwise show it when it has `hidden`. */
+.uniformen-chat-message[hidden] {
+  display: none;
+}
+
+.uniformen-chat-examples {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: var(--uniformen-space-xs);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.uniformen-chat-example {
+  padding: var(--uniformen-space-xs) var(--uniformen-space-medium);
+  /* The Figma design uses a 10px radius. The design system has no token for it. */
+  border-radius: 0.625rem;
+  border: 0.125rem solid var(--uniformen-secondary-border);
+  background: var(--uniformen-form-fill);
+  color: var(--uniformen-on-chat);
+  font: inherit;
+  font-size: var(--uniformen-font-md);
+  line-height: var(--uniformen-line-md);
+  text-align: left;
+  cursor: pointer;
+}
+
+.uniformen-chat-example:hover {
+  background: var(--uniformen-secondary-hover);
+  color: var(--uniformen-on-secondary);
+}

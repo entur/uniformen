@@ -1,10 +1,10 @@
-import { environment as runningEnvironment, type Environment } from "../config";
-import type { Locale } from "../types";
-import { LocaleMenu } from "./LocaleMenu";
-import { UserIcon } from "./icons/UserIcon";
-import { EyeIcon } from "./icons/EyeIcon";
-import { LogOutIcon } from "./icons/LogOutIcon";
-import { portalApplicationUrl } from "./portalApplications";
+import { environment as runningEnvironment, type Environment } from "../../config";
+import type { Locale } from "../../types";
+import { LocaleMenu } from "../locale/LocaleMenu";
+import { UserIcon } from "../icons/UserIcon";
+import { EyeIcon } from "../icons/EyeIcon";
+import { LogOutIcon } from "../icons/LogOutIcon";
+import { portalApplicationUrl } from "../portalApplications";
 
 const texts = {
   "nb-NO": {
@@ -75,7 +75,7 @@ export function UserMenu({
     // PostHog autocapture skips elements with `ph-no-capture` and everything inside
     // them. Apps that embed the bar would otherwise send the user's name, email and
     // organisation to PostHog when the user clicks in this menu.
-    <div class="uniformen-user-menu ph-no-capture">
+    <div class="uniformen-menu ph-no-capture">
       {/* No aria-label, because the name inside the button is its accessible name.
           At mobile widths the name is only hidden visually, so screen readers still read it. */}
       <button
@@ -91,11 +91,7 @@ export function UserMenu({
       </button>
       <div
         id="uniformen-user-menu-panel"
-        class={
-          simple
-            ? "uniformen-user-menu__panel uniformen-user-menu__panel--simple"
-            : "uniformen-user-menu__panel"
-        }
+        class="uniformen-menu__panel"
         role="dialog"
         aria-label={txt.brukermeny}
       >
@@ -109,7 +105,7 @@ export function UserMenu({
           <ul class="uniformen-user-menu__list">
             <li>
               <a
-                class="uniformen-user-menu__item"
+                class="uniformen-menu__item"
                 href={`${portalApplicationUrl("partner", environment)}${MY_PROFILE_PATH}`}
               >
                 <EyeIcon />
@@ -127,7 +123,7 @@ export function UserMenu({
         {/* Logout is in its own group below a divider, because logging out is a
             different kind of action from the items above. */}
         {logoutUrl && (
-          <a class="uniformen-user-menu__item uniformen-user-menu__logout" href={logoutUrl}>
+          <a class="uniformen-menu__item uniformen-user-menu__logout" href={logoutUrl}>
             <LogOutIcon />
             {txt.loggUt}
           </a>

@@ -1,4 +1,4 @@
-import { LANGUAGE_LABEL, type Locale } from "../types";
+import { LANGUAGE_LABEL, type Locale } from "../../types";
 import { LocaleOptions } from "./LocaleOptions";
 
 const HEADING_ID = "uniformen-locale-heading";

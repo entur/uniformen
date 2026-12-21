@@ -1,0 +1,10 @@
+/* The toggle keeps the active colour while its panel is open, like the user chip. */
+.uniformen-locale-switcher__toggle[aria-expanded="true"] {
+  background: var(--uniformen-surface-active);
+}
+
+/* Turn the chevron when the panel is open. The chevron is the last icon, after the
+   globe. */
+.uniformen-locale-switcher__toggle[aria-expanded="true"] > svg:last-of-type {
+  transform: translateY(-0.08em) rotate(180deg);
+}

@@ -1,6 +1,6 @@
-import type { Locale } from "../types";
-import { CommentIcon } from "./icons/CommentIcon";
-import { CustomerServiceIcon } from "./icons/CustomerServiceIcon";
+import type { Locale } from "../../types";
+import { CommentIcon } from "../icons/CommentIcon";
+import { CustomerServiceIcon } from "../icons/CustomerServiceIcon";
 
 export type ChatSender = "agent" | "user" | "system";
 

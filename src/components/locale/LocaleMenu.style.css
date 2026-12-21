@@ -1,0 +1,58 @@
+/* The heading of the language group, with a border that separates it from the
+   links above. It is styled as a small group label, not as a page heading. */
+.uniformen-locale-menu__heading {
+  display: block;
+  padding: var(--uniformen-space-small) var(--uniformen-space-medium) var(--uniformen-space-xs2);
+  border-top: 1px solid var(--uniformen-panel-border);
+  font-size: var(--uniformen-font-xs);
+  font-weight: var(--uniformen-weight-body);
+  line-height: var(--uniformen-line-xs);
+  letter-spacing: 0.08em;
+  color: var(--uniformen-on-panel-subdued);
+  text-transform: uppercase;
+  user-select: none;
+}
+
+/* The language options are buttons in a list of links. Remove the browser's button
+   styles so they look like the other rows. The border is removed too, so the
+   options look like one group under the heading. */
+.uniformen-locale-menu__item {
+  width: 100%;
+  border: 0;
+  background: none;
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+/* The radio marker has the same size as the row icons, so all labels line up. */
+.uniformen-locale-menu__marker {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: var(--menu-icon-size);
+  height: var(--menu-icon-size);
+  border: 1px solid var(--uniformen-on-panel-subdued);
+  border-radius: 50%;
+  transform: translateY(-0.08em);
+}
+
+.uniformen-locale-menu__marker::after {
+  content: "";
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: var(--uniformen-on-panel);
+}
+
+/* The marker uses `aria-checked`, so what it shows always matches what a screen
+   reader announces. */
+[aria-checked="false"] > .uniformen-locale-menu__marker::after {
+  display: none;
+}
+
+[aria-checked="true"] > .uniformen-locale-menu__marker {
+  border-color: var(--uniformen-on-panel);
+}

@@ -1,6 +1,6 @@
 // Copied from the Logo in the design system (entur/design-system, packages/menu).
-// The bottom of the viewBox is 0.7734 below the coral bar. uniformen.css uses this
-// value to put the app name on the bar.
+// The bottom of the viewBox is 0.7734 below the coral bar.
+// See `NavigationLogo.style.css`.
 const EnturBaseLogo = () => (
   <svg
     viewBox="0 0 68.625 20.8254"

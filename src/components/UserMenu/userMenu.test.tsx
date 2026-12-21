@@ -1,8 +1,8 @@
 import { describe, expect, test } from "bun:test";
 import { UserMenu } from "./UserMenu";
-import { renderComponentToString } from "../ssr/renderComponentToString";
-import type { Environment } from "../config";
-import type { Locale } from "../types";
+import { renderComponentToString } from "../../ssr/renderComponentToString";
+import type { Environment } from "../../config";
+import type { Locale } from "../../types";
 
 // The test server always runs as dev (see test/authTestSetup). The menu takes the
 // environment as a prop, so these tests can render the other environments too.
@@ -123,16 +123,6 @@ describe("simple user menu", () => {
     const html = await renderSimple({ name: "Navn Navnesen", subtitle: "Entur" });
     expect(html).toContain('class="uniformen-user-menu__name">Navn Navnesen<');
     expect(html).toContain('class="uniformen-user-menu__subtitle">Entur<');
-  });
-
-  test("the panel is marked simple, so the iconless indent can be dropped", async () => {
-    const html = await renderSimple({ name: "Navn Navnesen" });
-    expect(html).toContain("uniformen-user-menu__panel--simple");
-    expect(
-      await renderComponentToString(
-        <UserMenu user={{ name: "N" }} locale="nb-NO" logoutUrl={LOGOUT_URL} />,
-      ),
-    ).not.toContain("uniformen-user-menu__panel--simple");
   });
 
   test("the toggle and panel are wired the same way, so one handler serves both forms", async () => {

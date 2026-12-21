@@ -1,6 +1,6 @@
-import { LANGUAGE_LABEL, LOCALE_NAMES, type Locale } from "../types";
-import { ChevronDownIcon } from "./icons/ChevronDownIcon";
-import { GlobeIcon } from "./icons/GlobeIcon";
+import { LANGUAGE_LABEL, LOCALE_NAMES, type Locale } from "../../types";
+import { ChevronDownIcon } from "../icons/ChevronDownIcon";
+import { GlobeIcon } from "../icons/GlobeIcon";
 import { LocaleOptions } from "./LocaleOptions";
 
 const PANEL_ID = "uniformen-locale-switcher-panel";
@@ -24,7 +24,7 @@ export function LocaleSwitcher({
   locale: Locale;
 }) {
   return (
-    <div class="uniformen-locale-switcher">
+    <div class="uniformen-menu">
       <button
         type="button"
         class="uniformen-top-nav__action uniformen-locale-switcher__toggle"
@@ -40,12 +40,7 @@ export function LocaleSwitcher({
         </span>
         <ChevronDownIcon />
       </button>
-      <div
-        id={PANEL_ID}
-        class="uniformen-locale-switcher__panel"
-        role="dialog"
-        aria-label={LANGUAGE_LABEL}
-      >
+      <div id={PANEL_ID} class="uniformen-menu__panel" role="dialog" aria-label={LANGUAGE_LABEL}>
         <LocaleOptions availableLocales={availableLocales} locale={locale} label={LANGUAGE_LABEL} />
       </div>
     </div>

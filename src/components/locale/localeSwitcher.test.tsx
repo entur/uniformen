@@ -1,8 +1,8 @@
 import { describe, expect, test } from "bun:test";
 import { LocaleSwitcher } from "./LocaleSwitcher";
-import { TopNavigation } from "../ssr/TopNavigation";
-import { renderComponentToString } from "../ssr/renderComponentToString";
-import type { Locale } from "../types";
+import { TopNavigation } from "../../ssr/TopNavigation";
+import { renderComponentToString } from "../../ssr/renderComponentToString";
+import type { Locale } from "../../types";
 
 const render = (availableLocales: Locale[], locale: Locale = "nb-NO") =>
   renderComponentToString(<LocaleSwitcher availableLocales={availableLocales} locale={locale} />);
