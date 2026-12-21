@@ -72,4 +72,3 @@ jobs:
     uses: entur/gha-npmjs/.github/workflows/publish.yml@d1debc1a612ae9f3992264d514b82724e641fc69 # v2.0.0
     with:
       artifact_name: ${{ needs.build-package.outputs.artifact_name }}
-      provenance: true
