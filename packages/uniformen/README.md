@@ -511,8 +511,11 @@ tag, an unknown tag or does not contain the `locale` you sent, the service answe
 `400` and the call returns `null`.
 
 **Your app must handle the choice.** When the user picks a language, the top bar
-dispatches one event and does nothing else. It does not set a cookie, write to
-`localStorage`, reload or change the labels in the bar:
+dispatches one event. It does not set a cookie, write to `localStorage`, reload or
+change the labels in the bar. For a signed-in user, it also saves the language in
+Uniformen through your `proxyUrl`, so the language follows the user to other apps
+and devices. See [Saved language and colour mode](#saved-language-and-colour-mode).
+Your app still stores the choice itself and reloads:
 
 ```ts
 import { writeLocaleCookie } from "@entur/uniformen";
@@ -590,7 +593,9 @@ const locale = resolveLocale({
 ### Saved language and colour mode
 
 A signed-in user can save a language and a colour mode in Uniformen. The values follow the
-user to other apps and devices. The layout gives your app two fields:
+user to other apps and devices. The top bar saves the language when a signed-in user picks
+one, if you send `params.proxyUrl` and mount the [proxy](#proxy). Your app needs no code
+for the save. The layout gives your app two fields:
 
 - `locale` is the language the header is rendered in. The service always sends it.
 - `preferences` has the user's saved `locale`, `colorMode` or both. It is only there for
