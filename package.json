@@ -24,7 +24,7 @@
     "@entur/tokens": "4.4.0",
     "@hono/prometheus": "1.0.3",
     "@hono/zod-openapi": "1.6.4",
-    "hono": "4.13.23",
+    "hono": "5.0.2",
     "jose": "6.3.1",
     "pino": "10.4.0",
     "posthog-node": "6.9.0",
