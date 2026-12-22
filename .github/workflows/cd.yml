@@ -113,27 +113,6 @@ jobs:
       namespace: uniformen
       image: "${{ needs.docker-push.outputs.image_name }}:${{ needs.docker-push.outputs.image_tag}}"
 
-  cancel-older-runs:
-    name: Cancel older runs that wait for approval
-    runs-on: ubuntu-24.04
-    needs: [helm-deploy-tst]
-    permissions:
-      actions: write
-    steps:
-      - name: Cancel older runs
-        env:
-          GH_TOKEN: ${{ github.token }}
-          GH_REPO: ${{ github.repository }}
-        run: |
-          set -euo pipefail
-          ids=$(gh api --paginate "repos/$GH_REPO/actions/workflows/cd.yml/runs?branch=main&status=waiting&per_page=100" \
-            --jq ".workflow_runs[] | select(.run_number < $GITHUB_RUN_NUMBER) | .id")
-          for id in $ids; do
-            echo "Cancelling run $id"
-            # The run can have been approved or cancelled since the list was made.
-            gh api --method POST "repos/$GH_REPO/actions/runs/$id/cancel" || echo "::warning::Could not cancel run $id"
-          done
-
   approval-step:
     runs-on: ubuntu-24.04
     needs: [helm-deploy-tst]
@@ -183,6 +162,27 @@ jobs:
       environment: prd
       namespace: uniformen
       image: "${{ needs.docker-push.outputs.image_name }}:${{ needs.docker-push.outputs.image_tag}}"
+
+  cancel-older-runs:
+    name: Cancel older runs that wait for approval
+    runs-on: ubuntu-24.04
+    needs: [helm-deploy-prd]
+    permissions:
+      actions: write
+    steps:
+      - name: Cancel older runs
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          ids=$(gh api --paginate "repos/$GH_REPO/actions/workflows/cd.yml/runs?branch=main&status=waiting&per_page=100" \
+            --jq ".workflow_runs[] | select(.run_number < $GITHUB_RUN_NUMBER) | .id")
+          for id in $ids; do
+            echo "Cancelling run $id"
+            # The run can have been approved or cancelled since the list was made.
+            gh api --method POST "repos/$GH_REPO/actions/runs/$id/cancel" || echo "::warning::Could not cancel run $id"
+          done
 
   prd-deploy-skipped:
     name: Fail if the prd deployment was skipped
