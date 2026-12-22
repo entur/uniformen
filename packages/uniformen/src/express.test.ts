@@ -105,6 +105,29 @@ describe("createUniformenExpressProxy", () => {
     expect(sent[0]?.headers["Authorization"]).toBe("Bearer token-for-ola");
   });
 
+  it("sends the query string from originalUrl on unchanged", async () => {
+    const sent = fakeUniformen(() => Response.json([]));
+    const handler = createUniformenExpressProxy({
+      getAccessToken: () => "t",
+      environment: "production",
+    });
+    const { url } = await serve((req, res, next) => {
+      // Inside a router, Express removes the mount path from `url` and keeps the full
+      // path in `originalUrl`.
+      const originalUrl = req.url;
+      req.url = req.url?.replace("/uniformen/api", "");
+      return handler(Object.assign(req, { originalUrl }), res, next);
+    });
+
+    await realFetch(`${url}/uniformen/api/notifications?limit=10&tag=a&tag=b&q=bl%C3%A5+tog`, {
+      headers: { "X-Uniformen": "1" },
+    });
+
+    expect(sent.map((s) => s.url)).toEqual([
+      "https://uniformen.entur.no/api/notifications?limit=10&tag=a&tag=b&q=bl%C3%A5+tog",
+    ]);
+  });
+
   it("uses the proxy's checks", async () => {
     const sent = fakeUniformen(() => new Response(null, { status: 204 }));
     const { url } = await serve(
