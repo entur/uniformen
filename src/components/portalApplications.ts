@@ -255,10 +255,9 @@ type ApplicationUrlTable = {
   };
 };
 
+const applicationUrlEntries = APPLICATIONS_WITH_URLS.map(({ id, urls }) => [id, urls]);
 // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- See the comment on `ApplicationUrlTable`.
-const APPLICATION_URLS = Object.fromEntries(
-  APPLICATIONS_WITH_URLS.map(({ id, urls }) => [id, urls]),
-) as ApplicationUrlTable;
+const APPLICATION_URLS = Object.fromEntries(applicationUrlEntries) as ApplicationUrlTable;
 
 export const isPortalApplicationId = (id: string): id is PortalApplicationId =>
   Object.hasOwn(APPLICATION_URLS, id);
