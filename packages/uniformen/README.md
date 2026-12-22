@@ -595,7 +595,8 @@ const locale = resolveLocale({
 A signed-in user can save a language and a colour mode in Uniformen. The values follow the
 user to other apps and devices. The top bar saves the language when a signed-in user picks
 one, if you send `params.proxyUrl` and mount the [proxy](#proxy). Your app needs no code
-for the save. The layout gives your app two fields:
+for the save. An environment where saving is not set up answers `503`, and the choice is
+then only stored in your app. The layout gives your app two fields:
 
 - `locale` is the language the header is rendered in. The service always sends it.
 - `preferences` has the user's saved `locale`, `colorMode` or both. It is only there for
