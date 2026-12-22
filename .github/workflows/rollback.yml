@@ -1,0 +1,107 @@
+name: Rollback prd
+
+run-name: Roll back prd to ${{ inputs.image_tag }}
+
+on:
+  workflow_dispatch:
+    inputs:
+      image_tag:
+        description: "Image tag to deploy, for example main.20261216-SHA1cfd911. Find it in the log of the CD run that deployed it."
+        required: true
+        type: string
+
+permissions: {}
+
+jobs:
+  check-tag:
+    name: Check the image tag
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    steps:
+      # Only images built from main can be deployed to prd.
+      - name: Check that the image was built from main
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          IMAGE_TAG: ${{ inputs.image_tag }}
+        run: |
+          set -euo pipefail
+          if [[ ! "$IMAGE_TAG" =~ ^main\.[0-9]{8}-SHA([0-9a-f]{7})$ ]]; then
+            echo "::error::The image tag must look like main.20261216-SHA1cfd911."
+            exit 1
+          fi
+          sha="${BASH_REMATCH[1]}"
+          status=$(gh api "repos/$GH_REPO/compare/main...$sha" --jq .status)
+          if [ "$status" != "behind" ] && [ "$status" != "identical" ]; then
+            echo "::error::Commit $sha is not on main."
+            exit 1
+          fi
+          # docker-push creates a git tag with the same name after it has pushed the image.
+          if ! gh api "repos/$GH_REPO/git/ref/tags/$IMAGE_TAG" --silent; then
+            echo "::error::Could not find the tag $IMAGE_TAG in this repository. Check the date and the commit."
+            exit 1
+          fi
+          echo "Rolling back prd to \`$IMAGE_TAG\`, built from commit $sha." >> "$GITHUB_STEP_SUMMARY"
+
+  approval-step:
+    runs-on: ubuntu-24.04
+    needs: [check-tag]
+    environment: apr
+    permissions:
+      contents: read
+      deployments: read
+    outputs:
+      attempt: ${{ steps.approved.outputs.attempt }}
+    steps:
+      # This runs after someone has approved.
+      - name: Stop if prd got a newer version after this rollback was started
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          deployed=$(gh api "repos/$GH_REPO/deployments?environment=prd&per_page=1" --jq '.[0].sha // empty')
+          if [ -z "$deployed" ]; then
+            echo "Nothing is deployed to prd yet"
+            exit 0
+          fi
+          status=$(gh api "repos/$GH_REPO/compare/$deployed...$GITHUB_SHA" --jq .status)
+          echo "prd has $deployed. This rollback was started from $GITHUB_SHA, which is $status."
+          if [ "$status" != "ahead" ] && [ "$status" != "identical" ]; then
+            echo "::error::prd got a newer version after this rollback was started. Start a new rollback from main if you still need it."
+            exit 1
+          fi
+      - name: Save the attempt number
+        id: approved
+        run: echo "attempt=$GITHUB_RUN_ATTEMPT" >> "$GITHUB_OUTPUT"
+
+  helm-deploy-prd:
+    needs: [approval-step]
+    # Re-running only this job does not run approval-step again. Skip the deployment then,
+    # because nobody has approved it in this attempt.
+    if: ${{ needs.approval-step.outputs.attempt == github.run_attempt }}
+    # The same group as in cd.yml, so a rollback and a deployment never run at the same time.
+    concurrency:
+      group: cd-deploy-prd
+      cancel-in-progress: false
+    permissions:
+      contents: read
+      id-token: write
+    uses: entur/gha-helm/.github/workflows/deploy.yml@e3fd53158f88c53958b6e56eae9bc880e865c973 # v2.1.1
+    with:
+      environment: prd
+      namespace: uniformen
+      image: "uniformen:${{ inputs.image_tag }}"
+
+  prd-deploy-skipped:
+    name: Fail if the prd deployment was skipped
+    runs-on: ubuntu-24.04
+    needs: [approval-step, helm-deploy-prd]
+    # Without this job, the run is green even though nothing was deployed.
+    if: ${{ !cancelled() && needs.approval-step.result == 'success' && needs.helm-deploy-prd.result == 'skipped' }}
+    steps:
+      - name: Fail the run
+        run: |
+          echo "::error::Nothing was deployed to prd. Re-run approval-step or the whole run."
+          exit 1
