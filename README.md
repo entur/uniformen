@@ -161,9 +161,13 @@ How to use it in your app:
   page in the `locale` from the response, and store it as the user's choice.
 - Delete your language cookie when the user logs in. Then a language the user saved
   in another app is used on the next page. Do this only when your app sends
-  `proxyUrl`. Without it the bar cannot save the language, the cookie is the only
-  place the choice is stored, and deleting it makes the user lose their language at
-  every login.
+  `proxyUrl` and saving works in the environment your app runs in. Check it like this:
+  picking a language in the bar gives `204` from `<proxyUrl>/preferences`, and
+  `/ssr` returns the language in `preferences` after a new login. If not, the cookie is
+  the only place the choice is stored, and deleting it makes the user lose their
+  language at every login.
+- An environment where saving is not set up answers `503`. The bar ignores the error,
+  so the user does not see that the language was not saved.
 - Uniformen does not read `Accept-Language`. When you leave out `locale`, a user
   without a saved language gets `nb-NO`, or the first language in
   `availableLocales`. If your app picks a first-time visitor's language from
