@@ -639,8 +639,8 @@ const locale = resolveLocale({
 // Render <html lang={locale}> with the layout.
 ```
 
-`preferences.colorMode` is `light`, `dark` or `auto`. Use it when the user has not picked
-a colour mode in your app. For `auto`, read `prefers-color-scheme` in the browser and set
+`preferences.colorMode` is `light`, `dark` or `system`. Use it when the user has not picked
+a colour mode in your app. For `system`, read `prefers-color-scheme` in the browser and set
 `data-color-mode` yourself, see
 [Dark mode](https://github.com/entur/uniformen#dark-mode) in the service README.
 
