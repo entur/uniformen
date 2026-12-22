@@ -142,7 +142,7 @@ jobs:
       contents: read
       deployments: read
     steps:
-      # This runs after someone has approved. To roll back prd, revert the change on main.
+      # This runs after someone has approved. To roll back prd, use rollback.yml.
       - name: Stop if prd has a newer version
         env:
           GH_TOKEN: ${{ github.token }}

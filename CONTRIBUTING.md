@@ -141,6 +141,16 @@ using npm trusted publishing, so there is no npm token.
 The service is not released this way. It is deployed from `main` when a pull request
 is merged.
 
+## Rolling back the service
+
+Run the `Rollback prd` workflow from `main` on GitHub, with the image tag you want back.
+The tag looks like `main.20261216-SHA1cfd911`, and you find it in the log of the CD run
+that deployed it. The rollback needs the same approval as a normal deployment.
+
+Then revert or fix the change on `main`. Do not approve a CD run before that, because it
+deploys the version from `main` again. Only the image is rolled back. The Helm values
+still come from `main`.
+
 ## Dependencies
 
 Dependencies are pinned to exact versions (`bunfig.toml` sets `exact = true`). A

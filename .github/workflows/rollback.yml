@@ -1,0 +1,63 @@
+name: Rollback prd
+
+run-name: Roll back prd to ${{ inputs.image_tag }}
+
+on:
+  workflow_dispatch:
+    inputs:
+      image_tag:
+        description: "Image tag to deploy, for example main.20261216-SHA1cfd911. Find it in the log of the CD run that deployed it."
+        required: true
+        type: string
+
+permissions: {}
+
+jobs:
+  check-tag:
+    name: Check the image tag
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    steps:
+      # Only images built from main can be deployed to prd.
+      - name: Check that the image was built from main
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          IMAGE_TAG: ${{ inputs.image_tag }}
+        run: |
+          set -euo pipefail
+          if [[ ! "$IMAGE_TAG" =~ ^main\.[0-9]{8}-SHA([0-9a-f]{7})$ ]]; then
+            echo "::error::The image tag must look like main.20261216-SHA1cfd911."
+            exit 1
+          fi
+          sha="${BASH_REMATCH[1]}"
+          status=$(gh api "repos/$GH_REPO/compare/main...$sha" --jq .status)
+          if [ "$status" != "behind" ] && [ "$status" != "identical" ]; then
+            echo "::error::Commit $sha is not on main."
+            exit 1
+          fi
+          echo "Rolling back prd to \`$IMAGE_TAG\`, built from commit $sha." >> "$GITHUB_STEP_SUMMARY"
+
+  approval-step:
+    runs-on: ubuntu-24.04
+    needs: [check-tag]
+    environment: apr
+    steps:
+      - name: Approval step
+        run: echo "The rollback of prd is approved"
+
+  helm-deploy-prd:
+    needs: [approval-step]
+    # The same group as in cd.yml, so a rollback and a deployment never run at the same time.
+    concurrency:
+      group: cd-deploy-prd
+      cancel-in-progress: false
+    permissions:
+      contents: read
+      id-token: write
+    uses: entur/gha-helm/.github/workflows/deploy.yml@e3fd53158f88c53958b6e56eae9bc880e865c973 # v2.1.1
+    with:
+      environment: prd
+      namespace: uniformen
+      image: "uniformen:${{ inputs.image_tag }}"
