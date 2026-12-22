@@ -271,11 +271,11 @@ five methods: `GET`, `POST`, `PUT`, `PATCH` and `DELETE`.
 
 The proxy rejects these requests itself:
 
-| Request | Answer |
-|---------|--------|
-| The header `X-Uniformen: 1` is missing | `403` |
-| `Sec-Fetch-Site` is set to something other than `same-origin` | `403` |
-| `getAccessToken` returns no token | `401` |
+| Request                                                       | Answer |
+| ------------------------------------------------------------- | ------ |
+| The header `X-Uniformen: 1` is missing                        | `403`  |
+| `Sec-Fetch-Site` is set to something other than `same-origin` | `403`  |
+| `getAccessToken` returns no token                             | `401`  |
 
 The proxy never answers a CORS preflight. If a CORS middleware in your app answers it,
 the `Sec-Fetch-Site` check still stops requests from other sites.
