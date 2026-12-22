@@ -156,7 +156,8 @@ deployment to prd. If there is no newer run to approve, start the `CD` workflow 
 on `main`.
 
 If a deployment to prd fails, do not re-run only the failed job. The deployment is then
-skipped, because it needs a new approval. Re-run `approval-step` or the whole run instead.
+skipped and the run fails, because it needs a new approval. Re-run `approval-step` or the
+whole run instead.
 
 ## Dependencies
 

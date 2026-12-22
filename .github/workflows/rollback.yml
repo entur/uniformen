@@ -37,17 +37,41 @@ jobs:
             echo "::error::Commit $sha is not on main."
             exit 1
           fi
+          # docker-push creates a git tag with the same name after it has pushed the image.
+          if ! gh api "repos/$GH_REPO/git/ref/tags/$IMAGE_TAG" --silent; then
+            echo "::error::Could not find the tag $IMAGE_TAG in this repository. Check the date and the commit."
+            exit 1
+          fi
           echo "Rolling back prd to \`$IMAGE_TAG\`, built from commit $sha." >> "$GITHUB_STEP_SUMMARY"
 
   approval-step:
     runs-on: ubuntu-24.04
     needs: [check-tag]
     environment: apr
+    permissions:
+      contents: read
+      deployments: read
     outputs:
       attempt: ${{ steps.approved.outputs.attempt }}
     steps:
-      - name: Approval step
-        run: echo "The rollback of prd is approved"
+      # This runs after someone has approved.
+      - name: Stop if prd got a newer version after this rollback was started
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          deployed=$(gh api "repos/$GH_REPO/deployments?environment=prd&per_page=1" --jq '.[0].sha // empty')
+          if [ -z "$deployed" ]; then
+            echo "Nothing is deployed to prd yet"
+            exit 0
+          fi
+          status=$(gh api "repos/$GH_REPO/compare/$deployed...$GITHUB_SHA" --jq .status)
+          echo "prd has $deployed. This rollback was started from $GITHUB_SHA, which is $status."
+          if [ "$status" != "ahead" ] && [ "$status" != "identical" ]; then
+            echo "::error::prd got a newer version after this rollback was started. Start a new rollback from main if you still need it."
+            exit 1
+          fi
       - name: Save the attempt number
         id: approved
         run: echo "attempt=$GITHUB_RUN_ATTEMPT" >> "$GITHUB_OUTPUT"
@@ -69,3 +93,15 @@ jobs:
       environment: prd
       namespace: uniformen
       image: "uniformen:${{ inputs.image_tag }}"
+
+  prd-deploy-skipped:
+    name: Fail if the prd deployment was skipped
+    runs-on: ubuntu-24.04
+    needs: [approval-step, helm-deploy-prd]
+    # Without this job, the run is green even though nothing was deployed.
+    if: ${{ !cancelled() && needs.approval-step.result == 'success' && needs.helm-deploy-prd.result == 'skipped' }}
+    steps:
+      - name: Fail the run
+        run: |
+          echo "::error::Nothing was deployed to prd. Re-run approval-step or the whole run."
+          exit 1

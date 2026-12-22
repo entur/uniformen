@@ -183,3 +183,15 @@ jobs:
       environment: prd
       namespace: uniformen
       image: "${{ needs.docker-push.outputs.image_name }}:${{ needs.docker-push.outputs.image_tag}}"
+
+  prd-deploy-skipped:
+    name: Fail if the prd deployment was skipped
+    runs-on: ubuntu-24.04
+    needs: [approval-step, helm-deploy-prd]
+    # Without this job, the run is green even though nothing was deployed.
+    if: ${{ !cancelled() && needs.approval-step.result == 'success' && needs.helm-deploy-prd.result == 'skipped' }}
+    steps:
+      - name: Fail the run
+        run: |
+          echo "::error::Nothing was deployed to prd. Re-run approval-step or the whole run."
+          exit 1
