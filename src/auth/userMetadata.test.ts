@@ -32,7 +32,7 @@ test("sends the preferences as user_metadata with the machine token", async () =
     {
       userId: "auth0|abc",
       authorization: "Bearer management-token",
-      body: { user_metadata: { entur_locale: "en-GB" } },
+      body: { user_metadata: { locale: "en-GB" } },
     },
   ]);
 });
@@ -48,7 +48,7 @@ test("gets a new token and tries once more when Auth0 answers 401", async () => 
   userMetadataMock.respond = () =>
     ++calls === 1 ? new Response(null, { status: 401 }) : Response.json({});
 
-  expect(await service().update("auth0|abc", { colorMode: "auto" })).toBe("ok");
+  expect(await service().update("auth0|abc", { colorMode: "system" })).toBe("ok");
   expect(partnerTokenMock.calls).toBe(2);
   expect(userMetadataMock.requests).toHaveLength(2);
 });
@@ -56,7 +56,7 @@ test("gets a new token and tries once more when Auth0 answers 401", async () => 
 test("fails after two 401 answers", async () => {
   userMetadataMock.respond = () => new Response(null, { status: 401 });
 
-  expect(await service().update("auth0|abc", { colorMode: "auto" })).toBe("failed");
+  expect(await service().update("auth0|abc", { colorMode: "system" })).toBe("failed");
   expect(userMetadataMock.requests).toHaveLength(2);
 });
 

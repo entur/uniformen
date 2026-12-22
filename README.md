@@ -118,7 +118,7 @@ proxy, for example in Kotlin, follow these rules:
 | ----------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `POST /api/notifications/{id}/read` | Marks the notification as read and answers `204`. The notification center cannot mark notifications as read yet, so uniformen deletes the notification for now. The browser then shows it as read until the next page load.                                                                                       |
 | `POST /api/chat`                    | Sends the user's question to the chat. Only users who see the chat in the bar may use it.                                                                                                                                                                                                                         |
-| `PATCH /api/preferences`            | Saves the user's language and colour mode and answers `204`. The JSON body has `locale` (`nb-NO`, `nn-NO`, `en-GB`), `colorMode` (`light`, `dark`, `auto`) or both. A value that is left out keeps its saved value. Only users in the partner tenant can save preferences. Machine tokens get `403`. A user who saves more than 10 times in a minute gets `429` with `Retry-After`. |
+| `PATCH /api/preferences`            | Saves the user's language and colour mode and answers `204`. The JSON body has `locale` (`nb-NO`, `nn-NO`, `en-GB`), `colorMode` (`light`, `dark`, `system`) or both. A value that is left out keeps its saved value. Only users in the partner tenant can save preferences. Machine tokens get `403`. A user who saves more than 10 times in a minute gets `429` with `Retry-After`. |
 
 When the user clicks a notification, the bar dispatches a `uniformen:notification`
 event on `window` with `{ id, referenceId, href }`. On a plain left
@@ -168,8 +168,8 @@ How to use it in your app:
   `locale` from Uniformen. Pick a language the same way as for an anonymous user.
 - An app without `availableLocales` shows only one language. It always gets `nb-NO`
   or the `locale` it sends, never a saved language.
-- `colorMode` is `light`, `dark` or `auto`. Use it when the user has not picked a colour mode
-  in your app. For `auto`, read `prefers-color-scheme` and set `data-color-mode`
+- `colorMode` is `light`, `dark` or `system`. Use it when the user has not picked a colour mode
+  in your app. For `system`, read `prefers-color-scheme` and set `data-color-mode`
   yourself, see [Dark mode](#dark-mode).
 - Each instance of uniformen caches the user's profile for up to 10 minutes. After
   a save, another instance can return the old values until its cache expires. That

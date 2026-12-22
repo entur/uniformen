@@ -1,10 +1,11 @@
 import { LOCALES, type Locale, COLOR_MODES, type ColorMode } from "../types";
 
 /**
- * The custom Auth0 claims that hold the user's saved language and colour mode. A
- * post-login Action in the partner tenant copies them from `user_metadata`.
+ * The Auth0 claims that hold the user's saved language and colour mode. A post-login
+ * Action in the partner tenant copies them from `user_metadata`. `locale` is a
+ * standard OpenID Connect claim, so it has no `https://entur.io/` prefix.
  */
-export const LOCALE_CLAIM = "https://entur.io/locale";
+export const LOCALE_CLAIM = "locale";
 export const COLOR_MODE_CLAIM = "https://entur.io/color_mode";
 
 /** The language and colour mode that a signed-in user has saved. */

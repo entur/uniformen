@@ -87,8 +87,8 @@ export class UserMetadataService {
 /** Returns the preferences with the key names they have in Auth0's `user_metadata`. */
 function toUserMetadata({ locale, colorMode }: UserPreferences) {
   return {
-    ...(locale && { entur_locale: locale }),
-    ...(colorMode && { entur_color_mode: colorMode }),
+    ...(locale && { locale }),
+    ...(colorMode && { color_mode: colorMode }),
   };
 }
 
