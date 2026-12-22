@@ -134,9 +134,10 @@ function isProxyMethod(method: string): method is ProxyMethod {
  * `same-origin`. It never answers a CORS preflight itself, but a CORS middleware in
  * your app may. The `Sec-Fetch-Site` check still rejects requests from other sites.
  *
- * It only sends the method, the path, the body, a few headers and the access token
- * to the Uniformen of `environment`. Your app's cookies and other headers are not
- * sent. Uniformen decides which routes exist.
+ * It only sends the method, the path, the query string, the body, a few headers and
+ * the access token to the Uniformen of `environment`. The query string is sent
+ * unchanged. Your app's cookies and other headers are not sent. Uniformen decides
+ * which routes exist.
  */
 export function createUniformenProxy<Context = void>(
   options: UniformenProxyOptions<Context>,
@@ -159,7 +160,7 @@ export function createUniformenProxy<Context = void>(
     const fetchSite = request.headers.get("Sec-Fetch-Site");
     if (fetchSite !== null && fetchSite !== "same-origin") return reply(403, "Forbidden");
 
-    const { pathname } = new URL(request.url);
+    const { pathname, search } = new URL(request.url);
     if (!pathname.startsWith(`${basePath}/`)) return reply(404, "Not Found");
     const path = pathname.slice(basePath.length);
     // The path goes into the URL to Uniformen, so allow no `..`, encoded characters or
@@ -192,7 +193,7 @@ export function createUniformenProxy<Context = void>(
     const timer = setTimeout(() => timeout.abort(), timeoutMs);
     let upstream: Response;
     try {
-      upstream = await fetch(`${origin}/api${path}`, {
+      upstream = await fetch(`${origin}/api${path}${search}`, {
         method,
         headers,
         body: body && body.byteLength > 0 ? body : undefined,

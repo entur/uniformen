@@ -187,6 +187,16 @@ describe("createUniformenProxy", () => {
     expect(sent[0]?.url).toBe("https://uniformen.entur.no/api/chat");
   });
 
+  it("sends the query string on unchanged", async () => {
+    const sent = fakeUniformen();
+    const query = "?limit=10&tag=a&tag=b&q=bl%C3%A5+tog%26buss&next=%2F..%2Fssr&empty=";
+    for (const method of ["GET", "POST"]) {
+      await proxy()(call(`/uniformen/api/notifications${query}`, { method }));
+    }
+    const url = `https://uniformen.entur.no/api/notifications${query}`;
+    expect(sent.map((s) => s.url)).toEqual([url, url]);
+  });
+
   it("answers 401 and sends nothing without a token", async () => {
     const sent = fakeUniformen();
     const res = await proxy({ getAccessToken: () => undefined })(call());
@@ -234,6 +244,9 @@ describe("createUniformenProxy", () => {
       "/uniformen/api/%2e%2e/ssr",
       "/uniformen/api/a//b",
       "/uniformen/apix/chat",
+      "/uniformen/api?limit=10",
+      "/uniformen/api/%2e%2e/ssr?limit=10",
+      "/uniformen/api/a//b?limit=10",
     ]) {
       const res = await proxy()(call(path));
       expect(res.status).toBe(404);

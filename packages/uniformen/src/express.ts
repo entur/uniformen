@@ -71,9 +71,9 @@ export function createUniformenExpressProxy<Req extends IncomingMessage = Incomi
 }
 
 /**
- * Returns a Fetch `Request` for a Node request. The proxy only reads the path, so
- * the host in the URL does not matter. `originalUrl` is Express' full path, also
- * inside a router.
+ * Returns a Fetch `Request` for a Node request. The proxy only reads the path and the
+ * query string, so the host in the URL does not matter. `originalUrl` is Express' full
+ * path with the query string, also inside a router.
  */
 function toRequest(req: IncomingMessage & { originalUrl?: string }, signal: AbortSignal): Request {
   const headers = new Headers();

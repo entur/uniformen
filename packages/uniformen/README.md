@@ -261,14 +261,15 @@ reaches the browser, and your `connect-src` does not need Uniformen.
 
 The proxy sends every request under the path to the Uniformen of `environment`, with
 the user's token. It forwards `GET`, `POST`, `PUT`, `PATCH` and `DELETE` unchanged,
-and has no list of routes. A new route in the top bar therefore needs no change in
-your app and no new version of this package, as long as you mount the proxy on all
-five methods. The proxy does not send your app's cookies or other headers. It
-requires the header `X-Uniformen: 1`, rejects a request whose `Sec-Fetch-Site` is not
-`same-origin`. The proxy itself never answers a CORS preflight, but a CORS
-middleware in your app may answer it first. That is safe, because the browser still
-sends `Sec-Fetch-Site`, and the proxy rejects any other value than `same-origin`.
-It answers `401` itself when `getAccessToken` returns no token.
+sends the query string on as it is, and has no list of routes. A new route in the top
+bar therefore needs no change in your app and no new version of this package, as long
+as you mount the proxy on all five methods. The proxy does not send your app's
+cookies or other headers. It requires the header `X-Uniformen: 1`, rejects a request
+whose `Sec-Fetch-Site` is not `same-origin`. The proxy itself never answers a CORS
+preflight, but a CORS middleware in your app may answer it first. That is safe,
+because the browser still sends `Sec-Fetch-Site`, and the proxy rejects any other
+value than `same-origin`. It answers `401` itself when `getAccessToken` returns no
+token.
 
 Create the proxy once. It takes a Fetch `Request` and returns a `Response`.
 `getAccessToken` reads the token from wherever your app keeps the session:
