@@ -151,6 +151,13 @@ Then revert or fix the change on `main`. Do not approve a CD run before that, be
 deploys the version from `main` again. Only the image is rolled back. The Helm values
 still come from `main`.
 
+A CD run that was already waiting can stop with a message that it is older than the last
+deployment to prd. If there is no newer run to approve, start the `CD` workflow manually
+on `main`.
+
+If a deployment to prd fails, do not re-run only the failed job. The deployment is then
+skipped, because it needs a new approval. Re-run `approval-step` or the whole run instead.
+
 ## Dependencies
 
 Dependencies are pinned to exact versions (`bunfig.toml` sets `exact = true`). A

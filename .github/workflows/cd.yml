@@ -141,6 +141,8 @@ jobs:
     permissions:
       contents: read
       deployments: read
+    outputs:
+      attempt: ${{ steps.approved.outputs.attempt }}
     steps:
       # This runs after someone has approved. To roll back prd, use rollback.yml.
       - name: Stop if prd has a newer version
@@ -157,12 +159,18 @@ jobs:
           status=$(gh api "repos/$GH_REPO/compare/$deployed...$GITHUB_SHA" --jq .status)
           echo "prd has $deployed. This run has $GITHUB_SHA, which is $status."
           if [ "$status" != "ahead" ] && [ "$status" != "identical" ]; then
-            echo "::error::This run is older than the version in prd. Approve the newest run instead."
+            echo "::error::This run is older than the last deployment to prd. Approve the newest run instead. If there is no newer run, start CD manually on main."
             exit 1
           fi
+      - name: Save the attempt number
+        id: approved
+        run: echo "attempt=$GITHUB_RUN_ATTEMPT" >> "$GITHUB_OUTPUT"
 
   helm-deploy-prd:
     needs: [approval-step, docker-push]
+    # Re-running only this job does not run approval-step again. Skip the deployment then,
+    # because nobody has approved it in this attempt.
+    if: ${{ needs.approval-step.outputs.attempt == github.run_attempt }}
     # Only one deployment to prd at a time. A deployment that has started is not cancelled.
     concurrency:
       group: cd-deploy-prd

@@ -43,12 +43,20 @@ jobs:
     runs-on: ubuntu-24.04
     needs: [check-tag]
     environment: apr
+    outputs:
+      attempt: ${{ steps.approved.outputs.attempt }}
     steps:
       - name: Approval step
         run: echo "The rollback of prd is approved"
+      - name: Save the attempt number
+        id: approved
+        run: echo "attempt=$GITHUB_RUN_ATTEMPT" >> "$GITHUB_OUTPUT"
 
   helm-deploy-prd:
     needs: [approval-step]
+    # Re-running only this job does not run approval-step again. Skip the deployment then,
+    # because nobody has approved it in this attempt.
+    if: ${{ needs.approval-step.outputs.attempt == github.run_attempt }}
     # The same group as in cd.yml, so a rollback and a deployment never run at the same time.
     concurrency:
       group: cd-deploy-prd
