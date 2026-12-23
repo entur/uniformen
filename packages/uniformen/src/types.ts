@@ -63,9 +63,10 @@ export type FetchUniformenParams = {
    * call returns `null`.
    *
    * When the user picks a language, the top bar dispatches `uniformen:locale` on
-   * `window` and does nothing else. It does not set a cookie, store anything, reload
-   * or change the labels in the bar. Your app must store the choice and reload the
-   * page, because the header is rendered on the server:
+   * `window`. For a signed-in user it also saves the language in Uniformen through
+   * your `proxyUrl`, so it follows the user to other apps. It does not set a cookie,
+   * reload or change the labels in the bar. Your app must store the choice and reload
+   * the page, because the header is rendered on the server:
    *
    *   window.addEventListener("uniformen:locale", (event) => {
    *     const { locale } = event.detail;

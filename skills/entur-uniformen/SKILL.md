@@ -176,7 +176,7 @@ To choose a different default, render the attribute on the server. Uniformen onl
 
 `params.locale` is the language the service renders in. `params.availableLocales` adds a language switcher. List only the languages that **your app** is translated into.
 
-Uniformen renders the switcher, and your app handles the change. When the user picks a language, the switcher dispatches one event and does nothing else:
+Uniformen renders the switcher, and your app handles the change. When the user picks a language, the switcher dispatches one event. For a signed-in user it also saves the language in Uniformen through `proxyUrl`, so it follows the user to other apps. Your app still stores the choice and reloads:
 
 ```ts
 window.addEventListener("uniformen:locale", (event) => {
