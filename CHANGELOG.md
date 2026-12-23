@@ -10,6 +10,15 @@ API are listed in [its own changelog](./packages/uniformen/CHANGELOG.md).
 
 ## 2026-12-21
 
+### Added
+
+- The top bar saves the language a signed-in user picks, with
+  `PATCH <proxyUrl>/preferences` through the app's proxy. It only does this when the
+  app sends `proxyUrl`. The request uses `keepalive`, so a reload right after
+  `uniformen:locale` does not cancel it. The event is sent as before, also when the
+  save fails.
+- The header element has `data-uniformen-signed-in` when a user is signed in.
+
 ### Changed
 
 - The user menu and the language switcher use the same CSS classes for the menu,
@@ -19,6 +28,9 @@ API are listed in [its own changelog](./packages/uniformen/CHANGELOG.md).
     `uniformen-menu__panel`.
   - `uniformen-user-menu__item` is now `uniformen-menu__item`.
   - `uniformen-user-menu__panel--simple` is removed. It has no replacement.
+- The top bar's requests to the proxy (read notification, chat and preferences) use
+  one shared function. It removes trailing slashes from `proxyUrl` without a regular
+  expression.
 
 ## 2026-12-17
 

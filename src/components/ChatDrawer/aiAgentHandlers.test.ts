@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, test } from "bun:test";
 import aiAgentHandlers from "./aiAgentHandlers";
+import proxyRequest from "../proxyRequest";
 
 /**
  * The handler is sent to the browser as source text, so it only uses browser globals.
@@ -171,9 +172,11 @@ class FakeDocument {
   constructor(
     private readonly button: FakeElement | null,
     private readonly drawer: FakeElement | null,
+    private readonly header: FakeElement | null = null,
   ) {}
 
   querySelector(selector: string): FakeElement | null {
+    if (selector === "[data-uniformen-proxy-url]") return this.header;
     expect(selector).toBe("[data-uniformen-ai-agent-toggle]");
     return this.button;
   }
@@ -314,10 +317,10 @@ function install({
     ],
   );
   drawer.hidden = true;
-  // Only the drawer's `closest` looks at the header.
-  if (proxyUrl) new FakeElement({ "data-uniformen-proxy-url": proxyUrl }).append(drawer);
+  const header = proxyUrl ? new FakeElement({ "data-uniformen-proxy-url": proxyUrl }) : null;
+  header?.append(drawer);
 
-  const doc = new FakeDocument(withButton ? button : null, withDrawer ? drawer : null);
+  const doc = new FakeDocument(withButton ? button : null, withDrawer ? drawer : null, header);
   for (const element of [button, textarea]) {
     element.onFocus = (focused) => (doc.activeElement = focused);
   }
@@ -332,7 +335,7 @@ function install({
     return respond();
   };
 
-  aiAgentHandlers();
+  aiAgentHandlers(proxyRequest);
 
   /** Returns the text of each message bubble in the chat, in order. */
   const messages = () =>
