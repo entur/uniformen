@@ -577,9 +577,9 @@ describe("locale and preferences", () => {
   });
 
   it("returns only the preference that is set", async () => {
-    mockFetch({ ...layout, preferences: { colorMode: "auto" } });
+    mockFetch({ ...layout, preferences: { colorMode: "system" } });
 
-    expect((await fetchUniformenLayout())?.preferences).toEqual({ colorMode: "auto" });
+    expect((await fetchUniformenLayout())?.preferences).toEqual({ colorMode: "system" });
   });
 
   it("has no locale or preferences fields when the response has none", async () => {
