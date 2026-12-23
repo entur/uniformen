@@ -1358,6 +1358,7 @@ describe("/ssr availableLocales query param", () => {
       "?availableLocales=",
       "?availableLocales=nb",
       "?availableLocales=nb-no",
+      `?${"availableLocales=nb-NO&".repeat(100)}`,
       "?availableLocales=nb-NO&availableLocales=en",
     ]) {
       expect((await ssr(query)).status).toBe(400);

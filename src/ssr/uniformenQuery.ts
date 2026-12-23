@@ -64,7 +64,7 @@ export const uniformenQuerySchema = z
     availableLocales: z
       .preprocess(
         (value) => (value === undefined || Array.isArray(value) ? value : [value]),
-        z.array(z.enum(LOCALES)).nonempty(),
+        z.array(z.enum(LOCALES)).nonempty().max(LOCALES.length),
       )
       .optional(),
     // Shows the AI agent button and its chat drawer. In `/ssr`, only a signed-in user
