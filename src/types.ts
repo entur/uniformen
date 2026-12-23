@@ -3,8 +3,8 @@ export const LOCALES = ["nb-NO", "nn-NO", "en-GB"] as const;
 
 export type Locale = (typeof LOCALES)[number];
 
-/** The colour modes a user can choose. `auto` follows the operating system. */
-export const COLOR_MODES = ["light", "dark", "auto"] as const;
+/** The colour modes a user can choose. `system` follows the operating system. */
+export const COLOR_MODES = ["light", "dark", "system"] as const;
 
 export type ColorMode = (typeof COLOR_MODES)[number];
 

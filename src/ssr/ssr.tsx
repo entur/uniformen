@@ -116,7 +116,7 @@ const preferencesSchema = z
   .object({
     locale: z.enum(LOCALES).optional().openapi({ description: "The language the user saved." }),
     colorMode: z.enum(COLOR_MODES).optional().openapi({
-      description: "The colour mode the user saved. `auto` follows the operating system.",
+      description: "The colour mode the user saved. `system` follows the operating system.",
     }),
   })
   .openapi({

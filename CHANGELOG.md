@@ -8,6 +8,18 @@ next request, whatever version of [`@entur/uniformen`](./packages/uniformen) it 
 That is why entries have dates instead of version numbers. Changes to the package's
 API are listed in [its own changelog](./packages/uniformen/CHANGELOG.md).
 
+## 2026-12-22
+
+### Changed
+
+- The colour mode that follows the operating system is now called `system` instead of
+  `auto`, in `/ssr` and in `PATCH /api/preferences`. `auto` gets a `400`. No app used
+  the old name.
+- Uniformen reads the saved language from the claim `locale` instead of
+  `https://entur.io/locale`. It saves `locale` and `color_mode` in `user_metadata`
+  instead of `entur_locale` and `entur_color_mode`. Values that were saved in dev under
+  the old names are not moved.
+
 ## 2026-12-21
 
 ### Changed
