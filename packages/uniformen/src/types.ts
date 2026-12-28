@@ -4,10 +4,10 @@ export type Environment = "local" | "dev" | "staging" | "production";
 export type Locale = "nb-NO" | "nn-NO" | "en-GB";
 
 /**
- * A colour mode. `auto` means the user wants the colour mode of their operating
+ * A colour mode. `system` means the user wants the colour mode of their operating
  * system. Read `prefers-color-scheme` in the browser to find it.
  */
-export type ColorMode = "light" | "dark" | "auto";
+export type ColorMode = "light" | "dark" | "system";
 
 /** The language and colour mode that a signed-in user has saved in Uniformen. */
 export type UniformenPreferences = {
