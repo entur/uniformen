@@ -1,5 +1,7 @@
 /// <reference lib="dom" />
 
+import type { ProxyRequest } from "../proxyRequest.ts";
+
 /**
  * Makes the AI agent's chat drawer work. The AI agent button opens and closes the
  * drawer. Opening moves focus to the text field. Escape or the close button closes
@@ -8,7 +10,7 @@
  *
  * Does nothing if the button or the drawer is not in the page.
  */
-export default function aiAgentHandlers() {
+export default function aiAgentHandlers(proxyRequest: ProxyRequest) {
   const button = document.querySelector("[data-uniformen-ai-agent-toggle]");
   if (!(button instanceof HTMLElement)) return;
 
@@ -234,20 +236,8 @@ export default function aiAgentHandlers() {
    * markup has neither.
    */
   function chatRequest(): { url: string; init: RequestInit } | undefined {
-    const proxyUrl = drawer
-      ?.closest("[data-uniformen-proxy-url]")
-      ?.getAttribute("data-uniformen-proxy-url");
-    if (proxyUrl) {
-      return {
-        url: `${proxyUrl.replace(/\/+$/, "")}/chat`,
-        init: {
-          // The app's session cookie is the credential. The app's server adds the token.
-          credentials: "same-origin",
-          // The app's server rejects requests without this header.
-          headers: { "X-Uniformen": "1", "Content-Type": "application/json" },
-        },
-      };
-    }
+    const viaProxy = proxyRequest("/chat", { headers: { "Content-Type": "application/json" } });
+    if (viaProxy) return viaProxy;
     const url = drawer?.getAttribute("data-uniformen-chat-proxy-url");
     const token = drawer
       ?.querySelector("[data-uniformen-chat-token]")

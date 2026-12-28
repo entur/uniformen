@@ -132,6 +132,12 @@ A signed-in user can save their language and colour mode with `PATCH /api/prefer
 (see [Proxy](#proxy)). The values are stored in the user's Auth0 profile, so they
 follow the user to other apps and devices.
 
+The top bar saves the language when a signed-in user picks one in the language
+options. It only does this when your app sends `proxyUrl`. The request goes through
+your proxy before the `uniformen:locale` event, and it is not cancelled when your
+app reloads the page. A failed save does not stop the event. Your app needs no code
+for the save, but it must still store the choice and reload, as before.
+
 `/ssr` always returns `locale`, the language the header is rendered in. For a
 signed-in user who has saved a language, a colour mode or both, it also returns
 `preferences`:
@@ -154,10 +160,14 @@ How to use it in your app:
   cookie. Leave it out on the first visit and right after login. Then render your
   page in the `locale` from the response, and store it as the user's choice.
 - Delete your language cookie when the user logs in. Then a language the user saved
-  in another app is used on the next page. Do this only after the bar saves the
-  language the user picks in the language switcher. Until then, the cookie is the
-  only place the choice is stored, and deleting it makes the user lose their
+  in another app is used on the next page. Do this only when your app sends
+  `proxyUrl` and saving works in the environment your app runs in. Check it like this:
+  picking a language in the bar gives `204` from `<proxyUrl>/preferences`, and
+  `/ssr` returns the language in `preferences` after a new login. If not, the cookie is
+  the only place the choice is stored, and deleting it makes the user lose their
   language at every login.
+- An environment where saving is not set up answers `503`. The bar ignores the error,
+  so the user does not see that the language was not saved.
 - Uniformen does not read `Accept-Language`. When you leave out `locale`, a user
   without a saved language gets `nb-NO`, or the first language in
   `availableLocales`. If your app picks a first-time visitor's language from

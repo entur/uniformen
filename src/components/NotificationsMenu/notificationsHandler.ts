@@ -1,5 +1,7 @@
 /// <reference lib="dom" />
 
+import type { ProxyRequest } from "../proxyRequest.ts";
+
 /** What the `uniformen:notification` event tells the app about a clicked notification. */
 export type UniformenNotificationDetail = {
   /** The notification center's id of the notification. */
@@ -40,7 +42,7 @@ declare global {
  * link. It stops waiting after a short time, so the link still works when the server
  * is slow.
  */
-export default function notificationsHandler() {
+export default function notificationsHandler(proxyRequest: ProxyRequest) {
   /** How long to wait for the answer before following the link anyway. */
   const WAIT_FOR_READ_MS = 1000;
 
@@ -105,21 +107,8 @@ export default function notificationsHandler() {
    * token.
    */
   function readRequest(item: Element, id: string): { url: string; init: RequestInit } | undefined {
-    const proxyUrl = item
-      .closest("[data-uniformen-proxy-url]")
-      ?.getAttribute("data-uniformen-proxy-url");
-    if (proxyUrl) {
-      return {
-        url: `${proxyUrl.replace(/\/+$/, "")}/notifications/${encodeURIComponent(id)}/read`,
-        init: {
-          // The app's session cookie is the credential. The app's server adds the token.
-          credentials: "same-origin",
-          // The app's server rejects requests without this header. A plain form on
-          // another site cannot send it.
-          headers: { "X-Uniformen": "1" },
-        },
-      };
-    }
+    const viaProxy = proxyRequest(`/notifications/${encodeURIComponent(id)}/read`);
+    if (viaProxy) return viaProxy;
 
     const token = item.getAttribute("data-uniformen-notification-token");
     const notificationsUrl = item

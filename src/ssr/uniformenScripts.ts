@@ -3,6 +3,7 @@ import localeHandlers from "../components/locale/localeHandlers.ts";
 import notificationsHandler from "../components/NotificationsMenu/notificationsHandler.ts";
 import notificationsPanelPlacement from "../components/NotificationsMenu/notificationsPanelPlacement.ts";
 import panelToggle from "../components/panelToggle.ts";
+import proxyRequest from "../components/proxyRequest.ts";
 import retargetEnvironmentLinks from "../components/retargetEnvironmentLinks.ts";
 import { sha256Source } from "./sha256.ts";
 
@@ -17,6 +18,7 @@ import { sha256Source } from "./sha256.ts";
 // every combination of controls. Code that must run before the first paint goes in
 // `uniformenHeadScript`.
 const UNIFORMEN_SCRIPTS = `(() => {
+${proxyRequest.toString().trim()}
 ${panelToggle.toString().trim()}
 ${retargetEnvironmentLinks.toString().trim()}
 ${localeHandlers.toString().trim()}
@@ -29,9 +31,9 @@ panelToggle("[data-uniformen-notifications-menu-toggle]", "uniformen-notificatio
 notificationsPanelPlacement();
 panelToggle("[data-uniformen-user-menu-toggle]", "uniformen-user-menu-panel");
 panelToggle("[data-uniformen-locale-switcher-toggle]", "uniformen-locale-switcher-panel");
-localeHandlers();
-aiAgentHandlers();
-notificationsHandler();
+localeHandlers(proxyRequest);
+aiAgentHandlers(proxyRequest);
+notificationsHandler(proxyRequest);
 })();`;
 
 export const uniformenScriptsHash = await sha256Source(UNIFORMEN_SCRIPTS);
