@@ -85,7 +85,7 @@ const preferencesSchema = z
     colorMode: z
       .enum(COLOR_MODES)
       .optional()
-      .openapi({ description: "The user's colour mode. `auto` follows the operating system." }),
+      .openapi({ description: "The user's colour mode. `system` follows the operating system." }),
   })
   .strict()
   .refine((body) => body.locale !== undefined || body.colorMode !== undefined, {

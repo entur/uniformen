@@ -14,8 +14,17 @@ describe("preferencesFromClaims", () => {
     });
   });
 
+  // The names are written out here because the Action in Auth0 must use the same ones.
+  test("reads the claims that the Auth0 Action sets", () => {
+    expect(
+      preferencesFromClaims({ locale: "en-GB", "https://entur.io/color_mode": "system" }),
+    ).toEqual({ locale: "en-GB", colorMode: "system" });
+  });
+
   test("returns only the claim that is set", () => {
-    expect(preferencesFromClaims({ [COLOR_MODE_CLAIM]: "auto" })).toEqual({ colorMode: "auto" });
+    expect(preferencesFromClaims({ [COLOR_MODE_CLAIM]: "system" })).toEqual({
+      colorMode: "system",
+    });
   });
 
   test.each([

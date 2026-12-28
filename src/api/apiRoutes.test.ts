@@ -167,16 +167,16 @@ describe("PATCH /api/preferences", () => {
       {
         userId: "auth0|user-1",
         authorization: "Bearer management-token",
-        body: { user_metadata: { entur_locale: "en-GB", entur_color_mode: "dark" } },
+        body: { user_metadata: { locale: "en-GB", color_mode: "dark" } },
       },
     ]);
   });
 
   test("sends only the values in the body, so the others keep their saved value", async () => {
-    await savePreferences({ colorMode: "auto" }, await signPartnerToken());
+    await savePreferences({ colorMode: "system" }, await signPartnerToken());
 
     expect(userMetadataMock.requests.map((r) => r.body)).toEqual([
-      { user_metadata: { entur_color_mode: "auto" } },
+      { user_metadata: { color_mode: "system" } },
     ]);
   });
 
@@ -200,6 +200,7 @@ describe("PATCH /api/preferences", () => {
   test.each([
     ["an unknown locale", { locale: "de-DE" }],
     ["an unknown colour mode", { colorMode: "pink" }],
+    ["the old name for `system`", { colorMode: "auto" }],
     ["an empty body", {}],
     ["another user's id", { colorMode: "dark", sub: "auth0|other" }],
     ["other user_metadata", { colorMode: "dark", user_metadata: { admin: true } }],
