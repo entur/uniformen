@@ -1,7 +1,7 @@
 import { expect, test } from "bun:test";
 import { Glob } from "bun";
 
-// tsc copies import paths into the .d.ts files as written. Apps that use
+// The build copies import paths into the .d.ts files as written. Apps that use
 // `moduleResolution: "nodenext"` only resolve relative imports with a file extension,
 // so without one they lose the types that are imported this way.
 test("relative imports in the published files have a .js extension", async () => {

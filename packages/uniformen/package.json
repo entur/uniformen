@@ -19,6 +19,7 @@
   },
   "files": [
     "dist",
+    "!dist/**/*.aot.ts",
     "CHANGELOG.md",
     "LICENSE",
     "README.md"
@@ -48,11 +49,11 @@
   },
   "scripts": {
     "prepack": "bun run build",
-    "build": "bun run clean && bun run build:js && bun run build:server && bun run build:types",
+    "build": "bun run clean && bun run build:types && bun run build:js && bun run build:server",
     "clean": "bun -e \"require('node:fs').rmSync('dist', { recursive: true, force: true })\"",
+    "build:types": "bun build src/index.ts src/reactAdapter.tsx src/proxy.ts src/express.ts --outdir dist --external react --external html-react-parser --dts && rm dist/*.js",
     "build:js": "bun build src/index.ts src/reactAdapter.tsx --outdir dist --target browser --format esm --external react --external html-react-parser --production",
     "build:server": "bun build src/proxy.ts src/express.ts --outdir dist --target node --format esm --production",
-    "build:types": "tsc --project tsconfig.build.json",
     "test": "bun test",
     "lint": "bun lint",
     "lint:fix": "bun lint --fix",
@@ -68,8 +69,7 @@
     "@types/react": "19.3.3",
     "@types/react-dom": "19.3.0",
     "react": "19.3.1",
-    "react-dom": "19.3.1",
-    "typescript": "7.0.2"
+    "react-dom": "19.3.1"
   },
   "peerDependencies": {
     "react": ">=18"
